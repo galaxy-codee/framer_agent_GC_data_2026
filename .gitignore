@@ -1,2 +1,13 @@
-frontend/
+# dependencies
+node_modules/
+
+# next build outputs
+.next/
+out/
+
+# logs
 logs/
+*.log
+
+# environment
+.env*
