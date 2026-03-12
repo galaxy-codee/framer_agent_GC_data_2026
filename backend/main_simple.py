@@ -108,18 +108,15 @@ async def list_datasets():
 async def chat(request: ChatRequest):
     """Main chat endpoint"""
     session_id = request.session_id or str(uuid.uuid4())
-    logger.info(f"📨 Chat request: '{request.message[:100]}...' (session: {session_id[:8]})")
+    logger.info(f"Chat request: {request.message[:100]}... (session: {session_id[:8]})")
     
     try:
         # Run planner
         from planner import run_planner
         result = run_planner(request.message)
         
-        logger.info(f"✅ Response generated: {len(result['answer'])} chars")
         artifacts = result.get("artifacts", [])
-        logger.info(f"📊 Artifacts: {len(artifacts)}")
-        for i, art in enumerate(artifacts):
-            logger.info(f"   {i+1}. type={art.get('type')}, title={art.get('title')}, data_len={len(art.get('data', [])) if isinstance(art.get('data'), list) else 'N/A'}")
+        logger.info(f"Response: {len(result['answer'])} chars, {len(artifacts)} artifacts")
         
         return ChatResponse(
             response=result["answer"],
@@ -129,7 +126,7 @@ async def chat(request: ChatRequest):
         )
         
     except Exception as e:
-        logger.error(f"❌ Chat error: {str(e)}", exc_info=True)
+        logger.error(f"Chat error: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":

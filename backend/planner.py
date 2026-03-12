@@ -219,10 +219,129 @@ Respond with JSON only:
     )
 
 
-def generate_code(query: str, task_plan: TaskPlan, datasets: List[dict]) -> str:
+def generate_approach_plan(query: str, task_plan: TaskPlan, datasets: List[dict]) -> str:
+    """
+    Phase 4: Approach Planning
+    Use thinking model to deeply reason about the analysis approach.
+    Can explore dataset schemas to inform the plan.
+    """
+    logger.info("━━━ PHASE 4: Approach Planning (Thinking) ━━━")
+    
+    # Build comprehensive dataset context
+    dataset_overview = ""
+    for ds in datasets:
+        dataset_overview += f"\n• '{ds['name']}' ({ds['row_count']} rows, {ds['col_count']} cols)"
+    
+    # Get detailed schema for relevant datasets
+    detailed_schemas = ""
+    relevant_datasets = task_plan.datasets_needed if task_plan.datasets_needed else [d["name"] for d in datasets[:5]]
+    
+    for ds_name in relevant_datasets:
+        try:
+            schema = get_schema(ds_name)
+            detailed_schemas += f"\n\n### '{ds_name}' Schema:\n"
+            for col in schema:
+                detailed_schemas += f"  - {col['col_name']} ({col['dtype']})"
+                if col['sample_values']:
+                    samples = str(col['sample_values'][:3])[:50]
+                    detailed_schemas += f" | samples: {samples}"
+                detailed_schemas += "\n"
+            
+            # Get first few rows preview
+            first_rows = get_first_rows(ds_name, 3)
+            if not first_rows.empty:
+                detailed_schemas += f"  Preview (first 3 rows):\n"
+                for _, row in first_rows.head(3).iterrows():
+                    row_preview = {k: str(v)[:20] for k, v in row.items()}
+                    detailed_schemas += f"    {row_preview}\n"
+        except Exception as e:
+            logger.debug(f"Could not get schema for {ds_name}: {e}")
+    
+    system_prompt = """You are a senior data analyst and visualization expert. Your job is to think deeply about analysis tasks and create clear, actionable plans.
+
+Think step by step:
+1. First understand EXACTLY what the user is asking for
+2. Identify ALL components of the question (don't miss any part)
+3. Figure out which dataset(s) have the required data
+4. Plan the data transformations needed (groupby, filter, merge, pivot, etc.)
+5. Design the BEST visualization for the data:
+   - Choose chart type based on what story the data tells
+   - Keep it SIMPLE and readable (not too many data points)
+   - Proper axis labels and title
+   - For comparisons: grouped/stacked bar charts
+   - For trends over time: line charts
+   - For parts of whole: pie charts (max 5-7 slices)
+   - For rankings: horizontal bar charts
+
+Be thorough but keep visualizations clean and focused."""
+
+    prompt = f"""I need to analyze this question and create a detailed execution plan.
+
+QUESTION: {query}
+
+AVAILABLE DATASETS:{dataset_overview}
+
+DETAILED SCHEMAS:{detailed_schemas}
+
+Think through this carefully:
+
+1. UNDERSTAND THE REQUEST:
+   - What exactly is being asked?
+   - Are there multiple parts to this question?
+   - What would a complete answer look like?
+
+2. DATA IDENTIFICATION:
+   - Which dataset(s) contain the data I need?
+   - Which columns are relevant?
+
+3. ANALYSIS STEPS:
+   - What filtering is needed?
+   - What grouping/aggregation?
+   - What calculations?
+
+4. VISUALIZATION DESIGN (be specific):
+   - What chart type is BEST for this data? Why?
+   - What goes on X-axis? (keep it readable - max 5-10 items)
+   - What goes on Y-axis?
+   - For multi-series: what are the series/legend items?
+   - How to structure the data for the chart?
+   
+   Example for "top 5 users by count with channel breakdown":
+   - Chart type: Grouped bar chart
+   - X-axis: User names (5 users)
+   - Y-axis: Video count
+   - Series/Legend: Each channel as a separate bar group
+   - Data structure: [{{'User': 'X', 'Channel A': 10, 'Channel B': 5}}, ...]
+
+5. SUMMARY: What key insight should be highlighted?
+
+Provide a clear, numbered EXECUTION PLAN:"""
+
+    logger.info("Thinking deeply about the approach...")
+    response = think_complete(
+        [{"role": "user", "content": prompt}],
+        system_prompt=system_prompt,
+        temperature=0.3,
+        max_tokens=1500
+    )
+    plan = response.strip()
+    
+    # Log the plan (first several lines)
+    plan_lines = plan.split('\n')
+    logger.info("Approach Plan:")
+    for line in plan_lines[:10]:
+        if line.strip():
+            logger.info(f"  {line.strip()[:80]}")
+    if len(plan_lines) > 10:
+        logger.info(f"  ... (+{len(plan_lines) - 10} more lines)")
+    
+    return plan
+
+
+def generate_code(query: str, task_plan: TaskPlan, datasets: List[dict], approach_plan: str = "") -> str:
     """
     Phase 5: Code Generation
-    Generate Python code based on task plan
+    Generate Python code based on task plan and approach
     """
     logger.info("━━━ PHASE 5: Code Generation ━━━")
     
@@ -242,48 +361,49 @@ def generate_code(query: str, task_plan: TaskPlan, datasets: List[dict]) -> str:
             except:
                 schema_context += f"\n\n### Dataset: '{ds['name']}'\nColumns: {ds['columns']}\n"
     
-    logger.debug(f"Schema context: {len(schema_context)} chars")
+    # Include the approach plan in the prompt
+    plan_section = ""
+    if approach_plan:
+        plan_section = f"""
+ANALYSIS PLAN (follow this exactly):
+{approach_plan}
+"""
     
     prompt = f"""Generate Python code to answer this data analysis question.
 
 QUESTION: {query}
-
+{plan_section}
 AVAILABLE DATA:{schema_context}
 
 CRITICAL RULES:
-1. DO NOT define get_full_dataset or create_chart - they are already provided!
-2. Just call: df = get_full_dataset('exact-dataset-name')
-3. Use EXACT dataset names and column names (case-sensitive, include spaces!)
-4. Convert int64 to int before JSON: int(value) 
-5. For charts: create_chart(type, title, data, x_key, y_keys)
-   - data must be list of dicts with native Python types
-6. End with: print(json.dumps(RESULT))
+1. DO NOT redefine get_full_dataset, create_chart, or RESULT - they already exist!
+2. Load data: df = get_full_dataset('exact-dataset-name')
+3. Use EXACT dataset/column names (case-sensitive!)
+4. Convert numpy to Python: int(value), float(value)
+5. For charts use create_chart(type, title, data_list, x_key, y_keys):
+   - type: 'bar', 'line', 'area', 'pie'
+   - data_list: list of dicts, each dict is one data point
+   - x_key: the key used for X-axis labels
+   - y_keys: list of keys for Y-axis values (multiple = grouped/stacked bars)
+6. Set RESULT['summary'] = "your text" at the end
+7. DO NOT create a new RESULT dict
 
-RESULT FORMAT:
-RESULT = {{
-    "data": {{}},
-    "charts": [],
-    "tables": [],
-    "summary": "text"
-}}
+CHART DATA STRUCTURE EXAMPLES:
 
-CORRECT EXAMPLE:
-df = get_full_dataset('channel-wise-publishing')
-fb_total = int(df['Facebook'].sum())
-ig_total = int(df['Instagram'].sum())
-data = df[['Channels', 'Facebook', 'Instagram']].to_dict('records')
-# Convert numpy types to native Python
-for row in data:
-    for k, v in row.items():
-        if hasattr(v, 'item'):
-            row[k] = v.item()
-chart = create_chart('bar', 'FB vs IG by Channel', data, 'Channels', ['Facebook', 'Instagram'])
-RESULT['charts'].append(chart)
-RESULT['data'] = {{"facebook": fb_total, "instagram": ig_total}}
-RESULT['summary'] = f"Facebook: {{fb_total}}, Instagram: {{ig_total}}"
-print(json.dumps(RESULT))
+Simple bar (one series):
+data = [{{'User': 'Alice', 'Count': 100}}, {{'User': 'Bob', 'Count': 80}}]
+create_chart('bar', 'Users by Count', data, 'User', ['Count'])
 
-OUTPUT ONLY THE CODE BODY (no imports, no function definitions, no markdown):"""
+Grouped bar (multiple series - e.g., breakdown by channel):
+data = [
+    {{'User': 'Alice', 'Facebook': 50, 'Instagram': 30, 'YouTube': 20}},
+    {{'User': 'Bob', 'Facebook': 40, 'Instagram': 25, 'YouTube': 15}}
+]
+create_chart('bar', 'Users with Channel Breakdown', data, 'User', ['Facebook', 'Instagram', 'YouTube'])
+
+FOLLOW THE PLAN - structure data exactly as specified in the visualization design.
+
+OUTPUT ONLY THE CODE BODY (no imports, no function defs, no markdown):"""
 
     logger.debug("Calling LLM for code generation...")
     response = think_complete([{"role": "user", "content": prompt}], temperature=0.2)
@@ -338,8 +458,13 @@ def run_planner(query: str) -> dict:
     # Phase 1: Task Understanding
     task_plan = understand_task(query, datasets)
     
-    # Phase 5: Code Generation
-    code = generate_code(query, task_plan, datasets)
+    # Phase 4: Approach Planning (for complex tasks)
+    approach_plan = ""
+    if task_plan.task_type in [TaskType.COMPLEX, TaskType.ANALYSIS] or len(query.split()) > 10:
+        approach_plan = generate_approach_plan(query, task_plan, datasets)
+    
+    # Phase 5: Code Generation (with approach plan)
+    code = generate_code(query, task_plan, datasets, approach_plan)
     
     # Phase 6: Code Execution with Reflexion
     logger.info("━━━ PHASE 6: Code Execution ━━━")
@@ -352,7 +477,7 @@ def run_planner(query: str) -> dict:
     answer = ""
     
     if result["success"]:
-        logger.info("✓ Execution successful")
+        logger.info("Execution successful")
         inner = result.get("result", {})
         if isinstance(inner, dict):
             # Extract charts

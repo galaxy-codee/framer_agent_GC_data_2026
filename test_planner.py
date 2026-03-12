@@ -52,7 +52,8 @@ test_cases = [
     # ("Greeting", "Hello, what can you do?"),
     # ("List data", "What datasets do you have?"),
     # ("Simple query", "How many rows in the monthly-chart dataset?"),
-    ("Chart", "Create a chart comparing Facebook vs Instagram publishing by channel"),
+    # ("Chart", "Create a chart comparing Facebook vs Instagram publishing by channel"),
+    ("Complex", "Show me the top 5 users by video count with their channel breakdown"),
 ]
 
 for name, query in test_cases:

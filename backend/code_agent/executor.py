@@ -260,6 +260,10 @@ print(json.dumps(RESULT))
     # Remove any existing print(json.dumps(RESULT)) from user code to avoid duplicates
     user_code_clean = user_code.replace('print(json.dumps(RESULT))', '').strip()
     
+    # Remove any RESULT = {...} redefinitions (LLM sometimes creates new RESULT dict)
+    import re
+    user_code_clean = re.sub(r'^RESULT\s*=\s*\{[^}]*\}\s*$', '', user_code_clean, flags=re.MULTILINE)
+    
     return setup + user_code_clean + footer
 
 
