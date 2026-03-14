@@ -1,0 +1,81 @@
+{
+  "channel_platform": {
+    "channel_name": "Channels",
+    "facebook_count": "Facebook",
+    "instagram_count": "Instagram",
+    "linkedin_count": "Linkedin",
+    "youtube_count": "Youtube",
+    "x_count": "X",
+    "shorts_count": "Shorts",
+    "reels_count": "Reels",
+    "threads_count": "Threads"
+  },
+  "user_summary": {
+    "user_name": "User",
+    "uploaded_count": "Uploaded Count",
+    "created_count": "Created Count",
+    "published_count": "Published Count"
+  },
+  "channel_summary": {
+    "channel_name": "Channel",
+    "uploaded_count": "Uploaded Count",
+    "created_count": "Created Count",
+    "published_count": "Published Count",
+    "uploaded_duration": "Uploaded Duration (hh:mm:ss)",
+    "created_duration": "Created Duration (hh:mm:ss)",
+    "published_duration": "Published Duration (hh:mm:ss)"
+  },
+  "language": {
+    "language_name": "Language",
+    "uploaded_count": "Uploaded Count",
+    "created_count": "Created Count",
+    "published_count": "Published Count"
+  },
+  "channel_user": {
+    "uploaded_count": "Uploaded Count",
+    "created_count": "Created Count",
+    "published_count": "Published Count",
+    "channel_name": "Channel",
+    "user_name": "User",
+    "uploaded_duration": "Uploaded Duration (hh:mm:ss)",
+    "created_duration": "Created Duration (hh:mm:ss)",
+    "published_duration": "Published Duration (hh:mm:ss)"
+  },
+  "output_type": {
+    "output_type_name": "Output Type",
+    "uploaded_count": "Uploaded Count",
+    "created_count": "Created Count",
+    "published_count": "Published Count",
+    "uploaded_duration": "Uploaded Duration (hh:mm:ss)",
+    "created_duration": "Created Duration (hh:mm:ss)",
+    "published_duration": "Published Duration (hh:mm:ss)"
+  },
+  "input_type": {
+    "input_type_name": "Input Type",
+    "uploaded_count": "Uploaded video count",
+    "created_count": "Created Count",
+    "published_count": "Published Count",
+    "uploaded_duration": "Uploaded Duration",
+    "created_duration": "Created Duration (hh:mm:ss)",
+    "published_duration": "Published Duration (hh:mm:ss)"
+  },
+  "monthly": {
+    "month_label": "Month",
+    "monthly_uploaded": "Total Uploaded",
+    "monthly_created": "Total Created",
+    "monthly_published": "Total Published"
+  },
+  "_meta": {
+    "generated_at": "2026-03-14T14:56:44.485531",
+    "roles_mapped": [
+      "channel_user",
+      "channel_platform",
+      "input_type",
+      "user_summary",
+      "monthly",
+      "language",
+      "output_type",
+      "channel_summary"
+    ]
+  }
+}

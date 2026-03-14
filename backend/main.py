@@ -388,12 +388,50 @@ async def get_kpi_summary():
     """Get KPI summary for dashboard."""
     _import_modules()
     try:
-        bootstrap = get_bootstrap()
-        if bootstrap:
-            return bootstrap.get_kpi_summary()
+        # Prefer analytics engine
+        from analytics.analytics_engine import get_engine
+        return get_engine().get_kpi_summary()
+    except Exception:
+        # Fallback to existing bootstrap
+        try:
+            bootstrap = get_bootstrap()
+            if bootstrap:
+                return bootstrap.get_kpi_summary()
+        except Exception:
+            pass
         return {"metrics": [], "by_category": {}, "count": 0}
+
+
+# ─── Analytics Dashboard Endpoints ──────────────────────────────────────────
+
+@app.get("/analytics-dashboard")
+async def get_analytics_dashboard():
+    """Get the complete analytics dashboard (KPIs + chart data + chart list)."""
+    _import_modules()
+    try:
+        from analytics.analytics_engine import get_engine
+        return get_engine().get_dashboard()
     except Exception as e:
-        return {"metrics": [], "by_category": {}, "count": 0, "error": str(e)}
+        logger.exception(f"Analytics dashboard error: {e}")
+        return {"metrics": [], "by_category": {}, "count": 0, "chart_data": {}, "charts": {}, "error": str(e)}
+
+
+@app.post("/analytics-refresh")
+async def refresh_analytics(force: bool = True):
+    """Force re-check of dataset hashes and recompute changed analytics."""
+    _import_modules()
+    try:
+        from analytics.analytics_engine import run_analytics
+        result = run_analytics(force=force)
+        return {
+            "status": "refreshed",
+            "change_type": result.get("change_type", "unknown"),
+            "kpis_recomputed": result.get("kpis_recomputed", []),
+            "from_cache": result.get("from_cache", False),
+            "metrics_count": result.get("count", 0)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # ─── Charts Endpoints ────────────────────────────────────────────────────────

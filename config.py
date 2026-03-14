@@ -16,6 +16,10 @@ BASE_DIR = Path(__file__).parent.parent.resolve()
 DATA_DIR = os.getenv("FRAMMER_DATA_DIR", str(BASE_DIR))
 AGENT_DIR = Path(__file__).parent.resolve()
 
+# ─── Datasets Directory ───────────────────────────────────────────────────────
+# All CSV datasets live here — analytics engine tracks changes in this dir
+DATASETS_DIR = AGENT_DIR / "data" / "datasets"
+
 # ─── Database Paths ──────────────────────────────────────────────────────────
 SQLITE_DB_PATH = AGENT_DIR / "data" / "registry.db"
 CHROMA_PERSIST_DIR = AGENT_DIR / "data" / "chroma"
@@ -61,6 +65,7 @@ CHART_CATEGORIES = {
 def ensure_dirs():
     """Create necessary directories if they don't exist."""
     (AGENT_DIR / "data").mkdir(parents=True, exist_ok=True)
+    DATASETS_DIR.mkdir(parents=True, exist_ok=True)
     CHROMA_PERSIST_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 

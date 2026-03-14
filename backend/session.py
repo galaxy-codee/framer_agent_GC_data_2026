@@ -146,107 +146,18 @@ class SessionBootstrap:
         return charts
     
     def _extract_baseline_kpis(self) -> List[Dict[str, Any]]:
-        """Extract baseline KPIs from channel_summary data if available."""
-        metrics = []
-        
-        # Try to find the main summary dataset
-        datasets = self.registry.list_datasets()
-        summary_ds = None
-        
-        for ds in datasets:
-            name_lower = ds["name"].lower()
-            if "client" in name_lower or "combined" in name_lower or "summary" in name_lower:
-                summary_ds = self.registry.get_dataset(ds["id"])
-                break
-        
-        if not summary_ds:
-            return metrics
-        
+        """Extract baseline KPIs using the adaptive analytics engine."""
         try:
-            df = pd.read_csv(summary_ds["file_path"], encoding="utf-8-sig")
-            
-            # Find count columns dynamically
-            uploaded_col = None
-            created_col = None
-            published_col = None
-            
-            for col in df.columns:
-                col_lower = col.lower()
-                if 'uploaded' in col_lower and 'count' in col_lower:
-                    uploaded_col = col
-                elif 'created' in col_lower and 'count' in col_lower:
-                    created_col = col
-                elif 'published' in col_lower and 'count' in col_lower:
-                    published_col = col
-            
-            # Calculate KPIs
-            if uploaded_col and df[uploaded_col].dtype in ['int64', 'float64']:
-                total_uploaded = int(df[uploaded_col].sum())
-                self.registry.save_metric(
-                    name="Total Uploaded",
-                    value=total_uploaded,
-                    formatted=f"{total_uploaded:,}",
-                    category="volume",
-                    description="Total videos uploaded by users"
-                )
-                metrics.append({"name": "Total Uploaded", "value": total_uploaded})
-            
-            if created_col and df[created_col].dtype in ['int64', 'float64']:
-                total_created = int(df[created_col].sum())
-                self.registry.save_metric(
-                    name="Total Processed",
-                    value=total_created,
-                    formatted=f"{total_created:,}",
-                    category="volume",
-                    description="Total clips created by AI"
-                )
-                metrics.append({"name": "Total Processed", "value": total_created})
-            
-            if published_col and df[published_col].dtype in ['int64', 'float64']:
-                total_published = int(df[published_col].sum())
-                self.registry.save_metric(
-                    name="Total Published",
-                    value=total_published,
-                    formatted=f"{total_published:,}",
-                    category="volume",
-                    description="Total clips published to platforms"
-                )
-                metrics.append({"name": "Total Published", "value": total_published})
-            
-            # Calculate publish rate
-            if created_col and published_col:
-                total_created = df[created_col].sum()
-                total_published = df[published_col].sum()
-                if total_created > 0:
-                    publish_rate = (total_published / total_created) * 100
-                    self.registry.save_metric(
-                        name="Publish Rate",
-                        value=publish_rate,
-                        formatted=f"{publish_rate:.2f}%",
-                        category="conversion",
-                        description="Percentage of processed clips that were published"
-                    )
-                    metrics.append({"name": "Publish Rate", "value": publish_rate})
-            
-            # Calculate amplification ratio
-            if uploaded_col and created_col:
-                total_uploaded = df[uploaded_col].sum()
-                total_created = df[created_col].sum()
-                if total_uploaded > 0:
-                    amplification = total_created / total_uploaded
-                    self.registry.save_metric(
-                        name="Amplification Ratio",
-                        value=amplification,
-                        formatted=f"{amplification:.2f}x",
-                        category="efficiency",
-                        description="Output clips per uploaded video"
-                    )
-                    metrics.append({"name": "Amplification Ratio", "value": amplification})
-        
+            from analytics.analytics_engine import run_analytics
+            result = run_analytics()
+            metrics = result.get("metrics", [])
+            print(f"Analytics engine: {len(metrics)} KPIs computed (change_type={result.get('change_type', 'unknown')})")
+            return metrics
         except Exception as e:
-            print(f"Warning: KPI extraction failed: {e}")
-        
-        return metrics
+            print(f"Warning: Analytics engine failed: {e}")
+            import traceback
+            traceback.print_exc()
+            return []
     
     def get_kpi_summary(self) -> Dict[str, Any]:
         """Get summary of all loaded KPIs for UI."""

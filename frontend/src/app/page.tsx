@@ -17,31 +17,43 @@ import {
 
 // ─── API Configuration ───────────────────────────────────────────────────────
 const API_BASE = 'http://localhost:8000';
+const BRAND_COLORS = ['#4F46E5', '#06B6D4', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
 
-// ─── Executive KPIs from Notebook ────────────────────────────────────────────
-const EXECUTIVE_KPIS = [
-  { id: 'uploaded', name: 'Total Uploaded', value: 4453, formatted: '4,453', unit: 'videos', icon: Upload, color: 'from-blue-500 to-indigo-600', trend: 12.5 },
-  { id: 'processed', name: 'Total Processed', value: 14914, formatted: '14,914', unit: 'outputs', icon: Activity, color: 'from-cyan-500 to-blue-600', trend: 8.3 },
-  { id: 'published', name: 'Total Published', value: 111, formatted: '111', unit: 'videos', icon: Share2, color: 'from-green-500 to-emerald-600', trend: -2.1 },
+// ─── KPI icon/color/unit mapping (static, only visual config) ───────────────
+const KPI_DISPLAY_CONFIG: Record<string, { icon: any; color: string; unit: string }> = {
+  'total_uploaded':    { icon: Upload,   color: 'from-blue-500 to-indigo-600',   unit: 'videos' },
+  'total_processed':   { icon: Activity, color: 'from-cyan-500 to-blue-600',     unit: 'outputs' },
+  'total_published':   { icon: Share2,   color: 'from-green-500 to-emerald-600', unit: 'videos' },
+  'publish_rate':      { icon: Target,   color: 'from-amber-500 to-orange-600',  unit: 'conversion' },
+  'amplification_ratio': { icon: Zap,    color: 'from-purple-500 to-pink-600',   unit: 'ratio' },
+  'process_rate':      { icon: Layers,   color: 'from-indigo-500 to-purple-600', unit: 'per upload' },
+};
+
+const DURATION_ICON_MAP: Record<string, any> = {
+  'Uploaded Hours': Clock, 'Processed Hours': Timer,
+  'Published Hours': Play, 'Avg Upload Duration': FileVideo,
+};
+
+// ─── Fallback data (used if analytics_dashboard.json not found) ─────────────
+const FALLBACK_EXECUTIVE_KPIS = [
+  { id: 'total_uploaded', name: 'Total Uploaded', value: 4453, formatted: '4,453', unit: 'videos', icon: Upload, color: 'from-blue-500 to-indigo-600', trend: 12.5 },
+  { id: 'total_processed', name: 'Total Processed', value: 14914, formatted: '14,914', unit: 'outputs', icon: Activity, color: 'from-cyan-500 to-blue-600', trend: 8.3 },
+  { id: 'total_published', name: 'Total Published', value: 111, formatted: '111', unit: 'videos', icon: Share2, color: 'from-green-500 to-emerald-600', trend: -2.1 },
   { id: 'publish_rate', name: 'Publish Rate', value: 0.74, formatted: '0.74%', unit: 'conversion', icon: Target, color: 'from-amber-500 to-orange-600', trend: 0.5 },
-  { id: 'amplification', name: 'Amplification', value: 3.35, formatted: '3.35x', unit: 'ratio', icon: Zap, color: 'from-purple-500 to-pink-600', trend: 15.2 },
+  { id: 'amplification_ratio', name: 'Amplification', value: 3.35, formatted: '3.35x', unit: 'ratio', icon: Zap, color: 'from-purple-500 to-pink-600', trend: 15.2 },
   { id: 'process_rate', name: 'Process Rate', value: 334.92, formatted: '334.92%', unit: 'per upload', icon: Layers, color: 'from-indigo-500 to-purple-600' },
 ];
-
-const DURATION_KPIS = [
+const FALLBACK_DURATION_KPIS = [
   { name: 'Uploaded Hours', value: 807.67, formatted: '807.67', unit: 'hours', icon: Clock },
   { name: 'Processed Hours', value: 1355.17, formatted: '1,355.17', unit: 'hours', icon: Timer },
   { name: 'Published Hours', value: 4.38, formatted: '4.38', unit: 'hours', icon: Play },
   { name: 'Avg Upload Duration', value: 10.88, formatted: '10.88', unit: 'minutes', icon: FileVideo },
 ];
-
-const ENTITY_KPIS = [
+const FALLBACK_ENTITY_KPIS = [
   { name: 'Distinct Channels', value: 18, icon: BarChart3, color: '#4F46E5' },
   { name: 'Distinct Users', value: 45, icon: Users, color: '#06B6D4' },
 ];
-
-// ─── Chart Data from Notebook Analysis ───────────────────────────────────────
-const MONTHLY_DATA = [
+const FALLBACK_MONTHLY_DATA = [
   { month: 'Mar', uploaded: 312, created: 1024, published: 8, publishRate: 0.78 },
   { month: 'Apr', uploaded: 289, created: 978, published: 12, publishRate: 1.23 },
   { month: 'May', uploaded: 356, created: 1156, published: 9, publishRate: 0.78 },
@@ -55,8 +67,7 @@ const MONTHLY_DATA = [
   { month: 'Jan', uploaded: 378, created: 1189, published: 6, publishRate: 0.50 },
   { month: 'Feb', uploaded: 350, created: 1175, published: 4, publishRate: 0.34 },
 ];
-
-const CHANNEL_DATA = [
+const FALLBACK_CHANNEL_DATA = [
   { name: 'Channel A', uploaded: 1470, created: 4725, published: 71, rate: 1.50, amp: 3.21 },
   { name: 'Channel B', uploaded: 1293, created: 4251, published: 19, rate: 0.45, amp: 3.29 },
   { name: 'Channel C', uploaded: 765, created: 2631, published: 14, rate: 0.53, amp: 3.44 },
@@ -64,29 +75,25 @@ const CHANNEL_DATA = [
   { name: 'Channel E', uploaded: 234, created: 890, published: 2, rate: 0.22, amp: 3.80 },
   { name: 'Channel F', uploaded: 125, created: 456, published: 0, rate: 0, amp: 3.65 },
 ];
-
-const OUTPUT_TYPE_DATA = [
+const FALLBACK_OUTPUT_TYPE_DATA = [
   { name: 'Key Moments', value: 6234, color: '#4F46E5' },
   { name: 'Summary', value: 4521, color: '#06B6D4' },
   { name: 'Shorts', value: 2345, color: '#10B981' },
   { name: 'Reels', value: 1234, color: '#F59E0B' },
   { name: 'Full Video', value: 580, color: '#EF4444' },
 ];
-
-const INPUT_TYPE_DATA = [
+const FALLBACK_INPUT_TYPE_DATA = [
   { name: 'Video Upload', value: 3245, color: '#4F46E5' },
   { name: 'YouTube Link', value: 856, color: '#06B6D4' },
   { name: 'Audio Only', value: 234, color: '#10B981' },
   { name: 'Recording', value: 118, color: '#F59E0B' },
 ];
-
-const FUNNEL_DATA = [
+const FALLBACK_FUNNEL_DATA = [
   { stage: 'Uploaded', value: 4453, fill: '#4F46E5' },
   { stage: 'Processed', value: 14914, fill: '#06B6D4' },
   { stage: 'Published', value: 111, fill: '#10B981' },
 ];
-
-const PLATFORM_DATA = [
+const FALLBACK_PLATFORM_DATA = [
   { name: 'YouTube', value: 45 },
   { name: 'Instagram', value: 28 },
   { name: 'Facebook', value: 15 },
@@ -94,7 +101,98 @@ const PLATFORM_DATA = [
   { name: 'X/Twitter', value: 4 },
 ];
 
-const BRAND_COLORS = ['#4F46E5', '#06B6D4', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
+// ─── Load analytics dashboard from JSON file ────────────────────────────────
+// Pipeline writes to: frontend/public/data/analytics_dashboard.json
+// Next.js serves public/ as static, so fetch('/data/analytics_dashboard.json')
+function useAnalyticsDashboard() {
+  const [executiveKpis, setExecutiveKpis] = useState(FALLBACK_EXECUTIVE_KPIS);
+  const [durationKpis, setDurationKpis] = useState(FALLBACK_DURATION_KPIS);
+  const [entityKpis, setEntityKpis] = useState(FALLBACK_ENTITY_KPIS);
+  const [monthlyData, setMonthlyData] = useState(FALLBACK_MONTHLY_DATA);
+  const [channelData, setChannelData] = useState(FALLBACK_CHANNEL_DATA);
+  const [outputTypeData, setOutputTypeData] = useState(FALLBACK_OUTPUT_TYPE_DATA);
+  const [inputTypeData, setInputTypeData] = useState(FALLBACK_INPUT_TYPE_DATA);
+  const [funnelData, setFunnelData] = useState(FALLBACK_FUNNEL_DATA);
+  const [platformData, setPlatformData] = useState(FALLBACK_PLATFORM_DATA);
+  const [dataSource, setDataSource] = useState<'fallback' | 'pipeline'>('fallback');
+
+  useEffect(() => {
+    // Try backend API first (checks for dataset changes on each call),
+    // fall back to static JSON file if backend is down
+    const fetchDashboard = async () => {
+      // Try backend API
+      try {
+        const res = await fetch(`${API_BASE}/analytics-dashboard`);
+        if (res.ok) return await res.json();
+      } catch {}
+      // Fallback: static file from public/
+      try {
+        const res = await fetch('/data/analytics_dashboard.json');
+        if (res.ok) return await res.json();
+      } catch {}
+      return null;
+    };
+
+    fetchDashboard()
+      .then((dashboard: any) => {
+        if (!dashboard) {
+          console.log('[Analytics] No pipeline data found, using fallback values');
+          return;
+        }
+        const metrics = dashboard.metrics || [];
+        const chartData = dashboard.chart_data || {};
+
+        // ─── Build Executive KPIs from metrics ─────────────────────
+        const execIds = ['total_uploaded', 'total_processed', 'total_published', 'publish_rate', 'amplification_ratio', 'process_rate'];
+        const execKpis = execIds.map((id, i) => {
+          const m = metrics.find((x: any) => x.id === id);
+          const cfg = KPI_DISPLAY_CONFIG[id] || { icon: Activity, color: 'from-gray-500 to-gray-600', unit: '' };
+          const fallback = FALLBACK_EXECUTIVE_KPIS[i];
+          if (!m) return fallback;
+          return { id, name: m.name, value: m.value, formatted: m.formatted, unit: cfg.unit, icon: cfg.icon, color: cfg.color, trend: fallback?.trend };
+        });
+        setExecutiveKpis(execKpis);
+
+        // ─── Duration KPIs ─────────────────────────────────────────
+        const durNames = ['Uploaded Hours', 'Processed Hours', 'Published Hours', 'Avg Upload Duration'];
+        const durIds = ['uploaded_hours', 'processed_hours', 'published_hours', 'avg_upload_min'];
+        const durKpis = durIds.map((id, i) => {
+          const m = metrics.find((x: any) => x.id === id);
+          if (!m) return FALLBACK_DURATION_KPIS[i];
+          return { name: durNames[i], value: m.value, formatted: m.formatted, unit: id.includes('min') ? 'minutes' : 'hours', icon: DURATION_ICON_MAP[durNames[i]] || Clock };
+        });
+        setDurationKpis(durKpis);
+
+        // ─── Entity KPIs ───────────────────────────────────────────
+        const chM = metrics.find((x: any) => x.id === 'distinct_channels');
+        const usM = metrics.find((x: any) => x.id === 'distinct_users');
+        setEntityKpis([
+          { name: 'Distinct Channels', value: chM?.value ?? 18, icon: BarChart3, color: '#4F46E5' },
+          { name: 'Distinct Users', value: usM?.value ?? 45, icon: Users, color: '#06B6D4' },
+        ]);
+
+        // ─── Chart Data ────────────────────────────────────────────
+        if (chartData.monthly_trends?.length) setMonthlyData(chartData.monthly_trends);
+        if (chartData.channel_performance?.length) setChannelData(chartData.channel_performance);
+        if (chartData.output_type_mix?.length) setOutputTypeData(chartData.output_type_mix);
+        if (chartData.input_type_mix?.length) setInputTypeData(chartData.input_type_mix);
+        if (chartData.platform_distribution?.length) setPlatformData(chartData.platform_distribution);
+
+        if (chartData.funnel_data?.length) {
+          const fills = ['#4F46E5', '#06B6D4', '#10B981'];
+          setFunnelData(chartData.funnel_data.map((f: any, i: number) => ({ ...f, fill: fills[i] || '#888' })));
+        }
+
+        setDataSource('pipeline');
+        console.log(`[Analytics] Loaded ${metrics.length} metrics from pipeline (generated: ${dashboard.generated_at})`);
+      });
+  }, []);
+
+  return { EXECUTIVE_KPIS: executiveKpis, DURATION_KPIS: durationKpis, ENTITY_KPIS: entityKpis,
+           MONTHLY_DATA: monthlyData, CHANNEL_DATA: channelData, OUTPUT_TYPE_DATA: outputTypeData,
+           INPUT_TYPE_DATA: inputTypeData, FUNNEL_DATA: funnelData, PLATFORM_DATA: platformData,
+           dataSource };
+}
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type TabType = 'overview' | 'analytics' | 'data';
@@ -788,6 +886,10 @@ export default function Home() {
   const [chatOpen, setChatOpen] = useState(false);
   const [apiConnected, setApiConnected] = useState(false);
   const [dynamicCharts, setDynamicCharts] = useState<DynamicChart[]>([]);
+
+  // Load analytics data from pipeline JSON (falls back to hardcoded if not found)
+  const { EXECUTIVE_KPIS, DURATION_KPIS, ENTITY_KPIS, MONTHLY_DATA, CHANNEL_DATA,
+          OUTPUT_TYPE_DATA, INPUT_TYPE_DATA, FUNNEL_DATA, PLATFORM_DATA, dataSource } = useAnalyticsDashboard();
 
   useEffect(() => {
     fetch(`${API_BASE}/health`)

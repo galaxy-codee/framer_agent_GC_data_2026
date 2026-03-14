@@ -159,17 +159,28 @@ def handle_describe_data(query: str) -> dict:
         return {"answer": f"Error getting schema: {e}", "artifacts": [], "reasoning": []}
 
 
-def understand_task(query: str, datasets: List[dict]) -> TaskPlan:
+def understand_task(query: str, datasets: List[dict], conversation_context: str = "") -> TaskPlan:
     """
     Phase 1: Task Understanding
-    Analyze query to determine what's needed
+    Analyze query to determine what's needed, using conversation history for context
     """
     logger.info("━━━ PHASE 1: Task Understanding ━━━")
     dataset_names = [d["name"] for d in datasets]
     dataset_info = "\n".join([f"- {d['name']}: columns = {d['columns']}" for d in datasets])
     
-    prompt = f"""Analyze this data analysis request and extract key information.
+    # Build context section if we have conversation history
+    context_section = ""
+    if conversation_context:
+        context_section = f"""
+CONVERSATION HISTORY:
+{conversation_context}
 
+Note: The user may be referring to previous analysis, datasets, or findings. 
+Use this context to understand what "it", "that", "same", etc. refer to.
+"""
+    
+    prompt = f"""Analyze this data analysis request and extract key information.
+{context_section}
 USER REQUEST: {query}
 
 AVAILABLE DATASETS:
@@ -177,12 +188,13 @@ AVAILABLE DATASETS:
 
 Respond with JSON only:
 {{
-    "intent": "brief description of what user wants",
+    "intent": "brief description of what user wants (resolve any pronouns using context)",
     "datasets_needed": ["dataset1"],
     "columns_likely_needed": ["col1", "col2"],
     "requires_calculation": true/false,
     "requires_visualization": true/false,
-    "complexity": "simple/medium/complex"
+    "complexity": "simple/medium/complex",
+    "references_previous": true/false
 }}"""
 
     logger.debug("Calling LLM for task understanding...")
@@ -204,6 +216,8 @@ Respond with JSON only:
             logger.info(f"Intent: {plan.approach}")
             logger.info(f"Datasets: {plan.datasets_needed}")
             logger.info(f"Needs code: {plan.needs_code}")
+            if data.get("references_previous"):
+                logger.info("References previous conversation")
             return plan
     except Exception as e:
         logger.warning(f"Failed to parse LLM response: {str(e)[:50]}")
@@ -219,7 +233,7 @@ Respond with JSON only:
     )
 
 
-def generate_approach_plan(query: str, task_plan: TaskPlan, datasets: List[dict]) -> str:
+def generate_approach_plan(query: str, task_plan: TaskPlan, datasets: List[dict], conversation_context: str = "") -> str:
     """
     Phase 4: Approach Planning
     Use thinking model to deeply reason about the analysis approach.
@@ -257,6 +271,16 @@ def generate_approach_plan(query: str, task_plan: TaskPlan, datasets: List[dict]
         except Exception as e:
             logger.debug(f"Could not get schema for {ds_name}: {e}")
     
+    # Add conversation context section
+    context_section = ""
+    if conversation_context:
+        context_section = f"""
+CONVERSATION HISTORY:
+{conversation_context}
+
+Important: If the user refers to "it", "that", "same data", etc., use the context above to understand what they mean.
+"""
+    
     system_prompt = """You are a senior data analyst and visualization expert. Your job is to think deeply about analysis tasks and create clear, actionable plans.
 
 Think step by step:
@@ -276,7 +300,7 @@ Think step by step:
 Be thorough but keep visualizations clean and focused."""
 
     prompt = f"""I need to analyze this question and create a detailed execution plan.
-
+{context_section}
 QUESTION: {query}
 
 AVAILABLE DATASETS:{dataset_overview}
@@ -427,15 +451,22 @@ OUTPUT ONLY THE CODE BODY (no imports, no function defs, no markdown):"""
     return code
 
 
-def run_planner(query: str) -> dict:
+def run_planner(query: str, conversation_context: str = "") -> dict:
     """
     Main entry point - runs planning phases based on task type
     
-    Returns: {answer: str, artifacts: list, reasoning: list}
+    Args:
+        query: User's question
+        conversation_context: Previous conversation history for context
+    
+    Returns: {answer: str, artifacts: list, reasoning: list, datasets_used: list}
     """
     logger.info("=" * 60)
     logger.info(f"PLANNER START: {query[:80]}{'...' if len(query) > 80 else ''}")
     logger.info("=" * 60)
+    
+    if conversation_context:
+        logger.info(f"Conversation context: {len(conversation_context)} chars")
     
     # Quick classification
     task_type = classify_task(query)
@@ -455,13 +486,18 @@ def run_planner(query: str) -> dict:
     datasets = list_datasets()
     logger.info(f"Available datasets: {len(datasets)}")
     
-    # Phase 1: Task Understanding
-    task_plan = understand_task(query, datasets)
+    # Phase 1: Task Understanding (with conversation context)
+    task_plan = understand_task(query, datasets, conversation_context)
     
-    # Phase 4: Approach Planning (for complex tasks)
+    # Phase 4: Approach Planning (for complex tasks or when conversation context exists)
     approach_plan = ""
-    if task_plan.task_type in [TaskType.COMPLEX, TaskType.ANALYSIS] or len(query.split()) > 10:
-        approach_plan = generate_approach_plan(query, task_plan, datasets)
+    needs_approach = (
+        task_plan.task_type in [TaskType.COMPLEX, TaskType.ANALYSIS, TaskType.VISUALIZATION] 
+        or len(query.split()) > 10
+        or bool(conversation_context)  # Always plan when there's conversation history
+    )
+    if needs_approach:
+        approach_plan = generate_approach_plan(query, task_plan, datasets, conversation_context)
     
     # Phase 5: Code Generation (with approach plan)
     code = generate_code(query, task_plan, datasets, approach_plan)
@@ -475,6 +511,7 @@ def run_planner(query: str) -> dict:
     # Build response
     artifacts = []
     answer = ""
+    datasets_used = task_plan.datasets_needed or []
     
     if result["success"]:
         logger.info("Execution successful")
@@ -508,6 +545,7 @@ def run_planner(query: str) -> dict:
     return {
         "answer": answer,
         "artifacts": artifacts,
+        "datasets_used": datasets_used,
         "reasoning": [
             {"phase": "task_understanding", "result": task_plan.approach},
             {"phase": "code_generation", "code_length": len(code)},

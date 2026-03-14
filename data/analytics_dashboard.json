@@ -1,0 +1,713 @@
+{
+  "generated_at": "2026-03-14T14:56:46.634755",
+  "from_cache": false,
+  "change_type": "schema_change",
+  "metrics": [
+    {
+      "id": "total_uploaded",
+      "name": "Total Uploaded",
+      "value": 4453,
+      "formatted": "4,453",
+      "category": "volume",
+      "description": "Total videos uploaded by users"
+    },
+    {
+      "id": "total_processed",
+      "name": "Total Processed",
+      "value": 14914,
+      "formatted": "14,914",
+      "category": "volume",
+      "description": "Total clips created by AI"
+    },
+    {
+      "id": "total_published",
+      "name": "Total Published",
+      "value": 48,
+      "formatted": "48",
+      "category": "volume",
+      "description": "Total clips published to platforms"
+    },
+    {
+      "id": "publish_rate",
+      "name": "Publish Rate",
+      "value": 0.32,
+      "formatted": "0.32%",
+      "category": "conversion",
+      "description": "Percentage of processed clips published"
+    },
+    {
+      "id": "amplification_ratio",
+      "name": "Amplification Ratio",
+      "value": 3.35,
+      "formatted": "3.35x",
+      "category": "efficiency",
+      "description": "Output clips per uploaded video"
+    },
+    {
+      "id": "process_rate",
+      "name": "Process Rate",
+      "value": 334.92,
+      "formatted": "334.92%",
+      "category": "efficiency",
+      "description": "Processing rate per upload"
+    },
+    {
+      "id": "uploaded_hours",
+      "name": "Uploaded Hours",
+      "value": 807.67,
+      "formatted": "807.67h",
+      "category": "duration",
+      "description": "Total duration of uploaded videos"
+    },
+    {
+      "id": "processed_hours",
+      "name": "Processed Hours",
+      "value": 1355.17,
+      "formatted": "1355.17h",
+      "category": "duration",
+      "description": "Total duration of processed clips"
+    },
+    {
+      "id": "published_hours",
+      "name": "Published Hours",
+      "value": 4.38,
+      "formatted": "4.38h",
+      "category": "duration",
+      "description": "Total duration of published clips"
+    },
+    {
+      "id": "avg_upload_min",
+      "name": "Avg Upload Duration",
+      "value": 10.88,
+      "formatted": "10.88 min",
+      "category": "duration",
+      "description": "Average duration per uploaded video"
+    },
+    {
+      "id": "distinct_channels",
+      "name": "Distinct Channels",
+      "value": 18,
+      "formatted": "18",
+      "category": "volume",
+      "description": "Number of unique channels"
+    },
+    {
+      "id": "top_performing_channel",
+      "name": "Top Channel",
+      "value": "E",
+      "formatted": "E (0.62%)",
+      "category": "conversion",
+      "description": "Channel with highest publish rate"
+    },
+    {
+      "id": "distinct_users",
+      "name": "Distinct Users",
+      "value": 45,
+      "formatted": "45",
+      "category": "volume",
+      "description": "Number of unique users"
+    },
+    {
+      "id": "peak_upload_month",
+      "name": "Peak Upload Month",
+      "value": "Feb, 2026",
+      "formatted": "Feb, 2026 (676)",
+      "category": "efficiency",
+      "description": "Month with highest upload volume"
+    }
+  ],
+  "by_category": {
+    "volume": [
+      {
+        "id": "total_uploaded",
+        "name": "Total Uploaded",
+        "value": 4453,
+        "formatted": "4,453",
+        "category": "volume",
+        "description": "Total videos uploaded by users"
+      },
+      {
+        "id": "total_processed",
+        "name": "Total Processed",
+        "value": 14914,
+        "formatted": "14,914",
+        "category": "volume",
+        "description": "Total clips created by AI"
+      },
+      {
+        "id": "total_published",
+        "name": "Total Published",
+        "value": 48,
+        "formatted": "48",
+        "category": "volume",
+        "description": "Total clips published to platforms"
+      },
+      {
+        "id": "distinct_channels",
+        "name": "Distinct Channels",
+        "value": 18,
+        "formatted": "18",
+        "category": "volume",
+        "description": "Number of unique channels"
+      },
+      {
+        "id": "distinct_users",
+        "name": "Distinct Users",
+        "value": 45,
+        "formatted": "45",
+        "category": "volume",
+        "description": "Number of unique users"
+      }
+    ],
+    "conversion": [
+      {
+        "id": "publish_rate",
+        "name": "Publish Rate",
+        "value": 0.32,
+        "formatted": "0.32%",
+        "category": "conversion",
+        "description": "Percentage of processed clips published"
+      },
+      {
+        "id": "top_performing_channel",
+        "name": "Top Channel",
+        "value": "E",
+        "formatted": "E (0.62%)",
+        "category": "conversion",
+        "description": "Channel with highest publish rate"
+      }
+    ],
+    "efficiency": [
+      {
+        "id": "amplification_ratio",
+        "name": "Amplification Ratio",
+        "value": 3.35,
+        "formatted": "3.35x",
+        "category": "efficiency",
+        "description": "Output clips per uploaded video"
+      },
+      {
+        "id": "process_rate",
+        "name": "Process Rate",
+        "value": 334.92,
+        "formatted": "334.92%",
+        "category": "efficiency",
+        "description": "Processing rate per upload"
+      },
+      {
+        "id": "peak_upload_month",
+        "name": "Peak Upload Month",
+        "value": "Feb, 2026",
+        "formatted": "Feb, 2026 (676)",
+        "category": "efficiency",
+        "description": "Month with highest upload volume"
+      }
+    ],
+    "duration": [
+      {
+        "id": "uploaded_hours",
+        "name": "Uploaded Hours",
+        "value": 807.67,
+        "formatted": "807.67h",
+        "category": "duration",
+        "description": "Total duration of uploaded videos"
+      },
+      {
+        "id": "processed_hours",
+        "name": "Processed Hours",
+        "value": 1355.17,
+        "formatted": "1355.17h",
+        "category": "duration",
+        "description": "Total duration of processed clips"
+      },
+      {
+        "id": "published_hours",
+        "name": "Published Hours",
+        "value": 4.38,
+        "formatted": "4.38h",
+        "category": "duration",
+        "description": "Total duration of published clips"
+      },
+      {
+        "id": "avg_upload_min",
+        "name": "Avg Upload Duration",
+        "value": 10.88,
+        "formatted": "10.88 min",
+        "category": "duration",
+        "description": "Average duration per uploaded video"
+      }
+    ]
+  },
+  "count": 14,
+  "chart_data": {
+    "channel_performance": [
+      {
+        "name": "Channel A",
+        "uploaded": 1470,
+        "created": 4725,
+        "published": 8,
+        "rate": 0.17,
+        "amp": 3.21
+      },
+      {
+        "name": "Channel B",
+        "uploaded": 1293,
+        "created": 4251,
+        "published": 19,
+        "rate": 0.45,
+        "amp": 3.29
+      },
+      {
+        "name": "Channel C",
+        "uploaded": 765,
+        "created": 2631,
+        "published": 14,
+        "rate": 0.53,
+        "amp": 3.44
+      },
+      {
+        "name": "Channel D",
+        "uploaded": 221,
+        "created": 701,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 3.17
+      },
+      {
+        "name": "Channel E",
+        "uploaded": 201,
+        "created": 807,
+        "published": 5,
+        "rate": 0.62,
+        "amp": 4.01
+      },
+      {
+        "name": "Channel F",
+        "uploaded": 130,
+        "created": 320,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.46
+      },
+      {
+        "name": "Channel G",
+        "uploaded": 106,
+        "created": 351,
+        "published": 1,
+        "rate": 0.28,
+        "amp": 3.31
+      },
+      {
+        "name": "Channel H",
+        "uploaded": 89,
+        "created": 329,
+        "published": 1,
+        "rate": 0.3,
+        "amp": 3.7
+      },
+      {
+        "name": "Channel I",
+        "uploaded": 59,
+        "created": 262,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 4.44
+      },
+      {
+        "name": "Channel J",
+        "uploaded": 37,
+        "created": 145,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 3.92
+      },
+      {
+        "name": "Channel K",
+        "uploaded": 29,
+        "created": 83,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.86
+      },
+      {
+        "name": "Channel L",
+        "uploaded": 17,
+        "created": 216,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 12.71
+      },
+      {
+        "name": "Channel M",
+        "uploaded": 8,
+        "created": 14,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 1.75
+      },
+      {
+        "name": "Channel N",
+        "uploaded": 8,
+        "created": 21,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.62
+      },
+      {
+        "name": "Channel O",
+        "uploaded": 7,
+        "created": 18,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.57
+      },
+      {
+        "name": "Channel P",
+        "uploaded": 5,
+        "created": 14,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.8
+      },
+      {
+        "name": "Channel Q",
+        "uploaded": 5,
+        "created": 19,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 3.8
+      },
+      {
+        "name": "Channel R",
+        "uploaded": 3,
+        "created": 7,
+        "published": 0,
+        "rate": 0.0,
+        "amp": 2.33
+      }
+    ],
+    "funnel_data": [
+      {
+        "stage": "Uploaded",
+        "value": 4453
+      },
+      {
+        "stage": "Processed",
+        "value": 14914
+      },
+      {
+        "stage": "Published",
+        "value": 48
+      }
+    ],
+    "input_type_mix": [
+      {
+        "name": "interview",
+        "value": 1299,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "news bulletin",
+        "value": 1026,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "special reports",
+        "value": 755,
+        "color": "#10B981"
+      },
+      {
+        "name": "speech",
+        "value": 742,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "debate",
+        "value": 290,
+        "color": "#EF4444"
+      },
+      {
+        "name": "press conference",
+        "value": 280,
+        "color": "#8B5CF6"
+      },
+      {
+        "name": "discussion-show",
+        "value": 19,
+        "color": "#EC4899"
+      },
+      {
+        "name": "sports show",
+        "value": 17,
+        "color": "#14B8A6"
+      },
+      {
+        "name": "Unknown",
+        "value": 12,
+        "color": "#F97316"
+      },
+      {
+        "name": "podcast",
+        "value": 8,
+        "color": "#6366F1"
+      },
+      {
+        "name": "drama",
+        "value": 4,
+        "color": "#D946EF"
+      },
+      {
+        "name": "in-brief",
+        "value": 1,
+        "color": "#84CC16"
+      }
+    ],
+    "monthly_trends": [
+      {
+        "month": "Apr",
+        "uploaded": 533,
+        "created": 1656,
+        "published": 44,
+        "publishRate": 2.66
+      },
+      {
+        "month": "Aug",
+        "uploaded": 256,
+        "created": 699,
+        "published": 7,
+        "publishRate": 1.0
+      },
+      {
+        "month": "Dec",
+        "uploaded": 194,
+        "created": 644,
+        "published": 7,
+        "publishRate": 1.09
+      },
+      {
+        "month": "Feb",
+        "uploaded": 676,
+        "created": 2756,
+        "published": 14,
+        "publishRate": 0.51
+      },
+      {
+        "month": "Jan",
+        "uploaded": 492,
+        "created": 1492,
+        "published": 20,
+        "publishRate": 1.34
+      },
+      {
+        "month": "Jul",
+        "uploaded": 284,
+        "created": 892,
+        "published": 0,
+        "publishRate": 0.0
+      },
+      {
+        "month": "Jun",
+        "uploaded": 239,
+        "created": 907,
+        "published": 3,
+        "publishRate": 0.33
+      },
+      {
+        "month": "Mar",
+        "uploaded": 639,
+        "created": 2555,
+        "published": 0,
+        "publishRate": 0.0
+      },
+      {
+        "month": "May",
+        "uploaded": 217,
+        "created": 642,
+        "published": 4,
+        "publishRate": 0.62
+      },
+      {
+        "month": "Nov",
+        "uploaded": 353,
+        "created": 943,
+        "published": 2,
+        "publishRate": 0.21
+      },
+      {
+        "month": "Oct",
+        "uploaded": 343,
+        "created": 1046,
+        "published": 10,
+        "publishRate": 0.96
+      },
+      {
+        "month": "Sep",
+        "uploaded": 227,
+        "created": 684,
+        "published": 0,
+        "publishRate": 0.0
+      }
+    ],
+    "output_type_mix": [
+      {
+        "name": "Key moments",
+        "value": 6377,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "Full package",
+        "value": 4453,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "Chapters",
+        "value": 2007,
+        "color": "#10B981"
+      },
+      {
+        "name": "My Key moments",
+        "value": 1237,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "Summary",
+        "value": 840,
+        "color": "#EF4444"
+      }
+    ],
+    "platform_distribution": [
+      {
+        "name": "Youtube",
+        "value": 35
+      },
+      {
+        "name": "Reels",
+        "value": 33
+      },
+      {
+        "name": "Shorts",
+        "value": 23
+      },
+      {
+        "name": "Instagram",
+        "value": 11
+      },
+      {
+        "name": "Facebook",
+        "value": 9
+      }
+    ]
+  },
+  "charts": {
+    "Funnel Analysis": [
+      {
+        "filename": "funnel_by_channel.png",
+        "url": "/charts/funnel_by_channel.png"
+      }
+    ],
+    "Monthly Trends": [
+      {
+        "filename": "monthly_trends.png",
+        "url": "/charts/monthly_trends.png"
+      },
+      {
+        "filename": "monthly_publish_rate.png",
+        "url": "/charts/monthly_publish_rate.png"
+      },
+      {
+        "filename": "mom_growth.png",
+        "url": "/charts/mom_growth.png"
+      }
+    ],
+    "Channel Analysis": [
+      {
+        "filename": "channel_duration.png",
+        "url": "/charts/channel_duration.png"
+      },
+      {
+        "filename": "channel_performance_score.png",
+        "url": "/charts/channel_performance_score.png"
+      },
+      {
+        "filename": "channel_platform_counts.png",
+        "url": "/charts/channel_platform_counts.png"
+      },
+      {
+        "filename": "channel_quadrant.png",
+        "url": "/charts/channel_quadrant.png"
+      },
+      {
+        "filename": "channel_efficiency.png",
+        "url": "/charts/channel_efficiency.png"
+      }
+    ],
+    "User Analysis": [
+      {
+        "filename": "user_analysis.png",
+        "url": "/charts/user_analysis.png"
+      },
+      {
+        "filename": "user_scatter.png",
+        "url": "/charts/user_scatter.png"
+      },
+      {
+        "filename": "heatmap_channel_user.png",
+        "url": "/charts/heatmap_channel_user.png"
+      },
+      {
+        "filename": "heatmap_channel_user_pr.png",
+        "url": "/charts/heatmap_channel_user_pr.png"
+      }
+    ],
+    "Output & Input Mix": [
+      {
+        "filename": "output_type_mix.png",
+        "url": "/charts/output_type_mix.png"
+      },
+      {
+        "filename": "input_type_mix.png",
+        "url": "/charts/input_type_mix.png"
+      }
+    ],
+    "Language & Platform": [
+      {
+        "filename": "language_analysis.png",
+        "url": "/charts/language_analysis.png"
+      },
+      {
+        "filename": "platform_distribution.png",
+        "url": "/charts/platform_distribution.png"
+      }
+    ],
+    "Duration Analytics": [
+      {
+        "filename": "duration_analytics.png",
+        "url": "/charts/duration_analytics.png"
+      },
+      {
+        "filename": "h1_vs_h2.png",
+        "url": "/charts/h1_vs_h2.png"
+      }
+    ],
+    "Data Quality": [
+      {
+        "filename": "data_quality_dashboard.png",
+        "url": "/charts/data_quality_dashboard.png"
+      },
+      {
+        "filename": "dq_audit.png",
+        "url": "/charts/dq_audit.png"
+      },
+      {
+        "filename": "correlation_anomaly.png",
+        "url": "/charts/correlation_anomaly.png"
+      }
+    ],
+    "KPI Summary": [
+      {
+        "filename": "kpi_summary.png",
+        "url": "/charts/kpi_summary.png"
+      }
+    ]
+  }
+}

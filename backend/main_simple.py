@@ -75,14 +75,28 @@ from config import DATA_DIR
 async def startup():
     logger.info("🚀 Starting Frammer AI Agent...")
     logger.info(f"📁 Data directory: {DATA_DIR}")
-    
+
     # Initialize dataset registry
     registry = initialize_registry(DATA_DIR)
     logger.info(f"✅ Loaded {len(registry.datasets)} datasets")
-    
+
     # Log dataset summary
     for name, meta in registry.datasets.items():
         logger.info(f"  - {name}: {meta['rows']} rows, {len(meta['columns'])} cols")
+
+    # Run analytics pipeline (detects changes, maps columns, computes KPIs)
+    try:
+        from analytics.analytics_engine import run_analytics
+        result = run_analytics()
+        change = result.get("change_type", "unknown")
+        cached = result.get("from_cache", False)
+        count = result.get("count", 0)
+        if cached:
+            logger.info(f"📊 Analytics: {count} metrics loaded from cache")
+        else:
+            logger.info(f"📊 Analytics: {count} metrics computed (change_type={change})")
+    except Exception as e:
+        logger.warning(f"⚠️ Analytics engine failed: {e}")
 
 @app.get("/health")
 async def health():
@@ -104,6 +118,71 @@ async def list_datasets():
         ]
     }
 
+# ─── Analytics Endpoints ─────────────────────────────────────────────────────
+
+@app.get("/metrics")
+async def get_metrics():
+    """Get all computed KPI metrics. Frontend KPICards.tsx calls this."""
+    try:
+        from analytics.analytics_engine import get_engine
+        dashboard = get_engine().get_dashboard()
+        return {"metrics": dashboard.get("metrics", [])}
+    except Exception as e:
+        logger.warning(f"Metrics endpoint error: {e}")
+        return {"metrics": []}
+
+
+@app.get("/kpi-summary")
+async def get_kpi_summary():
+    """Get KPI summary grouped by category."""
+    try:
+        from analytics.analytics_engine import get_engine
+        return get_engine().get_kpi_summary()
+    except Exception as e:
+        return {"metrics": [], "by_category": {}, "count": 0}
+
+
+@app.get("/analytics-dashboard")
+async def get_analytics_dashboard():
+    """Get the complete analytics dashboard (KPIs + chart data + chart list).
+    This single endpoint gives the frontend everything it needs."""
+    try:
+        from analytics.analytics_engine import get_engine
+        return get_engine().get_dashboard()
+    except Exception as e:
+        logger.error(f"Analytics dashboard error: {e}")
+        return {"metrics": [], "by_category": {}, "count": 0, "chart_data": {}, "charts": {}}
+
+
+@app.post("/analytics-refresh")
+async def refresh_analytics():
+    """Force re-check datasets and recompute analytics."""
+    try:
+        from analytics.analytics_engine import run_analytics
+        result = run_analytics(force=True)
+        return {
+            "status": "refreshed",
+            "change_type": result.get("change_type", "unknown"),
+            "kpis_recomputed": result.get("kpis_recomputed", []),
+            "from_cache": result.get("from_cache", False),
+            "metrics_count": result.get("count", 0)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/charts/{filename}")
+async def get_chart(filename: str):
+    """Serve a chart PNG file. Frontend loads these as <img> src."""
+    from fastapi.responses import FileResponse
+    chart_path = Path(DATA_DIR) / filename
+    if not chart_path.exists():
+        raise HTTPException(status_code=404, detail="Chart not found")
+    return FileResponse(path=str(chart_path), media_type="image/png", filename=filename)
+
+
+# ─── Chat Endpoint ──────────────────────────────────────────────────────────
+
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     """Main chat endpoint"""
@@ -111,9 +190,52 @@ async def chat(request: ChatRequest):
     logger.info(f"Chat request: {request.message[:100]}... (session: {session_id[:8]})")
     
     try:
-        # Run planner
+        # Get session memory
+        from conversation_memory import get_session_memory
+        session_memory = get_session_memory(session_id)
+        
+        # Get conversation context for the planner
+        conversation_context = session_memory.get_context_for_llm(include_last_n=5)
+        
+        # Run planner with context
         from planner import run_planner
-        result = run_planner(request.message)
+        result = run_planner(request.message, conversation_context=conversation_context)
+        
+        # Extract key findings from result
+        key_findings = []
+        if result.get("answer"):
+            # First sentence is usually the key finding
+            first_sentence = result["answer"].split('.')[0]
+            if len(first_sentence) > 10:
+                key_findings.append(first_sentence)
+        
+        # Extract datasets used
+        datasets_used = result.get("datasets_used", [])
+        
+        # Extract chart titles
+        charts_created = []
+        for artifact in result.get("artifacts", []):
+            if artifact.get("type") == "chart" and artifact.get("title"):
+                charts_created.append(artifact["title"])
+        
+        # Store this turn in memory
+        session_memory.add_turn(
+            user_query=request.message,
+            assistant_response=result["answer"],
+            datasets_used=datasets_used,
+            charts_created=charts_created,
+            key_findings=key_findings
+        )
+        
+        # Generate smart follow-up suggestions based on context
+        suggestions = result.get("suggestions", [])
+        if not suggestions:
+            suggestions = generate_followup_suggestions(
+                query=request.message,
+                datasets_used=datasets_used,
+                charts_created=charts_created,
+                session_memory=session_memory
+            )
         
         artifacts = result.get("artifacts", [])
         logger.info(f"Response: {len(result['answer'])} chars, {len(artifacts)} artifacts")
@@ -122,12 +244,50 @@ async def chat(request: ChatRequest):
             response=result["answer"],
             session_id=session_id,
             artifacts=artifacts,
-            suggestions=result.get("suggestions", [])
+            suggestions=suggestions
         )
         
     except Exception as e:
         logger.error(f"Chat error: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+
+
+def generate_followup_suggestions(query: str, datasets_used: list, charts_created: list, session_memory) -> list:
+    """Generate contextual follow-up suggestions based on conversation"""
+    suggestions = []
+    
+    # Based on what we just analyzed
+    if datasets_used:
+        ds = datasets_used[0]
+        if "user" in ds.lower():
+            suggestions.append("Show me the bottom 5 users")
+            suggestions.append("Compare this with the previous month")
+        elif "channel" in ds.lower():
+            suggestions.append("Which channel has the highest growth?")
+            suggestions.append("Show channel-wise monthly trend")
+        elif "month" in ds.lower():
+            suggestions.append("Forecast the next 3 months")
+            suggestions.append("Which month had the highest activity?")
+    
+    # Based on chart created
+    if charts_created:
+        if any("bar" in c.lower() for c in charts_created):
+            suggestions.append("Show this as a pie chart instead")
+        suggestions.append("Explain these results in more detail")
+    
+    # Based on conversation history
+    if len(session_memory.turns) > 0:
+        suggestions.append("Compare this with my previous analysis")
+    
+    # Default suggestions
+    if not suggestions:
+        suggestions = [
+            "What datasets do you have?",
+            "Show me the top performers",
+            "Create a monthly trend chart"
+        ]
+    
+    return suggestions[:3]
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))

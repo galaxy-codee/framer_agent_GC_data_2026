@@ -1,0 +1,10 @@
+{
+  "kpi_script.py": {
+    "generated_at": "2026-03-14T14:56:44.503629",
+    "trigger": "schema_change"
+  },
+  "chart_data_script.py": {
+    "generated_at": "2026-03-14T14:56:44.503629",
+    "trigger": "schema_change"
+  }
+}
