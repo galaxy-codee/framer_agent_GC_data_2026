@@ -141,7 +141,7 @@ async def get_kpi_summary():
     except Exception as e:
         return {"metrics": [], "by_category": {}, "count": 0}
 
-
+# jfjj
 @app.get("/analytics-dashboard")
 async def get_analytics_dashboard():
     """Get the complete analytics dashboard (KPIs + chart data + chart list).
