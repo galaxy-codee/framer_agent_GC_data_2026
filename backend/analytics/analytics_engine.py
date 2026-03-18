@@ -341,8 +341,8 @@ class AnalyticsEngine:
         registry_datasets: Dict,
         force: bool = False
     ) -> Dict[str, Any]:
-        """Full pipeline: column mapper -> KPI computation."""
-        logger.info("SCHEMA CHANGE PATH: Running column mapper + KPI computation")
+        """Full pipeline: column mapper -> dataset merger -> KPI computation."""
+        logger.info("SCHEMA CHANGE PATH: Running column mapper + merger + KPI computation")
 
         from analytics.column_mapper import run_column_mapper, load_persisted_mappings
 
@@ -362,6 +362,11 @@ class AnalyticsEngine:
             changed_roles=schema_roles
         )
 
+        # ── Run dataset merger (after column mapping) ─────────────────────
+        # Merges multi-file roles (e.g. channel_platform1.csv + channel_platform2.csv)
+        # and updates dataset_paths to point to the merged output files.
+        dataset_paths = self._run_merger(registry_datasets, column_mappings, dataset_paths)
+
         # Compute KPIs and chart data using modular system or legacy scripts
         if USE_MODULAR_KPI_SYSTEM:
             from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry
@@ -379,6 +384,9 @@ class AnalyticsEngine:
         # Save metrics to SQLite registry
         self._save_metrics_to_registry(metrics)
 
+        # Register/update datasets in registry.db
+        self._register_datasets_in_db(dataset_paths)
+
         # Save hashes
         save_hashes(change_info["new_hashes"])
 
@@ -388,6 +396,26 @@ class AnalyticsEngine:
         dashboard["change_type"] = "schema_change"
 
         return dashboard
+
+    def _run_merger(
+        self,
+        registry_datasets: Dict,
+        column_mappings: Dict,
+        dataset_paths: Dict[str, str]
+    ) -> Dict[str, str]:
+        """Run the dataset merger to combine multi-file roles.
+        Called after column mapping in both schema_change and data_append paths."""
+        try:
+            from analytics.merger import merge_datasets_for_pipeline
+            updated_paths = merge_datasets_for_pipeline(
+                registry_datasets=registry_datasets,
+                column_mappings=column_mappings,
+                dataset_paths=dataset_paths,
+            )
+            return updated_paths
+        except Exception as e:
+            logger.warning(f"Dataset merger failed (non-fatal): {e}")
+            return dataset_paths
 
     def _data_append_path(
         self,
@@ -399,6 +427,10 @@ class AnalyticsEngine:
 
         from analytics.column_mapper import load_persisted_mappings
         mappings = load_persisted_mappings()
+
+        # ── Run dataset merger (reuse existing mappings) ──────────────────
+        registry_datasets = self._config.get("datasets", {})
+        dataset_paths = self._run_merger(registry_datasets, mappings, dataset_paths)
 
         if USE_MODULAR_KPI_SYSTEM:
             from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry
@@ -422,6 +454,9 @@ class AnalyticsEngine:
 
         # Save metrics to SQLite registry
         self._save_metrics_to_registry(metrics)
+
+        # Register/update datasets in registry.db
+        self._register_datasets_in_db(dataset_paths)
 
         # Save hashes
         save_hashes(change_info["new_hashes"])
@@ -458,8 +493,32 @@ class AnalyticsEngine:
                     category=m.get("category", ""),
                     description=m.get("description", "")
                 )
+            logger.info(f"Saved {len(metrics)} metrics to registry.db")
         except Exception as e:
             logger.warning(f"Failed to save metrics to registry: {e}")
+
+    def _register_datasets_in_db(self, dataset_paths: Dict[str, str]) -> None:
+        """Register/update all active datasets in registry.db.
+        Called every pipeline run to keep the DB in sync with current datasets.
+        This populates the datasets + columns tables alongside the metrics table."""
+        try:
+            from context_manager import get_registry
+            registry = get_registry()
+            registered = 0
+            for role, path in dataset_paths.items():
+                try:
+                    dataset_id = registry.register_dataset(
+                        file_path=path,
+                        name=role,
+                        domain_tags=[role]
+                    )
+                    registered += 1
+                    logger.debug(f"Registered dataset '{role}' (id={dataset_id}) in registry.db")
+                except Exception as e:
+                    logger.warning(f"Failed to register dataset '{role}': {e}")
+            logger.info(f"Registered {registered}/{len(dataset_paths)} datasets in registry.db")
+        except Exception as e:
+            logger.warning(f"Failed to register datasets in registry: {e}")
 
     def get_dashboard(self) -> Dict[str, Any]:
         """Get the analytics dashboard. Checks for dataset changes on every call.
