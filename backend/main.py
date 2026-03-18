@@ -126,6 +126,20 @@ async def lifespan(app: FastAPI):
             print(f"⚠️ Warnings: {result['errors']}")
     except Exception as e:
         print(f"⚠️ Bootstrap error: {e}")
+
+    # Run analytics pipeline on startup so frontend has fresh KPIs/charts
+    try:
+        from analytics.analytics_engine import run_analytics
+        analytics_result = run_analytics()
+        change = analytics_result.get("change_type", "unknown")
+        cached = analytics_result.get("from_cache", False)
+        count = analytics_result.get("count", 0)
+        if cached:
+            logger.info(f"📊 Analytics: {count} metrics loaded from cache")
+        else:
+            logger.info(f"📊 Analytics: {count} metrics computed (change_type={change})")
+    except Exception as e:
+        logger.warning(f"⚠️ Analytics engine failed during startup: {e}")
     yield
     # Shutdown
     print("👋 Shutting down Frammer Agent...")
@@ -373,14 +387,23 @@ async def upload_dataset(
 
 @app.get("/metrics")
 async def get_metrics(category: Optional[str] = None):
-    """Get all computed metrics/KPIs."""
+    """Get computed metrics/KPIs (uses analytics engine, falls back to registry)."""
     _import_modules()
     try:
-        registry = get_registry()
-        metrics = registry.get_metrics(category=category)
+        from analytics.analytics_engine import get_engine
+        dashboard = get_engine().get_dashboard()
+        metrics = dashboard.get("metrics", [])
+        if category:
+            metrics = [m for m in metrics if m.get("category") == category]
         return {"metrics": metrics}
     except Exception as e:
-        return {"metrics": [], "error": str(e)}
+        logger.warning(f"Metrics endpoint error: {e}")
+        try:
+            registry = get_registry()
+            metrics = registry.get_metrics(category=category)
+            return {"metrics": metrics}
+        except Exception:
+            return {"metrics": [], "error": str(e)}
 
 
 @app.get("/kpi-summary")
@@ -447,6 +470,15 @@ async def get_charts():
         return {"charts": {}}
     except Exception as e:
         return {"charts": {}, "error": str(e)}
+
+
+@app.get("/charts/{filename}")
+async def get_chart(filename: str):
+    """Serve a chart PNG file for the frontend dashboard."""
+    chart_path = Path(DATA_DIR) / filename
+    if not chart_path.exists():
+        raise HTTPException(status_code=404, detail="Chart not found")
+    return FileResponse(path=str(chart_path), media_type="image/png", filename=filename)
 
 
 @app.get("/charts/list")

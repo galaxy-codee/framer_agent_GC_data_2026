@@ -25,6 +25,16 @@ from dotenv import load_dotenv
 env_path = Path(__file__).parent.parent / ".env"
 load_dotenv(env_path)
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# CONFIGURATION FLAGS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# If True: On startup, compute ALL KPIs and analytics fresh (ignores hash/cache)
+# If False: Uses smart caching - only recomputes if dataset changed
+FORCE_COMPUTE_ON_STARTUP = True
+
+# ═══════════════════════════════════════════════════════════════════════════════
+
 # Setup logging
 log_dir = Path(__file__).parent.parent / "logs"
 log_dir.mkdir(exist_ok=True)
@@ -75,6 +85,7 @@ from config import DATA_DIR
 async def startup():
     logger.info("🚀 Starting Frammer AI Agent...")
     logger.info(f"📁 Data directory: {DATA_DIR}")
+    logger.info(f"⚙️  FORCE_COMPUTE_ON_STARTUP = {FORCE_COMPUTE_ON_STARTUP}")
 
     # Initialize dataset registry
     registry = initialize_registry(DATA_DIR)
@@ -84,17 +95,18 @@ async def startup():
     for name, meta in registry.datasets.items():
         logger.info(f"  - {name}: {meta['rows']} rows, {len(meta['columns'])} cols")
 
-    # Run analytics pipeline (detects changes, maps columns, computes KPIs)
+    # Run analytics pipeline
     try:
         from analytics.analytics_engine import run_analytics
-        result = run_analytics()
+        # If FORCE_COMPUTE_ON_STARTUP is True, force=True skips cache/hash checks
+        result = run_analytics(force=FORCE_COMPUTE_ON_STARTUP)
         change = result.get("change_type", "unknown")
         cached = result.get("from_cache", False)
         count = result.get("count", 0)
         if cached:
             logger.info(f"📊 Analytics: {count} metrics loaded from cache")
         else:
-            logger.info(f"📊 Analytics: {count} metrics computed (change_type={change})")
+            logger.info(f"📊 Analytics: {count} metrics computed fresh (change_type={change})")
     except Exception as e:
         logger.warning(f"⚠️ Analytics engine failed: {e}")
 
@@ -141,7 +153,7 @@ async def get_kpi_summary():
     except Exception as e:
         return {"metrics": [], "by_category": {}, "count": 0}
 
-# jfjj
+
 @app.get("/analytics-dashboard")
 async def get_analytics_dashboard():
     """Get the complete analytics dashboard (KPIs + chart data + chart list).
@@ -169,6 +181,105 @@ async def refresh_analytics():
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ─── KPI Registry Endpoints (Modular System) ─────────────────────────────────
+
+@app.get("/kpi-registry")
+async def get_kpi_registry():
+    """Get the full KPI registry - all KPI definitions and available functions."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        executor = get_kpi_executor()
+        return {
+            "kpis": executor.list_kpis(),
+            "charts": executor.list_charts(),
+            "categories": executor.list_categories(),
+            "kpi_functions": executor.list_kpi_functions()
+        }
+    except Exception as e:
+        logger.error(f"KPI registry error: {e}")
+        return {"kpis": [], "charts": [], "categories": [], "kpi_functions": []}
+
+
+@app.get("/kpi-registry/kpis")
+async def list_kpis(category: str | None = None):
+    """List all KPI definitions, optionally filtered by category."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        return {"kpis": get_kpi_executor().list_kpis(category)}
+    except Exception as e:
+        return {"kpis": []}
+
+
+@app.get("/kpi-registry/kpis/{kpi_id}")
+async def get_kpi_definition(kpi_id: str):
+    """Get a single KPI definition by ID."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        kpi = get_kpi_executor().get_kpi_by_id(kpi_id)
+        if kpi:
+            return kpi
+        raise HTTPException(status_code=404, detail=f"KPI '{kpi_id}' not found")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/kpi-registry/categories")
+async def list_kpi_categories():
+    """List all KPI categories."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        return {"categories": get_kpi_executor().list_categories()}
+    except Exception as e:
+        return {"categories": []}
+
+
+@app.get("/kpi-registry/formula-types")
+async def list_kpi_functions_endpoint():
+    """List all available KPI functions."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        return {"kpi_functions": get_kpi_executor().list_kpi_functions()}
+    except Exception as e:
+        return {"kpi_functions": []}
+
+
+@app.get("/kpi-registry/functions/{function_name}")
+async def get_kpi_function_info(function_name: str):
+    """Get detailed info about a KPI function (from its docstring)."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        info = get_kpi_executor().get_kpi_function_info(function_name)
+        if info:
+            return info
+        raise HTTPException(status_code=404, detail=f"Function '{function_name}' not found")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/frontend-compute")
+async def get_frontend_compute():
+    """Get the frontend_compute.json config - what KPIs/charts are computed for frontend."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        return get_kpi_executor().get_frontend_compute_config()
+    except Exception as e:
+        return {"kpis": [], "charts": []}
+
+
+@app.get("/kpi-registry/all")
+async def get_full_kpi_registry():
+    """Get the FULL kpi_registry.json - all KPIs/charts (the library)."""
+    try:
+        from analytics.kpi_executor import get_kpi_executor
+        return get_kpi_executor().load_registry()
+    except Exception as e:
+        return {"kpis": [], "chart_data": []}
 
 
 @app.get("/charts/{filename}")

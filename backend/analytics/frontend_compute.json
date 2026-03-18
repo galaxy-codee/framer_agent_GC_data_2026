@@ -1,0 +1,36 @@
+{
+  "description": "What to compute for frontend dashboard. References KPIs and charts from kpi_registry.json",
+  
+  "how_to_use": {
+    "add_kpi": "Add KPI id from kpi_registry.json to 'kpis' array below",
+    "add_chart": "Add chart id from kpi_registry.json to 'charts' array below",
+    "remove": "Just remove the id from the array - won't be computed",
+    "note": "kpi_registry.json is the full library, this file controls what actually runs"
+  },
+
+  "kpis": [
+    "total_uploaded",
+    "total_processed",
+    "total_published",
+    "distinct_channels",
+    "distinct_users",
+    "publish_rate",
+    "top_performing_channel",
+    "amplification_ratio",
+    "process_rate",
+    "peak_upload_month",
+    "uploaded_hours",
+    "processed_hours",
+    "published_hours",
+    "avg_upload_min"
+  ],
+
+  "charts": [
+    "monthly_trends",
+    "channel_performance",
+    "funnel_data",
+    "output_type_mix",
+    "input_type_mix",
+    "platform_distribution"
+  ]
+}

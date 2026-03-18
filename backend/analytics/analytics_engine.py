@@ -28,7 +28,11 @@ HASHES_PATH = AGENT_DIR / "data" / "saved_analytics" / "dataset_hashes.json"
 DASHBOARD_PATH = AGENT_DIR / "data" / "analytics_dashboard.json"
 FRONTEND_DASHBOARD_PATH = AGENT_DIR / "frontend" / "public" / "data" / "analytics_dashboard.json"
 REGISTRY_PATH = Path(__file__).parent / "analytics_registry.json"
+KPI_REGISTRY_PATH = Path(__file__).parent / "kpi_registry.json"
 CHART_DATA_DIR = AGENT_DIR / "data" / "chart_data"
+
+# Flag to use new modular KPI system vs legacy script-based system
+USE_MODULAR_KPI_SYSTEM = True
 
 
 # ─── Dataset Role Resolution ────────────────────────────────────────────────
@@ -337,12 +341,10 @@ class AnalyticsEngine:
         registry_datasets: Dict,
         force: bool = False
     ) -> Dict[str, Any]:
-        """Full pipeline: column mapper -> script generation -> execution."""
-        logger.info("SCHEMA CHANGE PATH: Running column mapper + script generation")
+        """Full pipeline: column mapper -> KPI computation."""
+        logger.info("SCHEMA CHANGE PATH: Running column mapper + KPI computation")
 
         from analytics.column_mapper import run_column_mapper, load_persisted_mappings
-        from analytics.script_generator import generate_all_scripts
-        from analytics.script_executor import execute_kpi_script, execute_chart_data_script
 
         schema_roles = change_info.get("schema_changed_roles", [])
         if force:
@@ -360,13 +362,19 @@ class AnalyticsEngine:
             changed_roles=schema_roles
         )
 
-        # Generate scripts with baked-in column names
-        generate_all_scripts(column_mappings, dataset_paths, trigger="schema_change")
-
-        # Execute scripts
-        metrics = execute_kpi_script() or []
-        execute_chart_data_script()
-        chart_data = self._load_chart_data()
+        # Compute KPIs and chart data using modular system or legacy scripts
+        if USE_MODULAR_KPI_SYSTEM:
+            from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry
+            metrics = compute_kpis_from_registry(column_mappings, dataset_paths)
+            chart_data = compute_charts_from_registry(column_mappings, dataset_paths)
+        else:
+            # Legacy: generate and execute scripts
+            from analytics.script_generator import generate_all_scripts
+            from analytics.script_executor import execute_kpi_script, execute_chart_data_script
+            generate_all_scripts(column_mappings, dataset_paths, trigger="schema_change")
+            metrics = execute_kpi_script() or []
+            execute_chart_data_script()
+            chart_data = self._load_chart_data()
 
         # Save metrics to SQLite registry
         self._save_metrics_to_registry(metrics)
@@ -386,28 +394,31 @@ class AnalyticsEngine:
         change_info: Dict,
         dataset_paths: Dict[str, str]
     ) -> Dict[str, Any]:
-        """Re-run saved scripts only. No LLM, no remapping."""
-        logger.info("DATA APPEND PATH: Re-running saved scripts")
+        """Re-run computation with existing column mappings. No LLM needed."""
+        logger.info("DATA APPEND PATH: Re-computing with existing mappings")
 
-        from analytics.script_executor import execute_kpi_script, execute_chart_data_script, scripts_exist
-        from analytics.script_generator import generate_all_scripts
         from analytics.column_mapper import load_persisted_mappings
-
-        if not scripts_exist():
-            # Fallback: treat as schema change (first run after scripts deleted)
-            logger.warning("Saved scripts not found, escalating to schema change path")
-            registry_datasets = self._config.get("datasets", {})
-            change_info["schema_changed_roles"] = list(dataset_paths.keys())
-            return self._schema_change_path(change_info, dataset_paths, registry_datasets)
-
-        # Update dataset paths in saved scripts (paths might have changed)
         mappings = load_persisted_mappings()
-        generate_all_scripts(mappings, dataset_paths, trigger="data_append")
 
-        # Execute saved scripts
-        metrics = execute_kpi_script() or []
-        execute_chart_data_script()
-        chart_data = self._load_chart_data()
+        if USE_MODULAR_KPI_SYSTEM:
+            from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry
+            metrics = compute_kpis_from_registry(mappings, dataset_paths)
+            chart_data = compute_charts_from_registry(mappings, dataset_paths)
+        else:
+            # Legacy: check scripts exist, regenerate paths, execute
+            from analytics.script_executor import execute_kpi_script, execute_chart_data_script, scripts_exist
+            from analytics.script_generator import generate_all_scripts
+            
+            if not scripts_exist():
+                logger.warning("Saved scripts not found, escalating to schema change path")
+                registry_datasets = self._config.get("datasets", {})
+                change_info["schema_changed_roles"] = list(dataset_paths.keys())
+                return self._schema_change_path(change_info, dataset_paths, registry_datasets)
+            
+            generate_all_scripts(mappings, dataset_paths, trigger="data_append")
+            metrics = execute_kpi_script() or []
+            execute_chart_data_script()
+            chart_data = self._load_chart_data()
 
         # Save metrics to SQLite registry
         self._save_metrics_to_registry(metrics)

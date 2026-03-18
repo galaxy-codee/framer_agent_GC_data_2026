@@ -1,0 +1,539 @@
+{
+  "version": "2.0",
+  "description": "Modular KPI Registry - Each KPI has a dedicated Python function with clear input/output spec",
+  
+  "how_to_add_new_kpi": {
+    "step1": "Add Python function to kpi_functions.py with signature: fn(datasets: Dict, columns: Dict) -> value",
+    "step2": "Register function in KPI_FUNCTION_REGISTRY dict at bottom of kpi_functions.py",
+    "step3": "Add KPI definition below in 'kpis' array with id, name, function, input, output, formula",
+    "step4": "Restart backend - it auto-computes and serves to frontend",
+    "template": {
+      "id": "my_new_kpi",
+      "name": "My New KPI",
+      "description": "What this KPI measures",
+      "category": "volume|conversion|efficiency|duration|custom",
+      "function": "compute_my_new_kpi",
+      "format": "{:.2f}",
+      "unit": "items",
+      "input": {
+        "datasets": ["dataset_role_name"],
+        "columns": {
+          "semantic_col_name": {
+            "description": "What this column represents",
+            "default": "Actual Column Name In CSV",
+            "dtype": "numeric|categorical|duration"
+          }
+        }
+      },
+      "output": {
+        "type": "integer|float|string",
+        "description": "What the output represents"
+      },
+      "formula": "Human-readable formula like SUM(col) or A/B*100"
+    }
+  },
+
+  "usage": {
+    "description": "How to call a KPI function programmatically",
+    "signature": "fn(datasets: Dict[str, pd.DataFrame], columns: Dict[str, str]) -> value",
+    "example": {
+      "call": "compute_publish_rate(datasets={'channel_summary': df}, columns={'published_count': 'Published Count', 'created_count': 'Created Count'})",
+      "datasets_param": "Dict mapping dataset role names to DataFrames",
+      "columns_param": "Dict mapping semantic column names to actual column names. Use defaults if not provided."
+    }
+  },
+
+  "kpis": [
+    {
+      "id": "total_uploaded",
+      "name": "Total Uploaded",
+      "description": "Total videos uploaded by users",
+      "category": "volume",
+      "function": "compute_total_uploaded",
+      "format": "{:,}",
+      "unit": "videos",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "uploaded_count": {
+            "description": "Count of source videos uploaded",
+            "default": "Uploaded Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "description": "Sum of uploaded_count across all rows"
+      },
+      "formula": "SUM(uploaded_count)"
+    },
+    {
+      "id": "total_processed",
+      "name": "Total Processed",
+      "description": "Total clips created by AI",
+      "category": "volume",
+      "function": "compute_total_processed",
+      "format": "{:,}",
+      "unit": "outputs",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "created_count": {
+            "description": "Count of AI-generated clips",
+            "default": "Created Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "description": "Sum of created_count across all rows"
+      },
+      "formula": "SUM(created_count)"
+    },
+    {
+      "id": "total_published",
+      "name": "Total Published",
+      "description": "Total clips published to platforms",
+      "category": "volume",
+      "function": "compute_total_published",
+      "format": "{:,}",
+      "unit": "videos",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "published_count": {
+            "description": "Count of clips published to social platforms",
+            "default": "Published Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "description": "Sum of published_count across all rows"
+      },
+      "formula": "SUM(published_count)"
+    },
+    {
+      "id": "distinct_channels",
+      "name": "Distinct Channels",
+      "description": "Number of unique channels",
+      "category": "volume",
+      "function": "compute_distinct_channels",
+      "format": "{}",
+      "unit": "channels",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "channel_name": {
+            "description": "Channel identifier",
+            "default": "Channel",
+            "dtype": "categorical"
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "description": "Count of unique values in channel_name"
+      },
+      "formula": "COUNT_DISTINCT(channel_name)"
+    },
+    {
+      "id": "distinct_users",
+      "name": "Distinct Users",
+      "description": "Number of unique users",
+      "category": "volume",
+      "function": "compute_distinct_users",
+      "format": "{}",
+      "unit": "users",
+      "input": {
+        "datasets": ["user_summary"],
+        "columns": {
+          "user_name": {
+            "description": "User or operator identifier",
+            "default": "User",
+            "dtype": "categorical"
+          }
+        }
+      },
+      "output": {
+        "type": "integer",
+        "description": "Count of unique values in user_name"
+      },
+      "formula": "COUNT_DISTINCT(user_name)"
+    },
+    {
+      "id": "publish_rate",
+      "name": "Publish Rate",
+      "description": "Percentage of processed clips published",
+      "category": "conversion",
+      "function": "compute_publish_rate",
+      "format": "{:.2f}%",
+      "unit": "percent",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "published_count": {
+            "description": "Count of clips published",
+            "default": "Published Count",
+            "dtype": "numeric"
+          },
+          "created_count": {
+            "description": "Count of clips created/processed",
+            "default": "Created Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "range": [0, 100],
+        "description": "Percentage value"
+      },
+      "formula": "(SUM(published_count) / SUM(created_count)) * 100"
+    },
+    {
+      "id": "top_performing_channel",
+      "name": "Top Channel",
+      "description": "Channel with highest publish rate",
+      "category": "conversion",
+      "function": "compute_top_performing_channel",
+      "format": "{}",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "channel_name": {
+            "description": "Channel identifier",
+            "default": "Channel",
+            "dtype": "categorical"
+          },
+          "created_count": {
+            "description": "Count of clips created",
+            "default": "Created Count",
+            "dtype": "numeric"
+          },
+          "published_count": {
+            "description": "Count of clips published",
+            "default": "Published Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "string",
+        "format": "ChannelName (XX.XX%)",
+        "description": "Channel name with its publish rate"
+      },
+      "formula": "channel_name WHERE MAX(published_count / created_count)"
+    },
+    {
+      "id": "amplification_ratio",
+      "name": "Amplification Ratio",
+      "description": "Output clips per uploaded video",
+      "category": "efficiency",
+      "function": "compute_amplification_ratio",
+      "format": "{:.2f}x",
+      "unit": "ratio",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "created_count": {
+            "description": "Count of clips created",
+            "default": "Created Count",
+            "dtype": "numeric"
+          },
+          "uploaded_count": {
+            "description": "Count of videos uploaded",
+            "default": "Uploaded Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "description": "Ratio value (e.g., 3.35 means 3.35 clips per upload)"
+      },
+      "formula": "SUM(created_count) / SUM(uploaded_count)"
+    },
+    {
+      "id": "process_rate",
+      "name": "Process Rate",
+      "description": "Processing rate as percentage",
+      "category": "efficiency",
+      "function": "compute_process_rate",
+      "format": "{:.2f}%",
+      "unit": "percent",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "created_count": {
+            "description": "Count of clips created",
+            "default": "Created Count",
+            "dtype": "numeric"
+          },
+          "uploaded_count": {
+            "description": "Count of videos uploaded",
+            "default": "Uploaded Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "description": "Percentage value"
+      },
+      "formula": "(SUM(created_count) / SUM(uploaded_count)) * 100"
+    },
+    {
+      "id": "peak_upload_month",
+      "name": "Peak Upload Month",
+      "description": "Month with highest upload volume",
+      "category": "efficiency",
+      "function": "compute_peak_upload_month",
+      "format": "{}",
+      "input": {
+        "datasets": ["monthly"],
+        "columns": {
+          "month_label": {
+            "description": "Month identifier (e.g., 'Apr, 2025')",
+            "default": "Month",
+            "dtype": "categorical"
+          },
+          "monthly_uploaded": {
+            "description": "Total uploads in that month",
+            "default": "Total Uploaded",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "string",
+        "description": "Month label with highest upload count"
+      },
+      "formula": "month_label WHERE MAX(monthly_uploaded)"
+    },
+    {
+      "id": "uploaded_hours",
+      "name": "Uploaded Hours",
+      "description": "Total duration of uploaded videos in hours",
+      "category": "duration",
+      "function": "compute_uploaded_hours",
+      "format": "{:.2f}h",
+      "unit": "hours",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "uploaded_duration": {
+            "description": "Duration in hh:mm:ss format",
+            "default": "Uploaded Duration (hh:mm:ss)",
+            "dtype": "duration"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "unit": "hours",
+        "description": "Total duration converted to hours"
+      },
+      "formula": "SUM(parse_duration(uploaded_duration)) / 3600"
+    },
+    {
+      "id": "processed_hours",
+      "name": "Processed Hours",
+      "description": "Total duration of processed clips in hours",
+      "category": "duration",
+      "function": "compute_processed_hours",
+      "format": "{:.2f}h",
+      "unit": "hours",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "created_duration": {
+            "description": "Duration in hh:mm:ss format",
+            "default": "Created Duration (hh:mm:ss)",
+            "dtype": "duration"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "unit": "hours",
+        "description": "Total duration converted to hours"
+      },
+      "formula": "SUM(parse_duration(created_duration)) / 3600"
+    },
+    {
+      "id": "published_hours",
+      "name": "Published Hours",
+      "description": "Total duration of published clips in hours",
+      "category": "duration",
+      "function": "compute_published_hours",
+      "format": "{:.2f}h",
+      "unit": "hours",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "published_duration": {
+            "description": "Duration in hh:mm:ss format",
+            "default": "Published Duration (hh:mm:ss)",
+            "dtype": "duration"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "unit": "hours",
+        "description": "Total duration converted to hours"
+      },
+      "formula": "SUM(parse_duration(published_duration)) / 3600"
+    },
+    {
+      "id": "avg_upload_min",
+      "name": "Avg Upload Duration",
+      "description": "Average duration per uploaded video in minutes",
+      "category": "duration",
+      "function": "compute_avg_upload_duration",
+      "format": "{:.2f} min",
+      "unit": "minutes",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "uploaded_duration": {
+            "description": "Duration in hh:mm:ss format",
+            "default": "Uploaded Duration (hh:mm:ss)",
+            "dtype": "duration"
+          },
+          "uploaded_count": {
+            "description": "Count of uploaded videos",
+            "default": "Uploaded Count",
+            "dtype": "numeric"
+          }
+        }
+      },
+      "output": {
+        "type": "float",
+        "unit": "minutes",
+        "description": "Average duration per video in minutes"
+      },
+      "formula": "(SUM(parse_duration(uploaded_duration)) / SUM(uploaded_count)) / 60"
+    }
+  ],
+
+  "how_to_add_new_chart": {
+    "step1": "Add chart definition below in 'chart_data' array",
+    "step2": "Specify dataset, columns to extract, output_keys for JSON",
+    "step3": "Optionally add compute_fields for derived values (ratios, percentages)",
+    "step4": "Restart backend - JSON auto-generated at /data/chart_data/{id}.json",
+    "step5": "Frontend fetches from /analytics-dashboard endpoint or /data/chart_data/{id}.json",
+    "chart_types": {
+      "table": "Default - maps columns to output_keys row by row",
+      "pie": "For pie/donut charts - needs 'name' and 'value' output_keys",
+      "funnel": "For funnel charts - define 'stages' array with name and column",
+      "platform_aggregate": "Sums all numeric columns except exclude_column"
+    },
+    "template": {
+      "id": "my_new_chart",
+      "name": "My New Chart",
+      "description": "What this chart shows",
+      "dataset": "dataset_role_name",
+      "columns": ["col1", "col2", "col3"],
+      "output_keys": ["label", "value1", "value2"],
+      "type": "table|pie|funnel|platform_aggregate",
+      "compute_fields": [
+        {
+          "name": "computed_field_name",
+          "formula": "human readable formula",
+          "numerator": "col_for_numerator",
+          "denominator": "col_for_denominator"
+        }
+      ]
+    }
+  },
+
+  "chart_data": [
+    {
+      "id": "monthly_trends",
+      "name": "Monthly Volume Trends",
+      "description": "Upload, Process, Publish over months",
+      "dataset": "monthly",
+      "columns": ["month_label", "monthly_uploaded", "monthly_created", "monthly_published"],
+      "output_keys": ["month", "uploaded", "created", "published"],
+      "compute_fields": [
+        {
+          "name": "publishRate",
+          "formula": "published / created * 100",
+          "numerator": "monthly_published",
+          "denominator": "monthly_created"
+        }
+      ]
+    },
+    {
+      "id": "channel_performance",
+      "name": "Channel Performance",
+      "description": "Per-channel metrics",
+      "dataset": "channel_summary",
+      "columns": ["channel_name", "uploaded_count", "created_count", "published_count"],
+      "output_keys": ["name", "uploaded", "created", "published"],
+      "compute_fields": [
+        {
+          "name": "rate",
+          "formula": "published / created * 100",
+          "numerator": "published_count",
+          "denominator": "created_count"
+        },
+        {
+          "name": "amp",
+          "formula": "created / uploaded",
+          "numerator": "created_count",
+          "denominator": "uploaded_count"
+        }
+      ],
+      "transform": {
+        "prefix_column": "channel_name",
+        "prefix": "Channel "
+      }
+    },
+    {
+      "id": "funnel_data",
+      "name": "Conversion Funnel",
+      "description": "Upload → Process → Publish funnel",
+      "dataset": "channel_summary",
+      "type": "funnel",
+      "stages": [
+        {"name": "Uploaded", "column": "uploaded_count"},
+        {"name": "Processed", "column": "created_count"},
+        {"name": "Published", "column": "published_count"}
+      ]
+    },
+    {
+      "id": "output_type_mix",
+      "name": "Output Type Distribution",
+      "description": "Breakdown by output type",
+      "dataset": "output_type",
+      "columns": ["output_type_name", "created_count"],
+      "output_keys": ["name", "value"],
+      "type": "pie",
+      "colors": ["#4F46E5", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899"]
+    },
+    {
+      "id": "input_type_mix",
+      "name": "Input Type Distribution",
+      "description": "Breakdown by input type",
+      "dataset": "input_type",
+      "columns": ["input_type_name", "uploaded_count"],
+      "output_keys": ["name", "value"],
+      "type": "pie",
+      "colors": ["#4F46E5", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316", "#6366F1", "#D946EF", "#84CC16"]
+    },
+    {
+      "id": "platform_distribution",
+      "name": "Platform Distribution",
+      "description": "Publishing counts by platform",
+      "dataset": "channel_platform",
+      "type": "platform_aggregate",
+      "exclude_column": "channel_name"
+    }
+  ]
+}
