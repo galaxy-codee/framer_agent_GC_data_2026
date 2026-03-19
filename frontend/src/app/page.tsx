@@ -2,11 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   BarChart3, Database, TrendingUp, X, Sparkles, Zap,
-  Upload, Activity, Target, Layers, Clock, Users, 
+  Upload, Activity, Target, Layers, Clock, Users,
   ArrowUpRight, ArrowDownRight, ChevronRight, MessageSquare,
-  Play, FileVideo, Share2, Timer
+  Play, FileVideo, Share2, Timer, Trash2, RotateCcw
 } from 'lucide-react';
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -115,6 +115,10 @@ function useAnalyticsDashboard() {
   const [funnelData, setFunnelData] = useState(FALLBACK_FUNNEL_DATA);
   const [platformData, setPlatformData] = useState(FALLBACK_PLATFORM_DATA);
   const [dataSource, setDataSource] = useState<'fallback' | 'pipeline'>('fallback');
+  const [standaloneMode, setStandaloneMode] = useState(false);
+  const [standaloneFilenames, setStandaloneFilenames] = useState<string[]>([]);
+  const [standaloneRoles, setStandaloneRoles] = useState<string[]>([]);
+  const [datasetSources, setDatasetSources] = useState<Record<string, { filename: string; display_name: string }>>({});
 
   useEffect(() => {
     // Try backend API first (checks for dataset changes on each call),
@@ -183,6 +187,18 @@ function useAnalyticsDashboard() {
           setFunnelData(chartData.funnel_data.map((f: any, i: number) => ({ ...f, fill: fills[i] || '#888' })));
         }
 
+        // Standalone mode & attribution
+        if (dashboard.standalone_mode) {
+          setStandaloneMode(true);
+          setStandaloneFilenames(dashboard.standalone_filenames || []);
+          setStandaloneRoles(dashboard.standalone_roles || []);
+        } else {
+          setStandaloneMode(false);
+          setStandaloneFilenames([]);
+          setStandaloneRoles([]);
+        }
+        if (dashboard.dataset_sources) setDatasetSources(dashboard.dataset_sources);
+
         setDataSource('pipeline');
         console.log(`[Analytics] Loaded ${metrics.length} metrics from pipeline (generated: ${dashboard.generated_at})`);
       });
@@ -191,7 +207,7 @@ function useAnalyticsDashboard() {
   return { EXECUTIVE_KPIS: executiveKpis, DURATION_KPIS: durationKpis, ENTITY_KPIS: entityKpis,
            MONTHLY_DATA: monthlyData, CHANNEL_DATA: channelData, OUTPUT_TYPE_DATA: outputTypeData,
            INPUT_TYPE_DATA: inputTypeData, FUNNEL_DATA: funnelData, PLATFORM_DATA: platformData,
-           dataSource };
+           dataSource, standaloneMode, standaloneFilenames, standaloneRoles, datasetSources };
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -206,6 +222,7 @@ interface Message {
 interface Dataset {
   id: number;
   name: string;
+  file_path: string;
   row_count: number;
   col_count: number;
   description: string;
@@ -220,7 +237,7 @@ interface DynamicChart {
 }
 
 // ─── Component: KPI Card ─────────────────────────────────────────────────────
-function KPICard({ kpi, index }: { kpi: typeof EXECUTIVE_KPIS[0]; index: number }) {
+function KPICard({ kpi, index }: { kpi: typeof FALLBACK_EXECUTIVE_KPIS[0]; index: number }) {
   const Icon = kpi.icon;
   
   return (
@@ -767,8 +784,11 @@ function DataExplorerTab() {
   const [sampleData, setSampleData] = useState<any[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState<Dataset | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
+  const fetchDatasets = () => {
+    setLoading(true);
     fetch(`${API_BASE}/datasets`)
       .then(res => res.json())
       .then(data => {
@@ -777,17 +797,36 @@ function DataExplorerTab() {
       })
       .catch(() => {
         setLoading(false);
-        // Mock data for demo
-        setDatasets([
-          { id: 1, name: 'channel_summary', row_count: 18, col_count: 7, description: 'Channel-level aggregates' },
-          { id: 2, name: 'monthly_counts', row_count: 12, col_count: 4, description: 'Monthly upload/process/publish counts' },
-          { id: 3, name: 'user_summary', row_count: 45, col_count: 7, description: 'User-level statistics' },
-          { id: 4, name: 'output_type', row_count: 5, col_count: 7, description: 'Output type breakdown' },
-          { id: 5, name: 'input_type', row_count: 12, col_count: 7, description: 'Input type breakdown' },
-          { id: 6, name: 'language', row_count: 6, col_count: 7, description: 'Language distribution' },
-        ]);
+        setDatasets([]);
       });
+  };
+
+  useEffect(() => {
+    fetchDatasets();
   }, []);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      // Extract filename from file_path
+      const filename = deleteTarget.file_path?.split(/[/\\]/).pop() || deleteTarget.name;
+      const res = await fetch(`${API_BASE}/datasets/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+      if (res.ok) {
+        setDeleteTarget(null);
+        setSelectedDataset(null);
+        setSampleData([]);
+        setColumns([]);
+        // Refresh datasets list and reload page to update dashboard
+        fetchDatasets();
+        setTimeout(() => window.location.reload(), 500);
+      }
+    } catch (e) {
+      console.error('Delete failed:', e);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const loadSample = async (id: number) => {
     setSelectedDataset(id);
@@ -826,12 +865,19 @@ function DataExplorerTab() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => loadSample(ds.id)}
-            className={`p-5 rounded-xl border text-left transition-all ${
-              selectedDataset === ds.id 
-                ? 'bg-indigo-600/20 border-indigo-500 shadow-lg shadow-indigo-500/10' 
+            className={`group relative p-5 rounded-xl border text-left transition-all ${
+              selectedDataset === ds.id
+                ? 'bg-indigo-600/20 border-indigo-500 shadow-lg shadow-indigo-500/10'
                 : 'bg-gray-900/50 border-white/10 hover:border-indigo-500/50 hover:bg-gray-800/50'
             }`}
           >
+            <button
+              onClick={(e) => { e.stopPropagation(); setDeleteTarget(ds); }}
+              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-red-500/0 hover:bg-red-500/20 opacity-0 group-hover:opacity-100 transition-all"
+              title="Delete dataset"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-red-400" />
+            </button>
             <Database className={`w-6 h-6 mb-3 ${selectedDataset === ds.id ? 'text-indigo-400' : 'text-gray-400'}`} />
             <div className="text-white font-semibold">{ds.name}</div>
             <div className="text-xs text-gray-400 mt-1">{ds.description}</div>
@@ -839,9 +885,49 @@ function DataExplorerTab() {
               <span>{ds.row_count} rows</span>
               <span>{ds.col_count} cols</span>
             </div>
+            {ds.file_path && (
+              <div className="text-[10px] text-gray-600 mt-2 truncate" title={ds.file_path}>
+                {ds.file_path.split(/[/\\]/).pop()}
+              </div>
+            )}
           </motion.button>
         ))}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-gray-900 border border-white/10 rounded-2xl p-6 max-w-md mx-4 shadow-2xl"
+          >
+            <h3 className="text-lg font-bold text-white mb-2">Delete Dataset</h3>
+            <p className="text-gray-400 text-sm mb-1">
+              Are you sure you want to delete <strong className="text-white">{deleteTarget.name}</strong>?
+            </p>
+            <p className="text-gray-500 text-xs mb-5">
+              File: {deleteTarget.file_path?.split(/[/\\]/).pop() || deleteTarget.name}.
+              Dashboard will re-analyze remaining datasets.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-500 disabled:opacity-50 transition-colors text-sm font-medium"
+              >
+                {deleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {selectedDataset && (
         <motion.div 
@@ -880,16 +966,335 @@ function DataExplorerTab() {
   );
 }
 
+// ─── Component: Upload Dataset Modal ─────────────────────────────────────────
+const ALLOWED_EXTENSIONS = ['.csv', '.xlsx', '.xls'];
+
+function UploadDatasetModal({
+  isOpen,
+  onClose,
+  onMergeComplete,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onMergeComplete: () => void;
+}) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [mode, setMode] = useState<'merge' | 'standalone'>('merge');
+  const [uploading, setUploading] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+
+  const reset = () => {
+    setFiles([]);
+    setResult(null);
+    setError(null);
+    setUploading(false);
+  };
+
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  const isAllowed = (name: string) =>
+    ALLOWED_EXTENSIONS.some(ext => name.toLowerCase().endsWith(ext));
+
+  const addFiles = (incoming: FileList | File[]) => {
+    const valid = Array.from(incoming).filter(f => isAllowed(f.name));
+    const rejected = Array.from(incoming).length - valid.length;
+    if (rejected > 0) setError(`${rejected} file(s) skipped — only .csv, .xlsx, .xls allowed`);
+    else setError(null);
+    setFiles(prev => {
+      const existing = new Set(prev.map(f => f.name));
+      const deduped = valid.filter(f => !existing.has(f.name));
+      return [...prev, ...deduped];
+    });
+    setResult(null);
+  };
+
+  const removeFile = (name: string) => {
+    setFiles(prev => prev.filter(f => f.name !== name));
+    setResult(null);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    addFiles(e.dataTransfer.files);
+  };
+
+  const handleUpload = async () => {
+    if (files.length === 0) return;
+    setUploading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const formData = new FormData();
+      files.forEach(f => formData.append('files', f));
+
+      const res = await fetch(`${API_BASE}/datasets/upload-and-analyze?mode=${mode}`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const detail = data.detail;
+        if (typeof detail === 'object' && detail.error) {
+          const fileInfo = detail.files?.filter((f: any) => f.status === 'unclassified')
+            .map((f: any) => f.filename).join(', ');
+          setError(`${detail.error}${fileInfo ? `. Unclassified: ${fileInfo}` : ''}`);
+        } else {
+          setError(typeof detail === 'string' ? detail : 'Upload failed');
+        }
+        return;
+      }
+
+      setResult(data);
+      if (mode === 'merge') {
+        onMergeComplete();
+      }
+      if (mode === 'standalone' && data.success) {
+        // Backend set active_mode.json — reload to show standalone dashboard
+        setTimeout(() => window.location.reload(), 1500);
+      }
+    } catch (e: any) {
+      setError(e.message || 'Network error');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+        onClick={handleClose}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          onClick={(e) => e.stopPropagation()}
+          className="bg-gray-900 border border-white/10 rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden max-h-[90vh] flex flex-col"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b border-white/10 shrink-0">
+            <div>
+              <h3 className="text-lg font-bold text-white">Upload Datasets</h3>
+              <p className="text-sm text-gray-400 mt-0.5">Upload CSV or Excel files to merge or analyze</p>
+            </div>
+            <button onClick={handleClose} className="p-2 rounded-lg hover:bg-gray-800 transition-colors">
+              <X className="w-5 h-5 text-gray-400" />
+            </button>
+          </div>
+
+          <div className="p-6 space-y-5 overflow-y-auto">
+            {/* File Drop Zone */}
+            <div
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+              className={`border-2 border-dashed rounded-xl p-6 text-center transition-all cursor-pointer ${
+                dragOver
+                  ? 'border-indigo-500 bg-indigo-500/10'
+                  : files.length > 0
+                    ? 'border-green-500/50 bg-green-500/5'
+                    : 'border-white/10 hover:border-indigo-500/50 hover:bg-gray-800/30'
+              }`}
+              onClick={() => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = ALLOWED_EXTENSIONS.join(',');
+                input.multiple = true;
+                input.onchange = (e: any) => {
+                  if (e.target.files?.length) addFiles(e.target.files);
+                };
+                input.click();
+              }}
+            >
+              {files.length > 0 ? (
+                <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                  {files.map((f) => (
+                    <div key={f.name} className="flex items-center gap-3 bg-gray-800/40 rounded-lg px-3 py-2">
+                      <Database className="w-4 h-4 text-green-400 shrink-0" />
+                      <div className="text-left flex-1 min-w-0">
+                        <p className="text-white text-sm font-medium truncate">{f.name}</p>
+                        <p className="text-[11px] text-gray-500">{(f.size / 1024).toFixed(1)} KB</p>
+                      </div>
+                      <button
+                        onClick={() => removeFile(f.name)}
+                        className="p-1 rounded hover:bg-gray-600 shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    </div>
+                  ))}
+                  <p className="text-xs text-gray-500 mt-2 cursor-pointer hover:text-gray-300"
+                     onClick={(e) => {
+                       e.stopPropagation();
+                       const input = document.createElement('input');
+                       input.type = 'file';
+                       input.accept = ALLOWED_EXTENSIONS.join(',');
+                       input.multiple = true;
+                       input.onchange = (ev: any) => { if (ev.target.files?.length) addFiles(ev.target.files); };
+                       input.click();
+                     }}
+                  >
+                    + Add more files
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <Upload className="w-10 h-10 text-gray-500 mx-auto mb-3" />
+                  <p className="text-gray-300 font-medium">Drop files here or click to browse</p>
+                  <p className="text-xs text-gray-500 mt-1">Supports .csv, .xlsx, .xls — multiple files allowed</p>
+                </>
+              )}
+            </div>
+
+            {/* Mode Toggle */}
+            <div>
+              <label className="text-sm text-gray-400 mb-2 block">Analysis Mode</label>
+              <div className="grid grid-cols-2 gap-3">
+                {([
+                  { value: 'merge' as const, label: 'Merge with Existing', desc: 'Combine with current datasets and refresh analytics' },
+                  { value: 'standalone' as const, label: 'Analyze Separately', desc: 'Run analytics on just the uploaded files' },
+                ]).map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setMode(opt.value)}
+                    className={`p-4 rounded-xl border text-left transition-all ${
+                      mode === opt.value
+                        ? 'border-indigo-500 bg-indigo-500/10'
+                        : 'border-white/10 hover:border-white/20 bg-gray-800/30'
+                    }`}
+                  >
+                    <div className={`text-sm font-medium ${mode === opt.value ? 'text-indigo-300' : 'text-gray-300'}`}>
+                      {opt.label}
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">{opt.desc}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Error */}
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-sm text-red-300">
+                {error}
+              </div>
+            )}
+
+            {/* Result */}
+            {result && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 space-y-3"
+              >
+                {/* Per-file classification results */}
+                {result.files?.map((f: any) => (
+                  <div key={f.filename} className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${f.status === 'classified' ? 'bg-green-400' : 'bg-yellow-400'}`} />
+                    <span className="text-sm text-gray-300 truncate">{f.filename}</span>
+                    {f.classified_role && (
+                      <span className="text-xs text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full shrink-0">
+                        {f.classified_role}
+                      </span>
+                    )}
+                    {f.status === 'unclassified' && (
+                      <span className="text-xs text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full shrink-0">
+                        unclassified
+                      </span>
+                    )}
+                    {f.status === 'error' && (
+                      <span className="text-xs text-red-400 bg-red-400/10 px-2 py-0.5 rounded-full shrink-0">
+                        error
+                      </span>
+                    )}
+                  </div>
+                ))}
+
+                {result.mode === 'merge' && (
+                  <p className="text-xs text-gray-400">Dashboard refreshed with merged data.</p>
+                )}
+                {result.mode === 'standalone' && (
+                  <div className="space-y-2 pt-1 border-t border-white/5">
+                    <p className="text-xs text-gray-400">
+                      Computed {result.metrics?.length || 0} KPIs from {result.available_roles?.length || 0} dataset role(s).
+                    </p>
+                    {result.metrics?.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2 mt-2">
+                        {result.metrics.slice(0, 6).map((m: any) => (
+                          <div key={m.id} className="bg-gray-800/50 rounded-lg p-2">
+                            <div className="text-[10px] text-gray-500 uppercase">{m.name}</div>
+                            <div className="text-sm text-white font-bold">{m.formatted}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {result.skipped_kpis?.length > 0 && (
+                      <p className="text-[11px] text-gray-500">
+                        {result.skipped_kpis.length} KPIs skipped (require other datasets)
+                      </p>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* Upload Button */}
+            <button
+              onClick={handleUpload}
+              disabled={files.length === 0 || uploading}
+              className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-medium hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-500/25"
+            >
+              {uploading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Analyzing {files.length} file{files.length > 1 ? 's' : ''}...
+                </span>
+              ) : (
+                `${mode === 'merge' ? 'Upload & Merge' : 'Upload & Analyze'} (${files.length} file${files.length !== 1 ? 's' : ''})`
+              )}
+            </button>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 // ─── Main Dashboard ──────────────────────────────────────────────────────────
 export default function Home() {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [chatOpen, setChatOpen] = useState(false);
   const [apiConnected, setApiConnected] = useState(false);
   const [dynamicCharts, setDynamicCharts] = useState<DynamicChart[]>([]);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
   // Load analytics data from pipeline JSON (falls back to hardcoded if not found)
   const { EXECUTIVE_KPIS, DURATION_KPIS, ENTITY_KPIS, MONTHLY_DATA, CHANNEL_DATA,
-          OUTPUT_TYPE_DATA, INPUT_TYPE_DATA, FUNNEL_DATA, PLATFORM_DATA, dataSource } = useAnalyticsDashboard();
+          OUTPUT_TYPE_DATA, INPUT_TYPE_DATA, FUNNEL_DATA, PLATFORM_DATA, dataSource,
+          standaloneMode, standaloneFilenames, standaloneRoles, datasetSources } = useAnalyticsDashboard();
+
+  const handleRestoreMainDashboard = async () => {
+    try {
+      await fetch(`${API_BASE}/restore-main-dashboard`, { method: 'POST' });
+      window.location.reload();
+    } catch (e) {
+      console.error('Failed to restore main dashboard:', e);
+    }
+  };
 
   useEffect(() => {
     fetch(`${API_BASE}/health`)
@@ -959,26 +1364,86 @@ export default function Home() {
             ))}
           </nav>
 
-          {/* AI Assistant Button */}
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setChatOpen(!chatOpen)}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 ${
-              chatOpen 
-                ? 'bg-red-500/20 text-red-400 border border-red-500/30' 
-                : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40'
-            }`}
-          >
-            {chatOpen ? <X className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
-            {chatOpen ? 'Close' : 'AI Assistant'}
-          </motion.button>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3">
+            {/* Upload Dataset Button */}
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setUploadModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-gray-800/60 border border-white/10 text-gray-300 hover:text-white hover:border-indigo-500/50 hover:bg-gray-700/60 transition-all duration-300"
+            >
+              <Upload className="w-4 h-4" />
+              Upload Dataset
+            </motion.button>
+
+            {/* AI Assistant Button */}
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setChatOpen(!chatOpen)}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 ${
+                chatOpen
+                  ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                  : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40'
+              }`}
+            >
+              {chatOpen ? <X className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+              {chatOpen ? 'Close' : 'AI Assistant'}
+            </motion.button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className={`pt-24 pb-12 transition-all duration-300 ${chatOpen ? 'lg:mr-[420px]' : ''}`}>
         <div className="max-w-7xl mx-auto px-6">
+          {/* Standalone Mode Banner */}
+          {standaloneMode && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 mb-6 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-xl bg-amber-500/20">
+                  <FileVideo className="w-5 h-5 text-amber-400" />
+                </div>
+                <div>
+                  <span className="text-amber-300 font-medium text-sm">
+                    Standalone Analysis: {standaloneFilenames.join(', ') || 'Uploaded dataset'}
+                  </span>
+                  <div className="text-xs text-amber-400/60 mt-0.5">
+                    Role{standaloneRoles.length > 1 ? 's' : ''}: {standaloneRoles.join(', ')}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={handleRestoreMainDashboard}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-500 transition-colors text-sm font-medium"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Restore Main Dashboard
+              </button>
+            </motion.div>
+          )}
+
+          {/* Active Dataset Sources */}
+          {!standaloneMode && Object.keys(datasetSources).length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              <span className="text-xs text-gray-500 font-medium mr-1">Powered by:</span>
+              {Object.entries(datasetSources).map(([role, info]) => (
+                <span
+                  key={role}
+                  className="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-[11px] text-indigo-300"
+                  title={info.filename}
+                >
+                  {role}
+                </span>
+              ))}
+            </div>
+          )}
+
           <AnimatePresence mode="wait">
             {/* ═══ OVERVIEW TAB ═══ */}
             {activeTab === 'overview' && (
@@ -1247,6 +1712,16 @@ export default function Home() {
 
       {/* Chat Panel */}
       <ChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} onAddChart={addDynamicChart} />
+
+      {/* Upload Dataset Modal */}
+      <UploadDatasetModal
+        isOpen={uploadModalOpen}
+        onClose={() => setUploadModalOpen(false)}
+        onMergeComplete={() => {
+          // Refresh the page to reload dashboard data after merge
+          window.location.reload();
+        }}
+      />
     </div>
   );
 }

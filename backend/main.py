@@ -116,7 +116,56 @@ def _import_modules():
 async def lifespan(app: FastAPI):
     """Startup and shutdown logic."""
     _import_modules()
-    
+
+    # ── Clean up session artifacts that don't survive across machines ────
+    import shutil
+
+    # Remove uploaded datasets from previous session
+    uploads_dir = _agent_dir / "data" / "datasets" / "uploads"
+    if uploads_dir.exists():
+        shutil.rmtree(uploads_dir, ignore_errors=True)
+
+    # Remove merged output from previous session (rebuilt by merger each run)
+    merged_dir = _agent_dir / "data" / "merged"
+    if merged_dir.exists():
+        shutil.rmtree(merged_dir, ignore_errors=True)
+
+    # Reset standalone mode and clean up standalone reports
+    active_mode_path = _agent_dir / "data" / "saved_analytics" / "active_mode.json"
+    if active_mode_path.exists():
+        active_mode_path.unlink(missing_ok=True)
+    standalone_reports_dir = _agent_dir / "data" / "saved_analytics" / "standalone_reports"
+    if standalone_reports_dir.exists():
+        shutil.rmtree(standalone_reports_dir, ignore_errors=True)
+
+    # Remove SQLite DBs (contain stale metadata, rebuilt by bootstrap)
+    for db_file in [
+        _agent_dir / "data" / "registry.db",
+        _agent_dir / "merger.db",
+        _backend_dir / "merger.db",
+    ]:
+        if db_file.exists():
+            db_file.unlink(missing_ok=True)
+
+    # Remove legacy generated scripts (embed absolute paths from other machines)
+    for script in [
+        _agent_dir / "data" / "saved_analytics" / "kpi_script.py",
+        _agent_dir / "data" / "saved_analytics" / "chart_data_script.py",
+        _agent_dir / "data" / "saved_analytics" / "script_manifest.json",
+        _agent_dir / "data" / "session_context.json",
+    ]:
+        if script.exists():
+            script.unlink(missing_ok=True)
+
+    # Keep these — they ARE the caching system:
+    #   dataset_hashes.json       → hash-based change detection (cache vs recompute)
+    #   analytics_dashboard.json  → cached dashboard (served when hashes match)
+    #   dataset_paths.json        → role→path map (rebuilt if hashes change)
+    #   column_mappings.json      → LLM column mappings (content-hash-keyed)
+    #   role_classifications.json → LLM role classifications (content-hash-keyed)
+
+    print("🧹 Cleared stale session artifacts (DBs, legacy scripts)")
+
     # Startup: Run bootstrap
     print("🚀 Starting Frammer Agent...")
     try:
@@ -130,7 +179,7 @@ async def lifespan(app: FastAPI):
     # Run analytics pipeline on startup so frontend has fresh KPIs/charts
     try:
         from analytics.analytics_engine import run_analytics
-        analytics_result = run_analytics()
+        analytics_result = run_analytics(force=True)
         change = analytics_result.get("change_type", "unknown")
         cached = analytics_result.get("from_cache", False)
         count = analytics_result.get("count", 0)
@@ -383,6 +432,241 @@ async def upload_dataset(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+ALLOWED_UPLOAD_EXTENSIONS = {".csv", ".xlsx", ".xls"}
+
+# ─── Standalone Mode Paths ─────────────────────────────────────────────────
+ACTIVE_MODE_PATH = _agent_dir / "data" / "saved_analytics" / "active_mode.json"
+STANDALONE_REPORTS_DIR = _agent_dir / "data" / "saved_analytics" / "standalone_reports"
+
+
+def _get_active_mode() -> dict:
+    """Read active_mode.json. Returns {"mode": "main"} if not set."""
+    if ACTIVE_MODE_PATH.exists():
+        try:
+            return json.loads(ACTIVE_MODE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"mode": "main"}
+
+
+def _set_active_mode(mode_data: dict) -> None:
+    """Write active_mode.json."""
+    ACTIVE_MODE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    ACTIVE_MODE_PATH.write_text(json.dumps(mode_data, indent=2), encoding="utf-8")
+
+
+@app.post("/datasets/upload-and-analyze")
+async def upload_and_analyze(
+    files: List[UploadFile] = File(...),
+    mode: str = Query("merge", pattern="^(merge|standalone)$"),
+):
+    """Upload one or more dataset files, classify each via LLM, then merge or analyze standalone.
+
+    mode=merge: save to datasets dir, re-run full analytics pipeline once after all files are saved.
+    mode=standalone: save to uploads subdir, run partial analytics on all uploaded files together.
+    """
+    # Validate all files first
+    for f in files:
+        ext = Path(f.filename or "").suffix.lower()
+        if ext not in ALLOWED_UPLOAD_EXTENSIONS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported file type '{ext}' for '{f.filename}'. Allowed: {', '.join(ALLOWED_UPLOAD_EXTENSIONS)}",
+            )
+
+    try:
+        sys.path.insert(0, str(_backend_dir))
+        sys.path.insert(0, str(_agent_dir))
+
+        from analytics.role_classifier import classify_dataset_role as llm_classify, load_cached_classifications, save_cached_classifications
+        from analytics.analytics_engine import _load_registry_config, get_engine
+        import pandas as pd
+
+        registry_config = _load_registry_config()
+        registry_datasets = registry_config.get("datasets", {})
+
+        if mode == "merge":
+            dest_dir = _agent_dir / "data" / "datasets"
+        else:
+            dest_dir = _agent_dir / "data" / "datasets" / "uploads"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+
+        cache = load_cached_classifications()
+        file_results = []  # per-file classification results
+        classified_files = {}  # role -> dest_path (for standalone)
+
+        for f in files:
+            content = await f.read()
+            dest_path = dest_dir / f.filename
+
+            # Convert xlsx/xls to csv for the pipeline
+            ext = Path(f.filename).suffix.lower()
+            if ext in (".xlsx", ".xls"):
+                try:
+                    from io import BytesIO
+                    df_conv = pd.read_excel(BytesIO(content))
+                    csv_name = Path(f.filename).stem + ".csv"
+                    dest_path = dest_dir / csv_name
+                    df_conv.to_csv(dest_path, index=False, encoding="utf-8-sig")
+                    logger.info(f"Converted {f.filename} → {csv_name}")
+                except Exception as e:
+                    file_results.append({
+                        "filename": f.filename,
+                        "status": "error",
+                        "error": f"Failed to convert Excel file: {e}",
+                    })
+                    continue
+            else:
+                dest_path.write_bytes(content)
+
+            logger.info(f"Saved uploaded file to {dest_path}")
+
+            # Classify
+            classified_role = llm_classify(dest_path, registry_datasets, cache)
+
+            if not classified_role:
+                try:
+                    df_peek = pd.read_csv(dest_path, encoding="utf-8-sig", nrows=3)
+                    columns = list(df_peek.columns)
+                except Exception:
+                    columns = []
+                file_results.append({
+                    "filename": f.filename,
+                    "status": "unclassified",
+                    "columns": columns,
+                    "error": "Could not classify into any known role",
+                })
+                continue
+
+            classified_files[classified_role] = str(dest_path)
+            file_results.append({
+                "filename": f.filename,
+                "status": "classified",
+                "classified_role": classified_role,
+            })
+
+        save_cached_classifications(cache)
+
+        if not classified_files:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "None of the uploaded files could be classified",
+                    "files": file_results,
+                    "available_roles": list(registry_datasets.keys()),
+                },
+            )
+
+        if mode == "merge":
+            dashboard = get_engine().run(force=True)
+            return {
+                "success": True,
+                "mode": "merge",
+                "files": file_results,
+                "dashboard": dashboard,
+            }
+        else:
+            # Standalone: run analytics on all classified uploaded files together
+            from analytics.column_mapper import run_column_mapper, load_persisted_mappings
+            from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry
+
+            # Column mapping for each classified role
+            role_dfs = {}
+            for role, path in classified_files.items():
+                try:
+                    role_dfs[role] = pd.read_csv(path, encoding="utf-8-sig")
+                except Exception as e:
+                    logger.warning(f"Failed to read {path} for column mapping: {e}")
+
+            existing_mappings = load_persisted_mappings()
+            column_mappings = run_column_mapper(
+                role_to_df=role_dfs,
+                registry_datasets=registry_datasets,
+                existing_mappings=existing_mappings,
+                changed_roles=list(classified_files.keys()),
+            )
+
+            metrics = compute_kpis_from_registry(column_mappings, classified_files)
+            chart_data = compute_charts_from_registry(column_mappings, classified_files)
+
+            # Figure out which KPIs were skipped
+            kpi_registry_path = _backend_dir / "analytics" / "kpi_registry.json"
+            all_kpis = json.loads(kpi_registry_path.read_text(encoding="utf-8")).get("kpis", [])
+            computed_ids = {m.get("id") for m in metrics}
+            skipped = [
+                {"id": k["id"], "name": k["name"], "reason": f"Requires dataset(s): {k['input']['datasets']}"}
+                for k in all_kpis
+                if k["id"] not in computed_ids
+            ]
+
+            # Build dataset_sources for attribution
+            dataset_sources = {}
+            for role, path in classified_files.items():
+                dataset_sources[role] = {
+                    "filename": Path(path).name,
+                    "display_name": Path(path).stem,
+                }
+
+            # Build a full dashboard-shaped report so frontend can render it identically
+            from analytics.analytics_engine import assemble_dashboard
+            standalone_dashboard = {
+                "generated_at": __import__("datetime").datetime.now().isoformat(),
+                "from_cache": False,
+                "change_type": "standalone",
+                "metrics": metrics,
+                "by_category": {},
+                "count": len(metrics),
+                "chart_data": chart_data,
+                "charts": {},
+                "dataset_sources": dataset_sources,
+                "standalone_mode": True,
+                "standalone_filenames": [f.filename for f in files if any(
+                    r["filename"] == f.filename and r.get("status") == "classified"
+                    for r in file_results
+                )],
+                "standalone_roles": list(classified_files.keys()),
+                "skipped_kpis": skipped,
+            }
+
+            # Group metrics by category
+            for m in metrics:
+                cat = m.get("category", "other")
+                standalone_dashboard["by_category"].setdefault(cat, []).append(m)
+
+            # Persist the report
+            report_id = str(uuid.uuid4())
+            STANDALONE_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+            report_path = STANDALONE_REPORTS_DIR / f"{report_id}.json"
+            report_path.write_text(json.dumps(standalone_dashboard, indent=2, default=str), encoding="utf-8")
+
+            # Set active mode to standalone
+            _set_active_mode({
+                "mode": "standalone",
+                "report_id": report_id,
+                "filenames": standalone_dashboard["standalone_filenames"],
+                "roles": list(classified_files.keys()),
+            })
+
+            logger.info(f"Standalone report saved: {report_id} with {len(metrics)} metrics")
+
+            return {
+                "success": True,
+                "mode": "standalone",
+                "report_id": report_id,
+                "files": file_results,
+                "metrics": metrics,
+                "chart_data": chart_data,
+                "skipped_kpis": skipped,
+                "available_roles": list(classified_files.keys()),
+            }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Upload and analyze failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # ─── Metrics Endpoints ───────────────────────────────────────────────────────
 
 @app.get("/metrics")
@@ -429,14 +713,98 @@ async def get_kpi_summary():
 
 @app.get("/analytics-dashboard")
 async def get_analytics_dashboard():
-    """Get the complete analytics dashboard (KPIs + chart data + chart list)."""
+    """Get the complete analytics dashboard. If standalone mode is active, serve the standalone report."""
     _import_modules()
     try:
+        # Check if standalone mode is active
+        mode_data = _get_active_mode()
+        if mode_data.get("mode") == "standalone":
+            report_id = mode_data.get("report_id")
+            report_path = STANDALONE_REPORTS_DIR / f"{report_id}.json"
+            if report_path.exists():
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                report["standalone_mode"] = True
+                return report
+            else:
+                # Report file missing, revert to main
+                _set_active_mode({"mode": "main"})
+
         from analytics.analytics_engine import get_engine
-        return get_engine().get_dashboard()
+        dashboard = get_engine().get_dashboard()
+        dashboard["standalone_mode"] = False
+        return dashboard
     except Exception as e:
         logger.exception(f"Analytics dashboard error: {e}")
         return {"metrics": [], "by_category": {}, "count": 0, "chart_data": {}, "charts": {}, "error": str(e)}
+
+
+@app.get("/active-mode")
+async def get_active_mode():
+    """Get current dashboard mode (standalone vs main)."""
+    return _get_active_mode()
+
+
+@app.post("/restore-main-dashboard")
+async def restore_main_dashboard():
+    """Switch back from standalone mode to main multi-dataset dashboard."""
+    _set_active_mode({"mode": "main"})
+    return {"status": "restored", "mode": "main"}
+
+
+@app.delete("/datasets/{filename:path}")
+async def delete_dataset(filename: str):
+    """Delete a dataset file from data/datasets/, clear it from caches, and re-run analytics."""
+    _import_modules()
+    datasets_dir = _agent_dir / "data" / "datasets"
+    file_path = datasets_dir / filename
+
+    # Security: prevent path traversal
+    try:
+        resolved = file_path.resolve()
+        if not str(resolved).startswith(str(datasets_dir.resolve())):
+            raise HTTPException(status_code=403, detail="Cannot delete files outside datasets directory")
+    except Exception:
+        raise HTTPException(status_code=403, detail="Invalid path")
+
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Dataset '{filename}' not found")
+
+    # Delete the file
+    file_path.unlink()
+    logger.info(f"Deleted dataset: {filename}")
+
+    # Clear from dataset_hashes.json
+    hashes_path = _agent_dir / "data" / "saved_analytics" / "dataset_hashes.json"
+    if hashes_path.exists():
+        try:
+            hashes = json.loads(hashes_path.read_text(encoding="utf-8"))
+            hashes = {k: v for k, v in hashes.items() if not k.endswith(filename)}
+            hashes_path.write_text(json.dumps(hashes, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    # Clear from role_classifications.json
+    classifications_path = _agent_dir / "data" / "saved_analytics" / "role_classifications.json"
+    if classifications_path.exists():
+        try:
+            classifications = json.loads(classifications_path.read_text(encoding="utf-8"))
+            classifications = {k: v for k, v in classifications.items()
+                              if v.get("filename") != filename}
+            classifications_path.write_text(json.dumps(classifications, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    # Re-run analytics
+    try:
+        from analytics.analytics_engine import run_analytics
+        result = run_analytics(force=True)
+        return {
+            "status": "deleted",
+            "filename": filename,
+            "metrics_count": result.get("count", 0),
+        }
+    except Exception as e:
+        return {"status": "deleted", "filename": filename, "warning": f"Re-analysis failed: {e}"}
 
 
 @app.post("/analytics-refresh")

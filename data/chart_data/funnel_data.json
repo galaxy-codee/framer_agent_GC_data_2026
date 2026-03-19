@@ -1,14 +1,14 @@
 [
   {
     "stage": "Uploaded",
-    "value": 3123
+    "value": 6156
   },
   {
     "stage": "Processed",
-    "value": 14914
+    "value": 22924
   },
   {
     "stage": "Published",
-    "value": 48
+    "value": 247
   }
 ]

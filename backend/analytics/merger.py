@@ -41,6 +41,7 @@ def c(col, t): return f"{col}{t}{R}"
 # merger.py lives at backend/analytics/ — navigate up to project root (gc26)
 _PROJECT_ROOT      = Path(__file__).parent.parent.parent
 DATASETS_DIR       = _PROJECT_ROOT / "data" / "datasets"
+MERGED_DIR         = _PROJECT_ROOT / "data" / "merged"
 REGISTRY_PATH      = Path(__file__).parent / "analytics_registry.json"
 DATASET_PATHS_JSON = _PROJECT_ROOT / "data" / "saved_analytics" / "dataset_paths.json"
 
@@ -138,6 +139,7 @@ def resolve_dataset_role(filename, registry_datasets):
 
 def find_merge_candidates(registry_datasets):
     """Scan DATASETS_DIR, group CSV files by their dataset role.
+    Uses pattern matching first, then LLM classification for unmatched.
     Returns {role: [Path, ...]} and list of unmatched files."""
     groups = {}
     unmatched = []
@@ -148,6 +150,23 @@ def find_merge_candidates(registry_datasets):
             groups.setdefault(role, []).append(csv_path)
         else:
             unmatched.append(csv_path)
+
+    # Try LLM classification for unmatched files
+    if unmatched:
+        try:
+            from analytics.role_classifier import classify_dataset_role as llm_classify, load_cached_classifications
+            cache = load_cached_classifications()
+            still_unmatched = []
+            for csv_path in unmatched:
+                role = llm_classify(csv_path, registry_datasets, cache)
+                if role:
+                    groups.setdefault(role, []).append(csv_path)
+                else:
+                    still_unmatched.append(csv_path)
+            unmatched = still_unmatched
+        except Exception as e:
+            import logging
+            logging.getLogger("analytics.merger").warning(f"LLM classification fallback failed: {e}")
 
     return groups, unmatched
 
@@ -229,7 +248,7 @@ def smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols):
 
 def merge_all_datasets():
     """Main orchestrator for --merge-datasets mode.
-    Scans DATASETS_DIR, groups files by role, merges, saves as {role}.csv."""
+    Scans DATASETS_DIR, groups files by role, merges, saves as {role}.csv in MERGED_DIR."""
     registry = load_analytics_registry()
     registry_datasets = registry.get("datasets", {})
     all_col_maps = load_all_column_mappings()
@@ -244,6 +263,7 @@ def merge_all_datasets():
         print(f"  {c(YL,'!')} No CSV files found in {c(DIM, str(DATASETS_DIR))}")
         return {}
 
+    MERGED_DIR.mkdir(parents=True, exist_ok=True)
     dataset_paths = {}
     merge_summary = []
 
@@ -273,7 +293,7 @@ def merge_all_datasets():
 
         merged = smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols)
         output_name = f"{role}.csv"
-        output_path = DATASETS_DIR / output_name
+        output_path = MERGED_DIR / output_name
         merged.to_csv(output_path, index=False, encoding="utf-8-sig")
         dataset_paths[role] = str(output_path)
         merge_summary.append({"role": role, "files": len(files), "action": "merged", "output": output_name, "rows": len(merged)})
@@ -321,6 +341,7 @@ def merge_datasets_for_pipeline(
         log.info("Merger: no CSV files found in datasets dir")
         return dict(dataset_paths)
 
+    MERGED_DIR.mkdir(parents=True, exist_ok=True)
     updated_paths = dict(dataset_paths)
     merged_roles = []
 
@@ -345,7 +366,7 @@ def merge_datasets_for_pipeline(
 
         merged = smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols)
         output_name = f"{role}.csv"
-        output_path = DATASETS_DIR / output_name
+        output_path = MERGED_DIR / output_name
         merged.to_csv(output_path, index=False, encoding="utf-8-sig")
         updated_paths[role] = str(output_path)
         merged_roles.append(role)

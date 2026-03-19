@@ -15,7 +15,7 @@ from config import (
     DATA_DIR, SESSION_CONTEXT_PATH, SUPPORTED_DATA_EXTENSIONS,
     CHART_CATEGORIES, AGENT_DIR
 )
-from context_manager import get_registry, get_retrieval
+from context_manager import get_registry
 
 
 class SessionBootstrap:
@@ -104,13 +104,8 @@ class SessionBootstrap:
         return registered
     
     def _build_semantic_index(self):
-        """Build/update semantic search index."""
-        try:
-            retrieval = get_retrieval()
-            retrieval.index_datasets()
-        except Exception as e:
-            # Non-critical - semantic search will just be unavailable
-            print(f"Warning: Semantic indexing failed: {e}")
+        """Placeholder — semantic indexing removed (was using chromadb + sentence-transformers)."""
+        pass
     
     def _load_saved_context(self) -> List[Dict[str, Any]]:
         """Load pre-saved session context (metrics, findings)."""

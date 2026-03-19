@@ -1,10 +1,10 @@
 {
-    "channel_platform": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\channel_platform.csv",
-    "channel_summary": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\CLIENT 1 combined_data(2025-3-1-2026-2-28).csv",
-    "channel_user": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by channel and user.csv",
-    "input_type": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by input type.csv",
-    "language": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by language.csv",
-    "monthly": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\monthly.csv",
-    "output_type": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by output type.csv",
-    "user_summary": "C:\\Users\\tbado\\Desktop\\Tech\\GC Data 26\\gc26\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by user.csv"
+    "channel_platform": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\channel_platform.csv",
+    "channel_summary": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\channel_summary.csv",
+    "channel_user": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by channel and user.csv",
+    "input_type": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\input_type.csv",
+    "language": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\language.csv",
+    "output_type": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\output_type.csv",
+    "user_summary": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\datasets\\combined_data(2025-3-1-2026-2-28) by user.csv",
+    "monthly": "C:\\Users\\ajsal\\OneDrive\\Desktop\\Documents\\codes\\gc26\\frammer_agent\\data\\merged\\monthly.csv"
 }

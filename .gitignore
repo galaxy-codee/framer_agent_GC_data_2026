@@ -9,4 +9,7 @@ out/
 logs/
 *.log
 
+# generated merged data
+data/merged/
+
 # environment

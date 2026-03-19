@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sys; sys.path.insert\\(0, ''backend''\\); sys.path.insert\\(0, ''.''\\); from analytics.role_classifier import classify_dataset_role, classify_all_datasets, load_cached_classifications; print\\(''role_classifier imports OK''\\)\")",
+      "Bash(python -c \"import sys; sys.path.insert\\(0, ''backend''\\); sys.path.insert\\(0, ''.''\\); from analytics.analytics_engine import get_dataset_paths, detect_changes; print\\(''analytics_engine imports OK''\\)\")",
+      "Bash(python -c \"import sys; sys.path.insert\\(0, ''backend''\\); sys.path.insert\\(0, ''.''\\); from analytics.merger import find_merge_candidates; print\\(''merger imports OK''\\)\")",
+      "Bash(npx tsc:*)",
+      "Bash(head:*)",
+      "Bash(ls -la \"C:/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/data/\"*.db)",
+      "Bash(ls -la \"C:/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/data/\"*.json)",
+      "Bash(ls -la \"C:/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/data/saved_analytics/\"*)",
+      "Bash(ls -la \"C:/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/\"*.db)",
+      "Bash(ls:*)",
+      "Bash(git -C C:/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent show 60f51fc589ca71b15b64c23a956e11d0c4378af7:backend/analytics/analytics_engine.py)",
+      "Bash(cd:*)",
+      "Bash(grep -r \"^from \\\\|^import \" /c/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/backend/*.py)",
+      "Bash(grep -l \"^from \\\\|^import \" /c/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/backend/*.py)",
+      "Bash(xargs -I {} basename {})",
+      "Bash(npx next:*)"
+    ]
+  }
+}

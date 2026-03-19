@@ -139,7 +139,7 @@ def detect_changes(data_dir: Path, registry_datasets: Dict) -> Dict[str, Any]:
         role = resolve_dataset_role(csv_path.name, registry_datasets)
 
         if role is None:
-            continue  # Unrecognized dataset, skip
+            continue  # Unrecognized by pattern matching, skip for change detection
 
         # Compute current hashes
         data_hash = compute_file_hash(csv_path)
@@ -190,12 +190,30 @@ def detect_changes(data_dir: Path, registry_datasets: Dict) -> Dict[str, Any]:
 # ─── Dataset Loading ────────────────────────────────────────────────────────
 
 def get_dataset_paths(data_dir: Path, registry_datasets: Dict) -> Dict[str, str]:
-    """Resolve each dataset role to its file path."""
+    """Resolve each dataset role to its file path.
+
+    Two-tier: pattern matching (fast, no LLM) then LLM classification for unmatched files.
+    """
+    from analytics.role_classifier import classify_dataset_role as llm_classify, load_cached_classifications, save_cached_classifications
+
     paths = {}
+    unmatched_files = []
+    cache = load_cached_classifications()
+
     for csv_path in data_dir.glob("*.csv"):
         role = resolve_dataset_role(csv_path.name, registry_datasets)
         if role and role not in paths:
             paths[role] = str(csv_path)
+        elif not role:
+            unmatched_files.append(csv_path)
+
+    # LLM classification for unmatched files
+    for csv_path in unmatched_files:
+        role = llm_classify(csv_path, registry_datasets, cache)
+        if role and role not in paths:
+            paths[role] = str(csv_path)
+
+    save_cached_classifications(cache)
     return paths
 
 
@@ -214,7 +232,10 @@ def load_datasets_for_roles(roles: List[str], dataset_paths: Dict[str, str]) -> 
 
 # ─── Dashboard Assembly ─────────────────────────────────────────────────────
 
-def assemble_dashboard(metrics: list, chart_data: dict, change_info: dict) -> Dict[str, Any]:
+def assemble_dashboard(
+    metrics: list, chart_data: dict, change_info: dict,
+    dataset_paths: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
     """Assemble the complete analytics_dashboard.json."""
     # Group metrics by category
     by_category = {}
@@ -234,6 +255,15 @@ def assemble_dashboard(metrics: list, chart_data: dict, change_info: dict) -> Di
         if chart_list:
             charts_by_category[category] = chart_list
 
+    # Dataset attribution: which files are powering the dashboard
+    dataset_sources = {}
+    if dataset_paths:
+        for role, path in dataset_paths.items():
+            dataset_sources[role] = {
+                "filename": Path(path).name,
+                "display_name": Path(path).stem,
+            }
+
     dashboard = {
         "generated_at": datetime.now().isoformat(),
         "from_cache": False,
@@ -242,7 +272,8 @@ def assemble_dashboard(metrics: list, chart_data: dict, change_info: dict) -> Di
         "by_category": by_category,
         "count": len(metrics),
         "chart_data": chart_data,
-        "charts": charts_by_category
+        "charts": charts_by_category,
+        "dataset_sources": dataset_sources,
     }
 
     # Save to disk (backend data dir)
@@ -391,7 +422,7 @@ class AnalyticsEngine:
         save_hashes(change_info["new_hashes"])
 
         # Assemble dashboard
-        dashboard = assemble_dashboard(metrics, chart_data, change_info)
+        dashboard = assemble_dashboard(metrics, chart_data, change_info, dataset_paths=dataset_paths)
         dashboard["kpis_recomputed"] = [m.get("id", m.get("name")) for m in metrics]
         dashboard["change_type"] = "schema_change"
 
@@ -462,7 +493,7 @@ class AnalyticsEngine:
         save_hashes(change_info["new_hashes"])
 
         # Assemble dashboard
-        dashboard = assemble_dashboard(metrics, chart_data, change_info)
+        dashboard = assemble_dashboard(metrics, chart_data, change_info, dataset_paths=dataset_paths)
         dashboard["kpis_recomputed"] = [m.get("id", m.get("name")) for m in metrics]
         dashboard["change_type"] = "data_append"
 

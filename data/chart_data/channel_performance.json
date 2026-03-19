@@ -1,11 +1,19 @@
 [
   {
     "name": "Channel A",
-    "uploaded": 140,
+    "uploaded": 1470,
     "created": 4725,
     "published": 8,
     "rate": 0.17,
-    "amp": 33.75
+    "amp": 3.21
+  },
+  {
+    "name": "Channel Alpha",
+    "uploaded": 180,
+    "created": 920,
+    "published": 25,
+    "rate": 2.72,
+    "amp": 5.11
   },
   {
     "name": "Channel B",
@@ -14,6 +22,14 @@
     "published": 19,
     "rate": 0.45,
     "amp": 3.29
+  },
+  {
+    "name": "Channel Beta",
+    "uploaded": 145,
+    "created": 680,
+    "published": 18,
+    "rate": 2.65,
+    "amp": 4.69
   },
   {
     "name": "Channel C",
@@ -54,6 +70,14 @@
     "published": 1,
     "rate": 0.28,
     "amp": 3.31
+  },
+  {
+    "name": "Channel Gamma",
+    "uploaded": 95,
+    "created": 420,
+    "published": 10,
+    "rate": 2.38,
+    "amp": 4.42
   },
   {
     "name": "Channel H",
@@ -142,5 +166,45 @@
     "published": 0,
     "rate": 0.0,
     "amp": 2.33
+  },
+  {
+    "name": "Channel V",
+    "uploaded": 88,
+    "created": 340,
+    "published": 6,
+    "rate": 1.76,
+    "amp": 3.86
+  },
+  {
+    "name": "Channel W",
+    "uploaded": 410,
+    "created": 2100,
+    "published": 55,
+    "rate": 2.62,
+    "amp": 5.12
+  },
+  {
+    "name": "Channel X",
+    "uploaded": 320,
+    "created": 1580,
+    "published": 42,
+    "rate": 2.66,
+    "amp": 4.94
+  },
+  {
+    "name": "Channel Y",
+    "uploaded": 275,
+    "created": 1120,
+    "published": 28,
+    "rate": 2.5,
+    "amp": 4.07
+  },
+  {
+    "name": "Channel Z",
+    "uploaded": 190,
+    "created": 850,
+    "published": 15,
+    "rate": 1.76,
+    "amp": 4.47
   }
 ]

@@ -161,7 +161,8 @@ class KPIExecutor:
             "category": kpi_config.get("category", "other"),
             "description": kpi_config.get("description", ""),
             "unit": kpi_config.get("unit", ""),
-            "function": function_name
+            "function": function_name,
+            "dataset_sources": required_datasets,
         }
     
     def compute_all_kpis(self, for_frontend: bool = True) -> List[Dict[str, Any]]:
