@@ -412,6 +412,21 @@ async def get_dataset_lineage():
             except Exception:
                 pass
 
+            # Check if this role has a supplement
+            supplement_path = dataset_paths.get(f"{role}_supplement")
+            has_supplement = supplement_path is not None and Path(supplement_path).exists()
+            supp_info = None
+            if has_supplement:
+                try:
+                    df_supp = pd.read_csv(supplement_path, encoding="utf-8-sig", nrows=0)
+                    supp_info = {
+                        "path": supplement_path,
+                        "filename": Path(supplement_path).name,
+                        "columns": list(df_supp.columns),
+                    }
+                except Exception:
+                    pass
+
             roles[role] = {
                 "sources": source_names,
                 "is_merged": is_merged,
@@ -419,6 +434,8 @@ async def get_dataset_lineage():
                 "active_filename": Path(active_path).name,
                 "row_count": max(row_count, 0),
                 "col_count": col_count,
+                "has_supplement": has_supplement,
+                "supplement": supp_info,
             }
 
         unclassified = [{"filename": p.name, "file_path": str(p)} for p in unmatched_paths]

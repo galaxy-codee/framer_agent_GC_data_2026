@@ -195,6 +195,99 @@ def get_role_column_info(role, registry_datasets, all_col_mappings):
     return key_cols, sum_cols, dur_cols
 
 
+def split_extra_columns(dfs, role, registry_datasets, column_mappings):
+    """Split DataFrames into core (role-defined) and extra columns.
+
+    Core columns are those defined in the role's semantic_columns (via column mappings).
+    Extra columns are everything else — they always include key cols for join capability.
+
+    Returns (core_dfs, extra_dfs) where extra_dfs may be empty.
+    """
+    import logging
+    log = logging.getLogger("analytics.merger")
+
+    key_cols, sum_cols, dur_cols = get_role_column_info(role, registry_datasets, column_mappings)
+    known_cols = set(key_cols + sum_cols + dur_cols)
+
+    core_dfs, extra_dfs = [], []
+    for df in dfs:
+        extra_cols = [c for c in df.columns if c not in known_cols]
+        if extra_cols:
+            key_present = [k for k in key_cols if k in df.columns]
+            extra_dfs.append(df[key_present + extra_cols].copy())
+            # Only include in core if it has non-key data columns (not just keys)
+            core_cols = [c for c in df.columns if c not in extra_cols]
+            non_key_core = [c for c in core_cols if c not in key_cols]
+            if non_key_core:
+                core_dfs.append(df[core_cols].copy())
+            else:
+                log.info(f"[{role}] File has only extra columns + keys, skipping from core merge")
+            log.info(f"[{role}] Split {len(extra_cols)} extra columns: {extra_cols[:5]}")
+        else:
+            core_dfs.append(df)
+    return core_dfs, extra_dfs
+
+
+def merge_supplement_dataframes(extra_dfs, key_cols):
+    """Merge supplement DataFrames with heuristic type detection.
+
+    Duration columns (HH:MM:SS values) are summed via dur2s/s2dur.
+    Numeric columns are summed.
+    Other columns use 'first' aggregation.
+    Groups by key_cols present in the supplement.
+    """
+    if not extra_dfs:
+        return None
+
+    combined = pd.concat(extra_dfs, ignore_index=True)
+    existing_keys = [k for k in key_cols if k in combined.columns]
+
+    if not existing_keys:
+        return combined.drop_duplicates().reset_index(drop=True)
+
+    # Heuristic type detection for non-key columns
+    agg_dict = {}
+    dur_secs_map = {}
+    for col in combined.columns:
+        if col in existing_keys:
+            continue
+        # Check if duration column (HH:MM:SS pattern)
+        sample = combined[col].dropna().head(10)
+        is_duration = False
+        if len(sample) > 0 and sample.dtype == object:
+            import re as _re
+            is_duration = all(_re.match(r'^\d+:\d{2}:\d{2}$', str(v).strip()) for v in sample if str(v).strip())
+
+        if is_duration:
+            secs_col = f"__{col}__secs"
+            combined[secs_col] = combined[col].apply(lambda x: dur2s(str(x)))
+            dur_secs_map[col] = secs_col
+            agg_dict[secs_col] = "sum"
+        elif pd.api.types.is_numeric_dtype(combined[col]):
+            agg_dict[col] = "sum"
+        else:
+            # Try to coerce to numeric
+            numeric_col = pd.to_numeric(combined[col], errors="coerce")
+            if numeric_col.notna().sum() > 0 and numeric_col.notna().sum() == combined[col].notna().sum():
+                combined[col] = numeric_col
+                agg_dict[col] = "sum"
+            else:
+                agg_dict[col] = "first"
+
+    if not agg_dict:
+        return combined.drop_duplicates(subset=existing_keys).reset_index(drop=True)
+
+    merged = combined.groupby(existing_keys, as_index=False).agg(agg_dict)
+
+    # Convert duration seconds back to hh:mm:ss
+    for orig_col, secs_col in dur_secs_map.items():
+        if secs_col in merged.columns:
+            merged[orig_col] = merged[secs_col].apply(lambda t: s2dur(int(t)))
+            merged.drop(columns=[secs_col], inplace=True)
+
+    return merged
+
+
 def smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols):
     """Merge multiple DataFrames: group by key_cols, sum integers, sum durations."""
     if len(dfs) == 1:
@@ -227,10 +320,16 @@ def smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols):
             agg_dict[col] = "sum"
     for orig, secs in dur_secs_map.items():
         agg_dict[secs] = "sum"
-    # Other columns: take first value
-    for col in combined.columns:
-        if col not in existing_keys and col not in agg_dict:
-            agg_dict[col] = "first"
+    # Other columns: take first value (log warning — these may lose data)
+    first_cols = [col for col in combined.columns
+                  if col not in existing_keys and col not in agg_dict]
+    if first_cols:
+        import logging
+        logging.getLogger("analytics.merger").warning(
+            f"Columns using 'first' aggregation (potential data loss): {first_cols}"
+        )
+    for col in first_cols:
+        agg_dict[col] = "first"
 
     if not agg_dict:
         return combined.drop_duplicates(subset=existing_keys).reset_index(drop=True)
@@ -264,7 +363,15 @@ def merge_all_datasets():
         return {}
 
     MERGED_DIR.mkdir(parents=True, exist_ok=True)
-    dataset_paths = {}
+
+    # Bug 3 fix: load existing paths first, don't overwrite blindly
+    existing_paths = {}
+    if DATASET_PATHS_JSON.exists():
+        try:
+            existing_paths = json.loads(DATASET_PATHS_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            existing_paths = {}
+    dataset_paths = dict(existing_paths)
     merge_summary = []
 
     for role in sorted(groups.keys()):
@@ -274,12 +381,6 @@ def merge_all_datasets():
         print(f"\n  {c(B, role.upper())} ({len(files)} file(s))")
         for f in files:
             print(f"    {c(DIM, f.name)}")
-
-        if len(files) == 1:
-            dataset_paths[role] = str(files[0])
-            merge_summary.append({"role": role, "files": 1, "action": "kept", "output": files[0].name})
-            print(f"    {c(GR,'+')} Single file -- no merge needed")
-            continue
 
         # Load all DataFrames
         dfs = []
@@ -291,19 +392,57 @@ def merge_all_datasets():
         if not dfs:
             continue
 
-        merged = smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols)
-        output_name = f"{role}.csv"
-        output_path = MERGED_DIR / output_name
-        merged.to_csv(output_path, index=False, encoding="utf-8-sig")
-        dataset_paths[role] = str(output_path)
-        merge_summary.append({"role": role, "files": len(files), "action": "merged", "output": output_name, "rows": len(merged)})
-        print(f"    {c(GR,'+')} Merged {len(files)} files -> {c(WH, output_name)} ({len(merged)} rows)")
+        # Split extra columns (works for single and multi-file roles — Bug 4 fix)
+        core_dfs, extra_dfs = split_extra_columns(dfs, role, registry_datasets, all_col_maps)
+
+        # Merge core columns
+        if len(core_dfs) == 1:
+            merged_core = core_dfs[0]
+            dataset_paths[role] = str(files[0]) if len(files) == 1 and not extra_dfs else str(MERGED_DIR / f"{role}.csv")
+            if len(files) == 1 and not extra_dfs:
+                merge_summary.append({"role": role, "files": 1, "action": "kept", "output": files[0].name})
+                print(f"    {c(GR,'+')} Single file -- no merge needed")
+            else:
+                # Single core but had extras split out — save core separately
+                output_path = MERGED_DIR / f"{role}.csv"
+                merged_core.to_csv(output_path, index=False, encoding="utf-8-sig")
+                dataset_paths[role] = str(output_path)
+                merge_summary.append({"role": role, "files": len(files), "action": "split", "output": f"{role}.csv", "rows": len(merged_core)})
+                print(f"    {c(GR,'+')} Core saved -> {c(WH, f'{role}.csv')} ({len(merged_core)} rows)")
+        else:
+            merged_core = smart_merge_dataframes(core_dfs, key_cols, sum_cols, dur_cols)
+            output_name = f"{role}.csv"
+            output_path = MERGED_DIR / output_name
+            merged_core.to_csv(output_path, index=False, encoding="utf-8-sig")
+            dataset_paths[role] = str(output_path)
+            merge_summary.append({"role": role, "files": len(files), "action": "merged", "output": output_name, "rows": len(merged_core)})
+            print(f"    {c(GR,'+')} Merged {len(files)} files -> {c(WH, output_name)} ({len(merged_core)} rows)")
+
+        # Handle supplement (extra columns)
+        if extra_dfs:
+            # Include existing supplement if present (incremental accumulation)
+            supp_path = MERGED_DIR / f"{role}_supplement.csv"
+            if supp_path.exists():
+                try:
+                    existing_supp = pd.read_csv(supp_path, encoding="utf-8-sig")
+                    extra_dfs.insert(0, existing_supp)
+                except Exception:
+                    pass
+
+            merged_supp = merge_supplement_dataframes(extra_dfs, key_cols)
+            if merged_supp is not None and not merged_supp.empty:
+                merged_supp.to_csv(supp_path, index=False, encoding="utf-8-sig")
+                dataset_paths[f"{role}_supplement"] = str(supp_path)
+                print(f"    {c(CY,'+')} Supplement saved -> {c(WH, f'{role}_supplement.csv')} ({len(merged_supp)} rows, {len(merged_supp.columns)} cols)")
 
     # Handle unmatched files
     if unmatched:
         print(f"\n  {c(YL,'UNMATCHED FILES')} (not matching any known role):")
         for f in unmatched:
             print(f"    {c(DIM, f.name)}")
+
+    # Prune dead entries (files that no longer exist)
+    dataset_paths = {k: v for k, v in dataset_paths.items() if Path(v).exists()}
 
     # Save updated DATASET_PATHS
     DATASET_PATHS_JSON.parent.mkdir(parents=True, exist_ok=True)
@@ -337,6 +476,17 @@ def merge_datasets_for_pipeline(
     log = logging.getLogger("analytics.merger")
 
     groups, unmatched = find_merge_candidates(registry_datasets)
+
+    # Bug 2 fix: overlay dataset_paths into scanned groups so tracked files aren't lost
+    for role, path_str in dataset_paths.items():
+        if role.endswith("_supplement"):
+            continue  # supplements handled separately
+        p = Path(path_str)
+        if p.exists() and p.suffix.lower() == ".csv":
+            existing_in_group = {str(f) for f in groups.get(role, [])}
+            if str(p) not in existing_in_group:
+                groups.setdefault(role, []).append(p)
+
     if not groups:
         log.info("Merger: no CSV files found in datasets dir")
         return dict(dataset_paths)
@@ -347,14 +497,8 @@ def merge_datasets_for_pipeline(
 
     for role in sorted(groups.keys()):
         files = groups[role]
-        if len(files) <= 1:
-            # Single file — just ensure the path is tracked
-            if role not in updated_paths:
-                updated_paths[role] = str(files[0])
-            continue
 
-        key_cols, sum_cols, dur_cols = get_role_column_info(role, registry_datasets, column_mappings)
-
+        # Load all DataFrames
         dfs = []
         for f in files:
             try:
@@ -364,16 +508,53 @@ def merge_datasets_for_pipeline(
         if not dfs:
             continue
 
-        merged = smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols)
-        output_name = f"{role}.csv"
-        output_path = MERGED_DIR / output_name
-        merged.to_csv(output_path, index=False, encoding="utf-8-sig")
-        updated_paths[role] = str(output_path)
-        merged_roles.append(role)
-        log.info(f"Merger: merged {len(files)} files for '{role}' -> {output_name} ({len(merged)} rows)")
+        key_cols, sum_cols, dur_cols = get_role_column_info(role, registry_datasets, column_mappings)
+
+        # Split extra columns (works for single and multi-file roles)
+        core_dfs, extra_dfs = split_extra_columns(dfs, role, registry_datasets, column_mappings)
+
+        # Merge core columns
+        if len(core_dfs) == 1 and len(files) == 1 and not extra_dfs:
+            # Single file, no extras — just ensure path is tracked
+            if role not in updated_paths:
+                updated_paths[role] = str(files[0])
+        elif len(core_dfs) == 1:
+            # Single core after split — save it
+            output_path = MERGED_DIR / f"{role}.csv"
+            core_dfs[0].to_csv(output_path, index=False, encoding="utf-8-sig")
+            updated_paths[role] = str(output_path)
+            log.info(f"Merger: core saved for '{role}' -> {role}.csv ({len(core_dfs[0])} rows)")
+        else:
+            merged_core = smart_merge_dataframes(core_dfs, key_cols, sum_cols, dur_cols)
+            output_name = f"{role}.csv"
+            output_path = MERGED_DIR / output_name
+            merged_core.to_csv(output_path, index=False, encoding="utf-8-sig")
+            updated_paths[role] = str(output_path)
+            merged_roles.append(role)
+            log.info(f"Merger: merged {len(files)} files for '{role}' -> {output_name} ({len(merged_core)} rows)")
+
+        # Handle supplement (extra columns)
+        if extra_dfs:
+            supp_path = MERGED_DIR / f"{role}_supplement.csv"
+            # Include existing supplement for incremental accumulation
+            if supp_path.exists():
+                try:
+                    existing_supp = pd.read_csv(supp_path, encoding="utf-8-sig")
+                    extra_dfs.insert(0, existing_supp)
+                except Exception:
+                    pass
+
+            merged_supp = merge_supplement_dataframes(extra_dfs, key_cols)
+            if merged_supp is not None and not merged_supp.empty:
+                merged_supp.to_csv(supp_path, index=False, encoding="utf-8-sig")
+                updated_paths[f"{role}_supplement"] = str(supp_path)
+                log.info(f"Merger: supplement saved for '{role}' -> {role}_supplement.csv ({len(merged_supp)} rows)")
 
     if unmatched:
         log.info(f"Merger: {len(unmatched)} unmatched file(s) skipped")
+
+    # Prune dead entries
+    updated_paths = {k: v for k, v in updated_paths.items() if Path(v).exists()}
 
     # Persist updated paths
     DATASET_PATHS_JSON.parent.mkdir(parents=True, exist_ok=True)

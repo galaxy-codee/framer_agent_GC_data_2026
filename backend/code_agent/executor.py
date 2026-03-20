@@ -179,7 +179,7 @@ def get_full_dataset(name):
     if name not in DATASETS:
         available = list(DATASETS.keys())
         raise ValueError(f"Dataset '{{name}}' not found. Available: {{available}}")
-    return pd.read_csv(DATASETS[name])
+    return pd.read_csv(DATASETS[name], encoding="utf-8-sig")
 
 def create_chart(chart_type, title, data, x_key=None, y_keys=None):
     """Create chart for frontend (Recharts format)"""

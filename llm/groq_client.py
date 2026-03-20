@@ -31,8 +31,8 @@ def _get_sync_client() -> OpenAI:
 def fast_complete(
     messages: List[Dict[str, str]],
     system_prompt: str = "",
-    temperature: float = 0.7,
-    max_tokens: int = 2048
+    temperature: float = 0.5,
+    max_tokens: int = 4096
 ) -> str:
     """
     Fast completion using Modal-hosted vLLM.

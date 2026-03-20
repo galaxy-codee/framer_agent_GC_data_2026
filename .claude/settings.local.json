@@ -30,7 +30,13 @@
       "Bash(grep -r \"from code_agent\\\\|from.*executor\\\\|execute_code\" C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agentbackend --include=*.py)",
       "Bash(grep -r \"from.*generator import\\\\|import.*generator[^_]\" C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agentbackend --include=*.py)",
       "Bash(grep -r dbms_agent C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agentbackend --include=*.py)",
-      "Bash(grep -r kpi_functions C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agentbackend --include=*.py)"
+      "Bash(grep -r kpi_functions C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agentbackend --include=*.py)",
+      "Bash(find /c/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/data/merged -name *.csv)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/analytics/merger.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''merger.py: OK''\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/planner.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''planner.py: OK''\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/code_agent/executor.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''executor.py: OK''\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/dbms/preset_functions.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''preset_functions.py: OK''\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/main.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''main.py: OK''\\)\")"
     ]
   }
 }
