@@ -171,35 +171,117 @@ def find_merge_candidates(registry_datasets):
     return groups, unmatched
 
 
-def get_role_column_info(role, registry_datasets, all_col_mappings):
-    """Get key/sum/duration columns for a role from registry + column mappings.
-    Returns (key_cols, sum_cols, dur_cols) using actual CSV column names."""
+def get_role_column_info(role, registry_datasets, all_col_mappings=None):
+    """Get key/sum/duration columns for a role from registry.
+    Returns (key_cols, sum_cols, dur_cols) using SEMANTIC column names (canonical).
+    
+    After normalization, all DataFrames use semantic names, so we return those directly.
+    """
     role_cfg = registry_datasets.get(role, {})
     sem_cols = role_cfg.get("semantic_columns", {})
-    role_map = all_col_mappings.get(role, {})
 
     key_cols = []
     sum_cols = []
     dur_cols = []
 
     for sem_name, sem_info in sem_cols.items():
-        actual = role_map.get(sem_name, sem_name)  # fallback to semantic name itself
         dtype = sem_info.get("dtype_hint", "")
         if dtype == "categorical":
-            key_cols.append(actual)
+            key_cols.append(sem_name)
         elif dtype == "integer":
-            sum_cols.append(actual)
+            sum_cols.append(sem_name)
         elif dtype == "duration":
-            dur_cols.append(actual)
+            dur_cols.append(sem_name)
 
     return key_cols, sum_cols, dur_cols
+
+
+def get_or_create_file_mapping(filepath: Path, role: str, registry_datasets: dict, existing_mappings: dict) -> dict:
+    """Get column mapping for a specific file, creating via LLM if needed.
+    
+    Returns a dict mapping semantic_name -> actual_column_name for this file.
+    """
+    import logging
+    log = logging.getLogger("analytics.merger")
+    
+    # Check if we already have a mapping for this role that works for this file
+    role_mapping = existing_mappings.get(role, {})
+    
+    try:
+        df = pd.read_csv(filepath, encoding="utf-8-sig", nrows=5)
+        file_columns = set(df.columns)
+    except Exception as e:
+        log.warning(f"Failed to read {filepath.name} for mapping: {e}")
+        return role_mapping
+    
+    # Check if existing mapping covers this file's columns
+    if role_mapping:
+        mapped_actuals = set(v for v in role_mapping.values() if v)
+        if mapped_actuals.issubset(file_columns) and len(mapped_actuals) > 0:
+            return role_mapping
+    
+    # Need to create mapping for this file via LLM
+    role_cfg = registry_datasets.get(role, {})
+    semantic_columns = role_cfg.get("semantic_columns", {})
+    
+    if not semantic_columns:
+        return {}
+    
+    try:
+        from analytics.column_mapper import map_columns_for_dataset
+        df_full = pd.read_csv(filepath, encoding="utf-8-sig")
+        file_mapping = map_columns_for_dataset(role, df_full, semantic_columns)
+        log.info(f"Created column mapping for {filepath.name} -> {role}: {file_mapping}")
+        return file_mapping
+    except Exception as e:
+        log.warning(f"LLM column mapping failed for {filepath.name}: {e}")
+        return role_mapping
+
+
+def normalize_dataframe_columns(df: pd.DataFrame, role: str, registry_datasets: dict, 
+                                 existing_mappings: dict, filepath: Path = None) -> pd.DataFrame:
+    """Normalize DataFrame columns from actual names to semantic names.
+    
+    Example: 'Uploaded video count' -> 'uploaded_count'
+    
+    This ensures all DataFrames for the same role have identical column names before merge.
+    """
+    import logging
+    log = logging.getLogger("analytics.merger")
+    
+    # Get mapping for this file (actual -> semantic is the reverse of stored mapping)
+    if filepath:
+        file_mapping = get_or_create_file_mapping(filepath, role, registry_datasets, existing_mappings)
+    else:
+        file_mapping = existing_mappings.get(role, {})
+    
+    if not file_mapping:
+        log.warning(f"No column mapping for role '{role}', columns unchanged")
+        return df
+    
+    # Build reverse mapping: actual_column -> semantic_name
+    actual_to_semantic = {v: k for k, v in file_mapping.items() if v}
+    
+    # Rename columns that have mappings
+    rename_map = {}
+    for col in df.columns:
+        if col in actual_to_semantic:
+            rename_map[col] = actual_to_semantic[col]
+    
+    if rename_map:
+        df = df.rename(columns=rename_map)
+        log.debug(f"Normalized columns: {rename_map}")
+    
+    return df
 
 
 def split_extra_columns(dfs, role, registry_datasets, column_mappings):
     """Split DataFrames into core (role-defined) and extra columns.
 
-    Core columns are those defined in the role's semantic_columns (via column mappings).
+    Core columns are those defined in the role's semantic_columns.
     Extra columns are everything else — they always include key cols for join capability.
+    
+    NOTE: Assumes DataFrames are already normalized to semantic column names.
 
     Returns (core_dfs, extra_dfs) where extra_dfs may be empty.
     """
@@ -347,7 +429,8 @@ def smart_merge_dataframes(dfs, key_cols, sum_cols, dur_cols):
 
 def merge_all_datasets():
     """Main orchestrator for --merge-datasets mode.
-    Scans DATASETS_DIR, groups files by role, merges, saves as {role}.csv in MERGED_DIR."""
+    Scans DATASETS_DIR, groups files by role, merges, saves as {role}.csv in MERGED_DIR.
+    Normalizes all columns to semantic names before merging."""
     registry = load_analytics_registry()
     registry_datasets = registry.get("datasets", {})
     all_col_maps = load_all_column_mappings()
@@ -382,11 +465,15 @@ def merge_all_datasets():
         for f in files:
             print(f"    {c(DIM, f.name)}")
 
-        # Load all DataFrames
+        # Load all DataFrames and normalize columns to semantic names
         dfs = []
         for f in files:
             try:
-                dfs.append(pd.read_csv(f, encoding="utf-8-sig"))
+                df = pd.read_csv(f, encoding="utf-8-sig")
+                # Normalize columns to semantic names
+                df = normalize_dataframe_columns(df, role, registry_datasets, all_col_maps, filepath=f)
+                dfs.append(df)
+                print(f"    {c(DIM, '  -> normalized columns:')} {list(df.columns)[:5]}...")
             except Exception as e:
                 print(f"    {c(RD,'!')} Failed to read {f.name}: {e}")
         if not dfs:
@@ -398,15 +485,14 @@ def merge_all_datasets():
         # Merge core columns
         if len(core_dfs) == 1:
             merged_core = core_dfs[0]
-            dataset_paths[role] = str(files[0]) if len(files) == 1 and not extra_dfs else str(MERGED_DIR / f"{role}.csv")
+            # Always save normalized version to merged dir
+            output_path = MERGED_DIR / f"{role}.csv"
+            merged_core.to_csv(output_path, index=False, encoding="utf-8-sig")
+            dataset_paths[role] = str(output_path)
             if len(files) == 1 and not extra_dfs:
-                merge_summary.append({"role": role, "files": 1, "action": "kept", "output": files[0].name})
-                print(f"    {c(GR,'+')} Single file -- no merge needed")
+                merge_summary.append({"role": role, "files": 1, "action": "normalized", "output": f"{role}.csv", "rows": len(merged_core)})
+                print(f"    {c(GR,'+')} Normalized -> {c(WH, f'{role}.csv')} ({len(merged_core)} rows)")
             else:
-                # Single core but had extras split out — save core separately
-                output_path = MERGED_DIR / f"{role}.csv"
-                merged_core.to_csv(output_path, index=False, encoding="utf-8-sig")
-                dataset_paths[role] = str(output_path)
                 merge_summary.append({"role": role, "files": len(files), "action": "split", "output": f"{role}.csv", "rows": len(merged_core)})
                 print(f"    {c(GR,'+')} Core saved -> {c(WH, f'{role}.csv')} ({len(merged_core)} rows)")
         else:
@@ -462,6 +548,7 @@ def merge_datasets_for_pipeline(
     Unlike merge_all_datasets() (CLI), this:
     - Accepts pre-resolved args from the engine (no disk I/O for registry/mappings)
     - Uses logging instead of print()
+    - Normalizes all columns to semantic names before merging
     - Returns updated dataset_paths dict
 
     Args:
@@ -498,11 +585,15 @@ def merge_datasets_for_pipeline(
     for role in sorted(groups.keys()):
         files = groups[role]
 
-        # Load all DataFrames
+        # Load all DataFrames and normalize columns to semantic names
         dfs = []
         for f in files:
             try:
-                dfs.append(pd.read_csv(f, encoding="utf-8-sig"))
+                df = pd.read_csv(f, encoding="utf-8-sig")
+                # Normalize columns to semantic names (e.g., 'Uploaded Count' -> 'uploaded_count')
+                df = normalize_dataframe_columns(df, role, registry_datasets, column_mappings, filepath=f)
+                dfs.append(df)
+                log.debug(f"Loaded and normalized {f.name}: columns={list(df.columns)}")
             except Exception as e:
                 log.warning(f"Merger: failed to read {f.name}: {e}")
         if not dfs:
@@ -515,9 +606,11 @@ def merge_datasets_for_pipeline(
 
         # Merge core columns
         if len(core_dfs) == 1 and len(files) == 1 and not extra_dfs:
-            # Single file, no extras — just ensure path is tracked
-            if role not in updated_paths:
-                updated_paths[role] = str(files[0])
+            # Single file, no extras — save normalized version
+            output_path = MERGED_DIR / f"{role}.csv"
+            core_dfs[0].to_csv(output_path, index=False, encoding="utf-8-sig")
+            updated_paths[role] = str(output_path)
+            log.info(f"Merger: normalized '{role}' -> {role}.csv ({len(core_dfs[0])} rows)")
         elif len(core_dfs) == 1:
             # Single core after split — save it
             output_path = MERGED_DIR / f"{role}.csv"

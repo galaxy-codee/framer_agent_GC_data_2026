@@ -11,10 +11,13 @@
     "threads_count": "Threads"
   },
   "user_summary": {
-    "user_name": "User",
     "uploaded_count": "Uploaded Count",
     "created_count": "Created Count",
-    "published_count": "Published Count"
+    "published_count": "Published Count",
+    "uploaded_duration": "Uploaded Duration (hh:mm:ss)",
+    "created_duration": "Created Duration (hh:mm:ss)",
+    "published_duration": "Published Duration (hh:mm:ss)",
+    "user_name": "User"
   },
   "channel_summary": {
     "channel_name": "Channel",
@@ -58,12 +61,12 @@
   },
   "monthly": {
     "month_label": "Month",
-    "monthly_uploaded": "Total Uploaded",
-    "monthly_created": "Total Created",
-    "monthly_published": "Total Published"
+    "uploaded_count": "Total Uploaded",
+    "created_count": "Total Created",
+    "published_count": "Total Published"
   },
   "_meta": {
-    "generated_at": "2026-03-20T21:22:26.611329",
+    "generated_at": "2026-03-20T21:48:30.135435",
     "roles_mapped": [
       "channel_platform",
       "channel_user",

@@ -1,34 +1,22 @@
 [
   {
     "name": "Youtube",
-    "value": 70
+    "value": 35
   },
   {
     "name": "Reels",
-    "value": 55
-  },
-  {
-    "name": "Instagram",
-    "value": 49
+    "value": 33
   },
   {
     "name": "Shorts",
-    "value": 37
+    "value": 23
   },
   {
-    "name": "Facebook",
-    "value": 25
-  },
-  {
-    "name": "Linkedin",
+    "name": "Instagram",
     "value": 11
   },
   {
-    "name": "X",
-    "value": 6
-  },
-  {
-    "name": "Threads",
-    "value": 3
+    "name": "Facebook",
+    "value": 9
   }
 ]

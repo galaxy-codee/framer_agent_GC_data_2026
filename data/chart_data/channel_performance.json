@@ -22,45 +22,5 @@
     "published": 10,
     "rate": 2.38,
     "amp": 4.42
-  },
-  {
-    "name": "Channel V",
-    "uploaded": 88,
-    "created": 340,
-    "published": 6,
-    "rate": 1.76,
-    "amp": 3.86
-  },
-  {
-    "name": "Channel W",
-    "uploaded": 410,
-    "created": 2100,
-    "published": 55,
-    "rate": 2.62,
-    "amp": 5.12
-  },
-  {
-    "name": "Channel X",
-    "uploaded": 320,
-    "created": 1580,
-    "published": 42,
-    "rate": 2.66,
-    "amp": 4.94
-  },
-  {
-    "name": "Channel Y",
-    "uploaded": 275,
-    "created": 1120,
-    "published": 28,
-    "rate": 2.5,
-    "amp": 4.07
-  },
-  {
-    "name": "Channel Z",
-    "uploaded": 190,
-    "created": 850,
-    "published": 15,
-    "rate": 1.76,
-    "amp": 4.47
   }
 ]
