@@ -36,9 +36,8 @@ logger.info(f"Logging to: {LOG_FILE}")
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from sse_starlette.sse import EventSourceResponse
 
 # Configuration with fallbacks
 API_HOST = os.getenv("API_HOST", "0.0.0.0")
@@ -49,7 +48,6 @@ CHART_CATEGORIES = {}
 # Lazy imports for optional modules
 _bootstrap_imported = False
 _registry_imported = False
-_agent_imported = False
 
 def _import_modules():
     """Lazy import of heavy modules."""
@@ -85,29 +83,8 @@ def _import_modules():
             globals()['get_registry'] = lambda: DummyRegistry()
             _registry_imported = True
     
-    if not _agent_imported:
-        try:
-            # Use new orchestrator
-            from orchestrator.graph_new import run_agent
-            globals()['run_agent'] = run_agent
-            _agent_imported = True
-        except Exception as e:
-            print(f"Agent import error: {e}")
-            async def dummy_agent(query, session_id, conversation_history=None):
-                # Fallback: Use LLM directly
-                try:
-                    llm_dir = _agent_dir / "llm"
-                    sys.path.insert(0, str(llm_dir))
-                    from groq_client import fast_complete
-                    response = fast_complete(
-                        [{"role": "user", "content": query}],
-                        system_prompt="You are a helpful data analyst assistant."
-                    )
-                    return {"response": response, "artifacts": [], "suggestions": []}
-                except Exception as llm_err:
-                    return {"response": f"Agent not available: {e}. LLM error: {llm_err}", "artifacts": [], "suggestions": []}
-            globals()['run_agent'] = dummy_agent
-            _agent_imported = True
+    # Note: chat endpoint now uses planner.py + conversation_memory.py directly
+    # instead of the orchestrator/graph_new agent. No lazy import needed.
 
 
 # ─── Lifespan ────────────────────────────────────────────────────────────────
@@ -189,6 +166,11 @@ async def lifespan(app: FastAPI):
             logger.info(f"📊 Analytics: {count} metrics computed (change_type={change})")
     except Exception as e:
         logger.warning(f"⚠️ Analytics engine failed during startup: {e}")
+
+    # Initialize in-memory dataset registry AFTER analytics pipeline
+    # so it reads from dataset_paths.json (same data the dashboard uses)
+    from dataset_registry import initialize_registry
+    initialize_registry()
     yield
     # Shutdown
     print("👋 Shutting down Frammer Agent...")
@@ -211,9 +193,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# In-memory session storage (for demo; use Redis in production)
-sessions: Dict[str, Dict[str, Any]] = {}
 
 
 # ─── Request/Response Models ─────────────────────────────────────────────────
@@ -253,102 +232,107 @@ async def health_check():
     return {"status": "healthy", "service": "frammer-agent"}
 
 
-# ─── Chat Endpoints ──────────────────────────────────────────────────────────
+# ─── Chat Endpoint (planner-based, from main_simple.py @ 220daa1) ───────────
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
-    """
-    Process a chat message and return response with artifacts.
-    """
+    """Main chat endpoint — uses planner + conversation memory."""
     session_id = request.session_id or str(uuid.uuid4())
-    logger.info(f"📨 Chat request: '{request.message[:100]}...' (session: {session_id[:8]})")
-    
-    # Get or create session
-    if session_id not in sessions:
-        sessions[session_id] = {"history": []}
-    
-    session = sessions[session_id]
-    
+    logger.info(f"Chat request: {request.message[:100]}... (session: {session_id[:8]})")
+
     try:
-        # Ensure modules are imported
-        _import_modules()
-        
-        # Run agent
-        logger.info("🤖 Running agent...")
-        result = await run_agent(
-            query=request.message,
-            session_id=session_id,
-            conversation_history=session["history"]
+        from conversation_memory import get_session_memory
+        session_memory = get_session_memory(session_id)
+
+        # Get conversation context for the planner
+        conversation_context = session_memory.get_context_for_llm(include_last_n=5)
+
+        # Run planner with context
+        from planner import run_planner
+        result = run_planner(request.message, conversation_context=conversation_context)
+
+        # Extract key findings from result
+        key_findings = []
+        if result.get("answer"):
+            first_sentence = result["answer"].split('.')[0]
+            if len(first_sentence) > 10:
+                key_findings.append(first_sentence)
+
+        datasets_used = result.get("datasets_used", [])
+
+        charts_created = []
+        for artifact in result.get("artifacts", []):
+            if artifact.get("type") == "chart" and artifact.get("title"):
+                charts_created.append(artifact["title"])
+
+        # Store this turn in memory
+        session_memory.add_turn(
+            user_query=request.message,
+            assistant_response=result["answer"],
+            datasets_used=datasets_used,
+            charts_created=charts_created,
+            key_findings=key_findings,
         )
-        
-        logger.info(f"✅ Agent response: {len(result.get('response', ''))} chars, {len(result.get('artifacts', []))} artifacts")
-        
-        # Update session history
-        session["history"].append({"role": "user", "content": request.message})
-        session["history"].append({"role": "assistant", "content": result["response"]})
-        
-        # Keep history bounded
-        if len(session["history"]) > 20:
-            session["history"] = session["history"][-20:]
-        
+
+        # Generate smart follow-up suggestions based on context
+        suggestions = result.get("suggestions", [])
+        if not suggestions:
+            suggestions = _generate_followup_suggestions(
+                query=request.message,
+                datasets_used=datasets_used,
+                charts_created=charts_created,
+                session_memory=session_memory,
+            )
+
+        artifacts = result.get("artifacts", [])
+        logger.info(f"Response: {len(result['answer'])} chars, {len(artifacts)} artifacts")
+
         return ChatResponse(
-            response=result["response"],
+            response=result["answer"],
             session_id=session_id,
-            artifacts=result.get("artifacts", []),
-            suggestions=result.get("suggestions", [])
+            artifacts=artifacts,
+            suggestions=suggestions,
         )
-        
+
     except Exception as e:
-        logger.exception(f"❌ Chat error: {e}")
+        logger.error(f"Chat error: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/chat/stream")
-async def chat_stream(
-    message: str = Query(...),
-    session_id: Optional[str] = Query(None)
-):
-    """
-    Stream chat response using Server-Sent Events.
-    """
-    session_id = session_id or str(uuid.uuid4())
-    
-    if session_id not in sessions:
-        sessions[session_id] = {"history": []}
-    
-    session = sessions[session_id]
-    
-    async def event_generator():
-        try:
-            # Send session ID first
-            yield {"event": "session", "data": json.dumps({"session_id": session_id})}
-            
-            # Build messages for streaming
-            messages = session["history"] + [{"role": "user", "content": message}]
-            
-            # Try to use LLM streaming
-            try:
-                llm_dir = _agent_dir / "llm"
-                sys.path.insert(0, str(llm_dir))
-                from groq_client import stream_fast
-                full_response = ""
-                async for token in stream_fast(messages, system_prompt="You are a helpful data analyst."):
-                    full_response += token
-                    yield {"event": "token", "data": json.dumps({"token": token})}
-            except Exception as llm_error:
-                full_response = f"LLM not available: {llm_error}"
-                yield {"event": "token", "data": json.dumps({"token": full_response})}
-            
-            # Update history
-            session["history"].append({"role": "user", "content": message})
-            session["history"].append({"role": "assistant", "content": full_response})
-            
-            yield {"event": "done", "data": json.dumps({"complete": True})}
-            
-        except Exception as e:
-            yield {"event": "error", "data": json.dumps({"error": str(e)})}
-    
-    return EventSourceResponse(event_generator())
+def _generate_followup_suggestions(
+    query: str, datasets_used: list, charts_created: list, session_memory
+) -> list:
+    """Generate contextual follow-up suggestions based on conversation."""
+    suggestions = []
+
+    if datasets_used:
+        ds = datasets_used[0]
+        if "user" in ds.lower():
+            suggestions.append("Show me the bottom 5 users")
+            suggestions.append("Compare this with the previous month")
+        elif "channel" in ds.lower():
+            suggestions.append("Which channel has the highest growth?")
+            suggestions.append("Show channel-wise monthly trend")
+        elif "month" in ds.lower():
+            suggestions.append("Forecast the next 3 months")
+            suggestions.append("Which month had the highest activity?")
+
+    if charts_created:
+        if any("bar" in c.lower() for c in charts_created):
+            suggestions.append("Show this as a pie chart instead")
+        suggestions.append("Explain these results in more detail")
+
+    if len(session_memory.turns) > 0:
+        suggestions.append("Compare this with my previous analysis")
+
+    if not suggestions:
+        suggestions = [
+            "What datasets do you have?",
+            "Show me the top performers",
+            "Create a monthly trend chart",
+        ]
+
+    return suggestions[:3]
 
 
 # ─── Dataset Endpoints ───────────────────────────────────────────────────────
@@ -518,6 +502,20 @@ async def upload_dataset(
 
 ALLOWED_UPLOAD_EXTENSIONS = {".csv", ".xlsx", ".xls"}
 
+
+def _reload_chat_registry(dataset_paths: Optional[Dict[str, str]] = None):
+    """Reload the in-memory DatasetRegistry so the chat agent sees updated data.
+    If dataset_paths is given, load from that dict. Otherwise re-read dataset_paths.json."""
+    try:
+        from dataset_registry import get_registry as get_ds_registry
+        reg = get_ds_registry()
+        if dataset_paths:
+            reg.load_from_paths(dataset_paths)
+        else:
+            reg.reload()
+    except Exception as e:
+        logger.warning(f"Failed to reload chat registry: {e}")
+
 # ─── Standalone Mode Paths ─────────────────────────────────────────────────
 ACTIVE_MODE_PATH = _agent_dir / "data" / "saved_analytics" / "active_mode.json"
 STANDALONE_REPORTS_DIR = _agent_dir / "data" / "saved_analytics" / "standalone_reports"
@@ -643,6 +641,7 @@ async def upload_and_analyze(
 
         if mode == "merge":
             dashboard = get_engine().run(force=True)
+            _reload_chat_registry()  # sync chat agent with new merged data
             return {
                 "success": True,
                 "mode": "merge",
@@ -750,6 +749,9 @@ async def upload_and_analyze(
                 logger.info(f"Registry.db synced with {len(classified_files)} standalone datasets")
             except Exception as e:
                 logger.warning(f"Failed to sync registry.db for standalone mode: {e}")
+
+            # Sync in-memory chat registry with standalone files only
+            _reload_chat_registry(classified_files)
 
             logger.info(f"Standalone report saved: {report_id} with {len(metrics)} metrics")
 
@@ -863,6 +865,7 @@ async def restore_main_dashboard():
     except Exception as e:
         logger.warning(f"Failed to re-run analytics on restore: {e}")
 
+    _reload_chat_registry()  # sync chat agent with main datasets
     return {"status": "restored", "mode": "main"}
 
 
@@ -913,6 +916,7 @@ async def delete_dataset(filename: str):
     try:
         from analytics.analytics_engine import run_analytics
         result = run_analytics(force=True)
+        _reload_chat_registry()  # sync chat agent after deletion
         return {
             "status": "deleted",
             "filename": filename,

@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-03-20T07:06:22.056722",
+  "generated_at": "2026-03-20T07:36:12.663093",
   "from_cache": false,
   "change_type": "none",
   "metrics": [
     {
       "id": "total_uploaded",
       "name": "Total Uploaded",
-      "value": 6156,
-      "formatted": "6,156",
+      "value": 4453,
+      "formatted": "4,453",
       "category": "volume",
       "description": "Total videos uploaded by users",
       "unit": "videos",
@@ -19,8 +19,8 @@
     {
       "id": "total_processed",
       "name": "Total Processed",
-      "value": 22924,
-      "formatted": "22,924",
+      "value": 14914,
+      "formatted": "14,914",
       "category": "volume",
       "description": "Total clips created by AI",
       "unit": "outputs",
@@ -32,8 +32,8 @@
     {
       "id": "total_published",
       "name": "Total Published",
-      "value": 247,
-      "formatted": "247",
+      "value": 48,
+      "formatted": "48",
       "category": "volume",
       "description": "Total clips published to platforms",
       "unit": "videos",
@@ -45,8 +45,8 @@
     {
       "id": "distinct_channels",
       "name": "Distinct Channels",
-      "value": 26,
-      "formatted": "26",
+      "value": 18,
+      "formatted": "18",
       "category": "volume",
       "description": "Number of unique channels",
       "unit": "channels",
@@ -71,8 +71,8 @@
     {
       "id": "publish_rate",
       "name": "Publish Rate",
-      "value": 1.08,
-      "formatted": "1.08%",
+      "value": 0.32,
+      "formatted": "0.32%",
       "category": "conversion",
       "description": "Percentage of processed clips published",
       "unit": "percent",
@@ -84,8 +84,8 @@
     {
       "id": "top_performing_channel",
       "name": "Top Channel",
-      "value": "Alpha (2.72%)",
-      "formatted": "Alpha (2.72%)",
+      "value": "E (0.62%)",
+      "formatted": "E (0.62%)",
       "category": "conversion",
       "description": "Channel with highest publish rate",
       "unit": "",
@@ -97,8 +97,8 @@
     {
       "id": "amplification_ratio",
       "name": "Amplification Ratio",
-      "value": 3.72,
-      "formatted": "3.72x",
+      "value": 3.35,
+      "formatted": "3.35x",
       "category": "efficiency",
       "description": "Output clips per uploaded video",
       "unit": "ratio",
@@ -110,8 +110,8 @@
     {
       "id": "process_rate",
       "name": "Process Rate",
-      "value": 372.38,
-      "formatted": "372.38%",
+      "value": 334.92,
+      "formatted": "334.92%",
       "category": "efficiency",
       "description": "Processing rate as percentage",
       "unit": "percent",
@@ -136,8 +136,8 @@
     {
       "id": "uploaded_hours",
       "name": "Uploaded Hours",
-      "value": 1722.37,
-      "formatted": "1722.37h",
+      "value": 807.67,
+      "formatted": "807.67h",
       "category": "duration",
       "description": "Total duration of uploaded videos in hours",
       "unit": "hours",
@@ -149,8 +149,8 @@
     {
       "id": "processed_hours",
       "name": "Processed Hours",
-      "value": 2841.65,
-      "formatted": "2841.65h",
+      "value": 1355.17,
+      "formatted": "1355.17h",
       "category": "duration",
       "description": "Total duration of processed clips in hours",
       "unit": "hours",
@@ -162,8 +162,8 @@
     {
       "id": "published_hours",
       "name": "Published Hours",
-      "value": 65.5,
-      "formatted": "65.50h",
+      "value": 4.38,
+      "formatted": "4.38h",
       "category": "duration",
       "description": "Total duration of published clips in hours",
       "unit": "hours",
@@ -175,8 +175,8 @@
     {
       "id": "avg_upload_min",
       "name": "Avg Upload Duration",
-      "value": 16.79,
-      "formatted": "16.79 min",
+      "value": 10.88,
+      "formatted": "10.88 min",
       "category": "duration",
       "description": "Average duration per uploaded video in minutes",
       "unit": "minutes",
@@ -191,8 +191,8 @@
       {
         "id": "total_uploaded",
         "name": "Total Uploaded",
-        "value": 6156,
-        "formatted": "6,156",
+        "value": 4453,
+        "formatted": "4,453",
         "category": "volume",
         "description": "Total videos uploaded by users",
         "unit": "videos",
@@ -204,8 +204,8 @@
       {
         "id": "total_processed",
         "name": "Total Processed",
-        "value": 22924,
-        "formatted": "22,924",
+        "value": 14914,
+        "formatted": "14,914",
         "category": "volume",
         "description": "Total clips created by AI",
         "unit": "outputs",
@@ -217,8 +217,8 @@
       {
         "id": "total_published",
         "name": "Total Published",
-        "value": 247,
-        "formatted": "247",
+        "value": 48,
+        "formatted": "48",
         "category": "volume",
         "description": "Total clips published to platforms",
         "unit": "videos",
@@ -230,8 +230,8 @@
       {
         "id": "distinct_channels",
         "name": "Distinct Channels",
-        "value": 26,
-        "formatted": "26",
+        "value": 18,
+        "formatted": "18",
         "category": "volume",
         "description": "Number of unique channels",
         "unit": "channels",
@@ -258,8 +258,8 @@
       {
         "id": "publish_rate",
         "name": "Publish Rate",
-        "value": 1.08,
-        "formatted": "1.08%",
+        "value": 0.32,
+        "formatted": "0.32%",
         "category": "conversion",
         "description": "Percentage of processed clips published",
         "unit": "percent",
@@ -271,8 +271,8 @@
       {
         "id": "top_performing_channel",
         "name": "Top Channel",
-        "value": "Alpha (2.72%)",
-        "formatted": "Alpha (2.72%)",
+        "value": "E (0.62%)",
+        "formatted": "E (0.62%)",
         "category": "conversion",
         "description": "Channel with highest publish rate",
         "unit": "",
@@ -286,8 +286,8 @@
       {
         "id": "amplification_ratio",
         "name": "Amplification Ratio",
-        "value": 3.72,
-        "formatted": "3.72x",
+        "value": 3.35,
+        "formatted": "3.35x",
         "category": "efficiency",
         "description": "Output clips per uploaded video",
         "unit": "ratio",
@@ -299,8 +299,8 @@
       {
         "id": "process_rate",
         "name": "Process Rate",
-        "value": 372.38,
-        "formatted": "372.38%",
+        "value": 334.92,
+        "formatted": "334.92%",
         "category": "efficiency",
         "description": "Processing rate as percentage",
         "unit": "percent",
@@ -327,8 +327,8 @@
       {
         "id": "uploaded_hours",
         "name": "Uploaded Hours",
-        "value": 1722.37,
-        "formatted": "1722.37h",
+        "value": 807.67,
+        "formatted": "807.67h",
         "category": "duration",
         "description": "Total duration of uploaded videos in hours",
         "unit": "hours",
@@ -340,8 +340,8 @@
       {
         "id": "processed_hours",
         "name": "Processed Hours",
-        "value": 2841.65,
-        "formatted": "2841.65h",
+        "value": 1355.17,
+        "formatted": "1355.17h",
         "category": "duration",
         "description": "Total duration of processed clips in hours",
         "unit": "hours",
@@ -353,8 +353,8 @@
       {
         "id": "published_hours",
         "name": "Published Hours",
-        "value": 65.5,
-        "formatted": "65.50h",
+        "value": 4.38,
+        "formatted": "4.38h",
         "category": "duration",
         "description": "Total duration of published clips in hours",
         "unit": "hours",
@@ -366,8 +366,8 @@
       {
         "id": "avg_upload_min",
         "name": "Avg Upload Duration",
-        "value": 16.79,
-        "formatted": "16.79 min",
+        "value": 10.88,
+        "formatted": "10.88 min",
         "category": "duration",
         "description": "Average duration per uploaded video in minutes",
         "unit": "minutes",
@@ -389,25 +389,11 @@
         "publishRate": 2.66
       },
       {
-        "month": "Apr, 2026",
-        "uploaded": 245,
-        "created": 1020,
-        "published": 25,
-        "publishRate": 2.45
-      },
-      {
         "month": "Aug, 2025",
         "uploaded": 256,
         "created": 699,
         "published": 7,
         "publishRate": 1.0
-      },
-      {
-        "month": "Aug, 2026",
-        "uploaded": 195,
-        "created": 820,
-        "published": 14,
-        "publishRate": 1.71
       },
       {
         "month": "Dec, 2025",
@@ -438,25 +424,11 @@
         "publishRate": 0.0
       },
       {
-        "month": "Jul, 2026",
-        "uploaded": 275,
-        "created": 1180,
-        "published": 30,
-        "publishRate": 2.54
-      },
-      {
         "month": "Jun, 2025",
         "uploaded": 239,
         "created": 907,
         "published": 3,
         "publishRate": 0.33
-      },
-      {
-        "month": "Jun, 2026",
-        "uploaded": 310,
-        "created": 1350,
-        "published": 38,
-        "publishRate": 2.81
       },
       {
         "month": "Mar, 2025",
@@ -466,25 +438,11 @@
         "publishRate": 0.0
       },
       {
-        "month": "Mar, 2026",
-        "uploaded": 210,
-        "created": 890,
-        "published": 18,
-        "publishRate": 2.02
-      },
-      {
         "month": "May, 2025",
         "uploaded": 217,
         "created": 642,
         "published": 4,
         "publishRate": 0.62
-      },
-      {
-        "month": "May, 2026",
-        "uploaded": 180,
-        "created": 760,
-        "published": 12,
-        "publishRate": 1.58
       },
       {
         "month": "Nov, 2025",
@@ -518,28 +476,12 @@
         "amp": 3.21
       },
       {
-        "name": "Channel Alpha",
-        "uploaded": 180,
-        "created": 920,
-        "published": 25,
-        "rate": 2.72,
-        "amp": 5.11
-      },
-      {
         "name": "Channel B",
         "uploaded": 1293,
         "created": 4251,
         "published": 19,
         "rate": 0.45,
         "amp": 3.29
-      },
-      {
-        "name": "Channel Beta",
-        "uploaded": 145,
-        "created": 680,
-        "published": 18,
-        "rate": 2.65,
-        "amp": 4.69
       },
       {
         "name": "Channel C",
@@ -580,14 +522,6 @@
         "published": 1,
         "rate": 0.28,
         "amp": 3.31
-      },
-      {
-        "name": "Channel Gamma",
-        "uploaded": 95,
-        "created": 420,
-        "published": 10,
-        "rate": 2.38,
-        "amp": 4.42
       },
       {
         "name": "Channel H",
@@ -676,225 +610,131 @@
         "published": 0,
         "rate": 0.0,
         "amp": 2.33
-      },
-      {
-        "name": "Channel V",
-        "uploaded": 88,
-        "created": 340,
-        "published": 6,
-        "rate": 1.76,
-        "amp": 3.86
-      },
-      {
-        "name": "Channel W",
-        "uploaded": 410,
-        "created": 2100,
-        "published": 55,
-        "rate": 2.62,
-        "amp": 5.12
-      },
-      {
-        "name": "Channel X",
-        "uploaded": 320,
-        "created": 1580,
-        "published": 42,
-        "rate": 2.66,
-        "amp": 4.94
-      },
-      {
-        "name": "Channel Y",
-        "uploaded": 275,
-        "created": 1120,
-        "published": 28,
-        "rate": 2.5,
-        "amp": 4.07
-      },
-      {
-        "name": "Channel Z",
-        "uploaded": 190,
-        "created": 850,
-        "published": 15,
-        "rate": 1.76,
-        "amp": 4.47
       }
     ],
     "funnel_data": [
       {
         "stage": "Uploaded",
-        "value": 6156
+        "value": 4453
       },
       {
         "stage": "Processed",
-        "value": 22924
+        "value": 14914
       },
       {
         "stage": "Published",
-        "value": 247
+        "value": 48
       }
     ],
     "output_type_mix": [
       {
         "name": "Key moments",
         "value": 6377,
-        "color": "#EF4444"
+        "color": "#06B6D4"
       },
       {
         "name": "Full package",
         "value": 4453,
-        "color": "#06B6D4"
+        "color": "#4F46E5"
       },
       {
         "name": "Chapters",
         "value": 2007,
-        "color": "#4F46E5"
-      },
-      {
-        "name": "Summary",
-        "value": 1960
-      },
-      {
-        "name": "Key Moments",
-        "value": 1580,
-        "color": "#F59E0B"
+        "color": "#10B981"
       },
       {
         "name": "My Key moments",
         "value": 1237,
-        "color": "#8B5CF6"
+        "color": "#F59E0B"
       },
       {
-        "name": "Shorts",
-        "value": 850
-      },
-      {
-        "name": "Reels",
-        "value": 620,
-        "color": "#EC4899"
-      },
-      {
-        "name": "Highlights",
-        "value": 380,
-        "color": "#10B981"
+        "name": "Summary",
+        "value": 840,
+        "color": "#EF4444"
       }
     ],
     "input_type_mix": [
       {
         "name": "interview",
         "value": 1299,
-        "color": "#84CC16"
+        "color": "#4F46E5"
       },
       {
         "name": "news bulletin",
-        "value": 1026
+        "value": 1026,
+        "color": "#06B6D4"
       },
       {
         "name": "special reports",
-        "value": 755
+        "value": 755,
+        "color": "#10B981"
       },
       {
         "name": "speech",
-        "value": 742
+        "value": 742,
+        "color": "#F59E0B"
       },
       {
         "name": "debate",
         "value": 290,
-        "color": "#14B8A6"
+        "color": "#EF4444"
       },
       {
         "name": "press conference",
-        "value": 280
+        "value": 280,
+        "color": "#8B5CF6"
       },
       {
         "name": "discussion-show",
         "value": 19,
-        "color": "#F97316"
+        "color": "#EC4899"
       },
       {
         "name": "sports show",
-        "value": 17
+        "value": 17,
+        "color": "#14B8A6"
       },
       {
         "name": "Unknown",
         "value": 12,
-        "color": "#8B5CF6"
+        "color": "#F97316"
       },
       {
         "name": "podcast",
-        "value": 8
+        "value": 8,
+        "color": "#6366F1"
       },
       {
         "name": "drama",
         "value": 4,
-        "color": "#6366F1"
+        "color": "#D946EF"
       },
       {
         "name": "in-brief",
         "value": 1,
-        "color": "#D946EF"
-      },
-      {
-        "name": "Interview",
-        "value": 0,
-        "color": "#4F46E5"
-      },
-      {
-        "name": "Meeting",
-        "value": 0,
-        "color": "#06B6D4"
-      },
-      {
-        "name": "Podcast",
-        "value": 0,
-        "color": "#10B981"
-      },
-      {
-        "name": "Press Conference",
-        "value": 0,
-        "color": "#F59E0B"
-      },
-      {
-        "name": "Training",
-        "value": 0,
-        "color": "#EF4444"
-      },
-      {
-        "name": "Webinar",
-        "value": 0,
-        "color": "#EC4899"
+        "color": "#84CC16"
       }
     ],
     "platform_distribution": [
       {
         "name": "Youtube",
-        "value": 70
+        "value": 35
       },
       {
         "name": "Reels",
-        "value": 55
-      },
-      {
-        "name": "Instagram",
-        "value": 49
+        "value": 33
       },
       {
         "name": "Shorts",
-        "value": 37
+        "value": 23
       },
       {
-        "name": "Facebook",
-        "value": 25
-      },
-      {
-        "name": "Linkedin",
+        "name": "Instagram",
         "value": 11
       },
       {
-        "name": "X",
-        "value": 6
-      },
-      {
-        "name": "Threads",
-        "value": 3
+        "name": "Facebook",
+        "value": 9
       }
     ]
   },
@@ -1012,36 +852,36 @@
   },
   "dataset_sources": {
     "channel_platform": {
-      "filename": "channel_platform.csv",
-      "display_name": "channel_platform"
+      "filename": "channel-wise-publishing.csv",
+      "display_name": "channel-wise-publishing"
     },
     "channel_summary": {
-      "filename": "channel_summary.csv",
-      "display_name": "channel_summary"
+      "filename": "CLIENT 1 combined_data(2025-3-1-2026-2-28).csv",
+      "display_name": "CLIENT 1 combined_data(2025-3-1-2026-2-28)"
     },
     "channel_user": {
       "filename": "combined_data(2025-3-1-2026-2-28) by channel and user.csv",
       "display_name": "combined_data(2025-3-1-2026-2-28) by channel and user"
     },
     "input_type": {
-      "filename": "input_type.csv",
-      "display_name": "input_type"
+      "filename": "combined_data(2025-3-1-2026-2-28) by input type.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by input type"
     },
     "language": {
-      "filename": "language.csv",
-      "display_name": "language"
+      "filename": "combined_data(2025-3-1-2026-2-28) by language.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by language"
     },
     "output_type": {
-      "filename": "output_type.csv",
-      "display_name": "output_type"
+      "filename": "combined_data(2025-3-1-2026-2-28) by output type.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by output type"
     },
     "user_summary": {
       "filename": "combined_data(2025-3-1-2026-2-28) by user.csv",
       "display_name": "combined_data(2025-3-1-2026-2-28) by user"
     },
     "monthly": {
-      "filename": "monthly.csv",
-      "display_name": "monthly"
+      "filename": "monthly-chart.csv",
+      "display_name": "monthly-chart"
     }
   }
 }
