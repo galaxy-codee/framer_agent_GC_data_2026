@@ -16,7 +16,8 @@
       "Bash(grep -r \"^from \\\\|^import \" /c/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/backend/*.py)",
       "Bash(grep -l \"^from \\\\|^import \" /c/Users/ajsal/OneDrive/Desktop/Documents/codes/gc26/frammer_agent/backend/*.py)",
       "Bash(xargs -I {} basename {})",
-      "Bash(npx next:*)"
+      "Bash(npx next:*)",
+      "Bash(python -c \"import py_compile; py_compile.compile\\(''main.py'', doraise=True\\); print\\(''OK''\\)\")"
     ]
   }
 }

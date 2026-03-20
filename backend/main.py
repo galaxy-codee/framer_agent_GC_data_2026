@@ -365,6 +365,90 @@ async def list_datasets():
         return {"datasets": [], "error": str(e)}
 
 
+@app.get("/datasets/lineage")
+async def get_dataset_lineage():
+    """Return the full dataset lineage graph: source files -> classified roles -> merged outputs.
+
+    Generic, no hardcoded roles or filenames — derived entirely from the analytics
+    registry, file scan, and classification cache. Suitable for any frontend.
+    """
+    try:
+        sys.path.insert(0, str(_backend_dir))
+        from analytics.analytics_engine import _load_registry_config
+        from analytics.merger import find_merge_candidates
+        from analytics.role_classifier import load_cached_classifications
+
+        registry_config = _load_registry_config()
+        registry_datasets = registry_config.get("datasets", {})
+
+        # Group source files by role (same logic the pipeline uses)
+        groups, unmatched_paths = find_merge_candidates(registry_datasets)
+
+        # Load classification cache for method info
+        classification_cache = load_cached_classifications()
+        method_by_filename: Dict[str, str] = {}
+        for _hash, info in classification_cache.items():
+            if info.get("filename"):
+                method_by_filename[info["filename"]] = info.get("method", "unknown")
+
+        # Load current dataset_paths to know what the pipeline actually uses
+        dataset_paths_file = _agent_dir / "data" / "saved_analytics" / "dataset_paths.json"
+        dataset_paths: Dict[str, str] = {}
+        if dataset_paths_file.exists():
+            try:
+                dataset_paths = json.loads(dataset_paths_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+
+        # Build source_files list
+        source_files = []
+        for role, paths in groups.items():
+            for p in paths:
+                source_files.append({
+                    "filename": p.name,
+                    "file_path": str(p),
+                    "role": role,
+                    "classification_method": method_by_filename.get(p.name, "pattern"),
+                })
+
+        # Build roles dict
+        import pandas as pd
+        roles: Dict[str, Any] = {}
+        for role, paths in groups.items():
+            source_names = [p.name for p in paths]
+            is_merged = len(paths) > 1
+            active_path = dataset_paths.get(role, str(paths[0]))
+
+            row_count = col_count = 0
+            try:
+                df_peek = pd.read_csv(active_path, encoding="utf-8-sig", nrows=0)
+                col_count = len(df_peek.columns)
+                with open(active_path, "r", encoding="utf-8-sig") as fh:
+                    row_count = sum(1 for _ in fh) - 1
+            except Exception:
+                pass
+
+            roles[role] = {
+                "sources": source_names,
+                "is_merged": is_merged,
+                "active_path": active_path,
+                "active_filename": Path(active_path).name,
+                "row_count": max(row_count, 0),
+                "col_count": col_count,
+            }
+
+        unclassified = [{"filename": p.name, "file_path": str(p)} for p in unmatched_paths]
+
+        return {
+            "source_files": source_files,
+            "roles": roles,
+            "unclassified": unclassified,
+        }
+    except Exception as e:
+        logger.exception(f"Lineage endpoint error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/datasets/{dataset_id}")
 async def get_dataset(dataset_id: int):
     """Get dataset details including schema."""
@@ -647,6 +731,26 @@ async def upload_and_analyze(
                 "roles": list(classified_files.keys()),
             })
 
+            # Sync registry.db: wipe old entries, register only standalone files
+            try:
+                from context_manager import get_registry
+                registry = get_registry()
+                registry.clear_all_datasets()
+                for role, path in classified_files.items():
+                    registry.register_dataset(file_path=path, name=role, domain_tags=[role])
+                # Also save metrics so chat agent can reference them
+                for m in metrics:
+                    registry.save_metric(
+                        name=m.get("name", m.get("id", "")),
+                        value=float(m.get("value", 0)) if isinstance(m.get("value"), (int, float)) else 0,
+                        formatted=m.get("formatted", ""),
+                        category=m.get("category", ""),
+                        description=m.get("description", ""),
+                    )
+                logger.info(f"Registry.db synced with {len(classified_files)} standalone datasets")
+            except Exception as e:
+                logger.warning(f"Failed to sync registry.db for standalone mode: {e}")
+
             logger.info(f"Standalone report saved: {report_id} with {len(metrics)} metrics")
 
             return {
@@ -746,8 +850,19 @@ async def get_active_mode():
 
 @app.post("/restore-main-dashboard")
 async def restore_main_dashboard():
-    """Switch back from standalone mode to main multi-dataset dashboard."""
+    """Switch back from standalone mode to main multi-dataset dashboard.
+    Re-runs the full analytics pipeline so registry.db is repopulated with main datasets."""
     _set_active_mode({"mode": "main"})
+
+    # Re-run analytics so registry.db gets re-populated with main datasets
+    # (_register_datasets_in_db is called inside the engine's schema/data paths)
+    try:
+        from analytics.analytics_engine import run_analytics
+        run_analytics(force=True)
+        logger.info("Restored main dashboard and re-synced registry.db")
+    except Exception as e:
+        logger.warning(f"Failed to re-run analytics on restore: {e}")
+
     return {"status": "restored", "mode": "main"}
 
 

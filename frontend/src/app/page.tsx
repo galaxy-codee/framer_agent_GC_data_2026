@@ -6,7 +6,8 @@ import {
   BarChart3, Database, TrendingUp, X, Sparkles, Zap,
   Upload, Activity, Target, Layers, Clock, Users,
   ArrowUpRight, ArrowDownRight, ChevronRight, MessageSquare,
-  Play, FileVideo, Share2, Timer, Trash2, RotateCcw
+  Play, FileVideo, Share2, Timer, Trash2, RotateCcw,
+  GitMerge, FileText, AlertCircle, ArrowRight
 } from 'lucide-react';
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -777,49 +778,58 @@ function ChatPanel({
   );
 }
 
-// ─── Component: Data Explorer ────────────────────────────────────────────────
+// ─── Component: Data Explorer (Lineage View) ────────────────────────────────
+interface LineageSource {
+  filename: string;
+  file_path: string;
+  role: string;
+  classification_method: string;
+}
+interface LineageRole {
+  sources: string[];
+  is_merged: boolean;
+  active_path: string;
+  active_filename: string;
+  row_count: number;
+  col_count: number;
+}
+interface LineageData {
+  source_files: LineageSource[];
+  roles: Record<string, LineageRole>;
+  unclassified: { filename: string; file_path: string }[];
+}
+
 function DataExplorerTab() {
-  const [datasets, setDatasets] = useState<Dataset[]>([]);
-  const [selectedDataset, setSelectedDataset] = useState<number | null>(null);
-  const [sampleData, setSampleData] = useState<any[]>([]);
-  const [columns, setColumns] = useState<string[]>([]);
+  const [lineage, setLineage] = useState<LineageData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [deleteTarget, setDeleteTarget] = useState<Dataset | null>(null);
+  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const [sampleData, setSampleData] = useState<any[]>([]);
+  const [sampleCols, setSampleCols] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<{ filename: string; role: string | null } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchDatasets = () => {
+  const fetchLineage = () => {
     setLoading(true);
-    fetch(`${API_BASE}/datasets`)
-      .then(res => res.json())
-      .then(data => {
-        setDatasets(data.datasets || []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-        setDatasets([]);
-      });
+    fetch(`${API_BASE}/datasets/lineage`)
+      .then(r => r.json())
+      .then(data => { setLineage(data); setLoading(false); })
+      .catch(() => { setLoading(false); setLineage(null); });
   };
 
-  useEffect(() => {
-    fetchDatasets();
-  }, []);
+  useEffect(() => { fetchLineage(); }, []);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      // Extract filename from file_path
-      const filename = deleteTarget.file_path?.split(/[/\\]/).pop() || deleteTarget.name;
-      const res = await fetch(`${API_BASE}/datasets/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/datasets/${encodeURIComponent(deleteTarget.filename)}`, { method: 'DELETE' });
       if (res.ok) {
         setDeleteTarget(null);
-        setSelectedDataset(null);
+        setSelectedRole(null);
         setSampleData([]);
-        setColumns([]);
-        // Refresh datasets list and reload page to update dashboard
-        fetchDatasets();
-        setTimeout(() => window.location.reload(), 500);
+        setSampleCols([]);
+        fetchLineage();
+        setTimeout(() => window.location.reload(), 800);
       }
     } catch (e) {
       console.error('Delete failed:', e);
@@ -828,71 +838,244 @@ function DataExplorerTab() {
     }
   };
 
-  const loadSample = async (id: number) => {
-    setSelectedDataset(id);
+  const loadRoleSample = async (role: string) => {
+    setSelectedRole(role);
     try {
-      const res = await fetch(`${API_BASE}/datasets/${id}/sample?limit=20`);
-      const data = await res.json();
-      setColumns(data.columns || []);
-      setSampleData(data.data || []);
-    } catch (e) {
-      // Mock sample for demo
-      setColumns(['Channel', 'Uploaded', 'Processed', 'Published']);
-      setSampleData([
-        { Channel: 'A', Uploaded: 1470, Processed: 4725, Published: 71 },
-        { Channel: 'B', Uploaded: 1293, Processed: 4251, Published: 19 },
-        { Channel: 'C', Uploaded: 765, Processed: 2631, Published: 14 },
-      ]);
+      // Fetch from /datasets, find the matching dataset by name, then load sample
+      const dsRes = await fetch(`${API_BASE}/datasets`);
+      const dsData = await dsRes.json();
+      const match = (dsData.datasets || []).find((d: any) => d.name === role);
+      if (match) {
+        const sRes = await fetch(`${API_BASE}/datasets/${match.id}/sample?limit=20`);
+        const sData = await sRes.json();
+        setSampleCols(sData.columns || []);
+        setSampleData(sData.data || []);
+      } else {
+        setSampleCols([]);
+        setSampleData([]);
+      }
+    } catch {
+      setSampleCols([]);
+      setSampleData([]);
     }
   };
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!lineage) {
+    return <div className="text-gray-400 text-center py-12">Failed to load dataset lineage.</div>;
+  }
+
+  // Group sources by role for the lineage view
+  const roleNames = Object.keys(lineage.roles).sort();
+
+  // Build role color map dynamically
+  const ROLE_COLORS = [
+    'border-indigo-500/60 bg-indigo-500/10',
+    'border-cyan-500/60 bg-cyan-500/10',
+    'border-emerald-500/60 bg-emerald-500/10',
+    'border-amber-500/60 bg-amber-500/10',
+    'border-purple-500/60 bg-purple-500/10',
+    'border-pink-500/60 bg-pink-500/10',
+    'border-blue-500/60 bg-blue-500/10',
+    'border-teal-500/60 bg-teal-500/10',
+  ];
+  const DOT_COLORS = [
+    'bg-indigo-400', 'bg-cyan-400', 'bg-emerald-400', 'bg-amber-400',
+    'bg-purple-400', 'bg-pink-400', 'bg-blue-400', 'bg-teal-400',
+  ];
+  const LINE_COLORS = [
+    '#6366f1', '#06b6d4', '#10b981', '#f59e0b',
+    '#a855f7', '#ec4899', '#3b82f6', '#14b8a6',
+  ];
+  const roleColorIdx: Record<string, number> = {};
+  roleNames.forEach((r, i) => { roleColorIdx[r] = i % ROLE_COLORS.length; });
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-white">Data Explorer</h2>
-          <p className="text-gray-400 mt-1">Browse and preview registered datasets</p>
+          <p className="text-gray-400 mt-1">Dataset lineage — source files, classifications &amp; merges</p>
         </div>
-        <div className="text-sm text-gray-400 bg-gray-800/50 px-4 py-2 rounded-lg">
-          {datasets.length} datasets available
+        <div className="flex gap-3 text-sm text-gray-400">
+          <span className="bg-gray-800/50 px-3 py-1.5 rounded-lg">{lineage.source_files.length} source files</span>
+          <span className="bg-gray-800/50 px-3 py-1.5 rounded-lg">{roleNames.length} roles</span>
+          {lineage.unclassified.length > 0 && (
+            <span className="bg-amber-500/10 text-amber-400 px-3 py-1.5 rounded-lg">{lineage.unclassified.length} unclassified</span>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {datasets.map((ds) => (
-          <motion.button
-            key={ds.id}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => loadSample(ds.id)}
-            className={`group relative p-5 rounded-xl border text-left transition-all ${
-              selectedDataset === ds.id
-                ? 'bg-indigo-600/20 border-indigo-500 shadow-lg shadow-indigo-500/10'
-                : 'bg-gray-900/50 border-white/10 hover:border-indigo-500/50 hover:bg-gray-800/50'
-            }`}
+      {/* Lineage Graph */}
+      {roleNames.map((role) => {
+        const info = lineage.roles[role];
+        const sources = lineage.source_files.filter(s => s.role === role);
+        const cIdx = roleColorIdx[role];
+        const isSelected = selectedRole === role;
+
+        return (
+          <motion.div
+            key={role}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`rounded-2xl border transition-all ${isSelected ? 'border-indigo-500/50 bg-gray-900/80' : 'border-white/5 bg-gray-900/40'}`}
           >
-            <button
-              onClick={(e) => { e.stopPropagation(); setDeleteTarget(ds); }}
-              className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-red-500/0 hover:bg-red-500/20 opacity-0 group-hover:opacity-100 transition-all"
-              title="Delete dataset"
+            {/* Role header row */}
+            <div
+              className="flex items-center gap-4 p-4 cursor-pointer hover:bg-white/[0.02] transition-colors rounded-t-2xl"
+              onClick={() => loadRoleSample(role)}
             >
-              <Trash2 className="w-3.5 h-3.5 text-red-400" />
-            </button>
-            <Database className={`w-6 h-6 mb-3 ${selectedDataset === ds.id ? 'text-indigo-400' : 'text-gray-400'}`} />
-            <div className="text-white font-semibold">{ds.name}</div>
-            <div className="text-xs text-gray-400 mt-1">{ds.description}</div>
-            <div className="flex gap-3 mt-3 text-xs text-gray-500">
-              <span>{ds.row_count} rows</span>
-              <span>{ds.col_count} cols</span>
-            </div>
-            {ds.file_path && (
-              <div className="text-[10px] text-gray-600 mt-2 truncate" title={ds.file_path}>
-                {ds.file_path.split(/[/\\]/).pop()}
+              {/* Role badge */}
+              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${ROLE_COLORS[cIdx]}`}>
+                {info.is_merged ? (
+                  <GitMerge className="w-4 h-4 text-gray-300" />
+                ) : (
+                  <Database className="w-4 h-4 text-gray-300" />
+                )}
+                <span className="text-white font-semibold text-sm">{role}</span>
               </div>
-            )}
-          </motion.button>
-        ))}
-      </div>
+
+              {/* Arrow */}
+              <div className="text-gray-600 text-xs flex items-center gap-1">
+                <ArrowRight className="w-3.5 h-3.5" />
+                <span>{info.active_filename}</span>
+              </div>
+
+              {/* Stats */}
+              <div className="ml-auto flex items-center gap-4 text-xs text-gray-500">
+                <span>{info.row_count.toLocaleString()} rows</span>
+                <span>{info.col_count} cols</span>
+                {info.is_merged && (
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 text-[10px] font-medium">
+                    MERGED
+                  </span>
+                )}
+                <span className="text-gray-600">{sources.length} source{sources.length !== 1 ? 's' : ''}</span>
+              </div>
+            </div>
+
+            {/* Source files row */}
+            <div className="px-4 pb-4">
+              <div className="flex flex-wrap gap-2">
+                {sources.map((src) => (
+                  <div
+                    key={src.filename}
+                    className="group relative flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-800/50 border border-white/5 hover:border-white/15 transition-all"
+                  >
+                    {/* Color dot matching role */}
+                    <div className={`w-2 h-2 rounded-full ${DOT_COLORS[cIdx]}`} />
+                    <FileText className="w-3.5 h-3.5 text-gray-500" />
+                    <span className="text-gray-300 text-xs max-w-[220px] truncate" title={src.filename}>
+                      {src.filename}
+                    </span>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded ${
+                      src.classification_method === 'pattern'
+                        ? 'bg-emerald-500/10 text-emerald-400'
+                        : 'bg-amber-500/10 text-amber-400'
+                    }`}>
+                      {src.classification_method === 'pattern' ? 'pattern' : 'LLM'}
+                    </span>
+
+                    {/* Delete button */}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setDeleteTarget({ filename: src.filename, role }); }}
+                      className="p-1 rounded bg-red-500/0 hover:bg-red-500/20 opacity-0 group-hover:opacity-100 transition-all ml-1"
+                      title="Delete this source file"
+                    >
+                      <Trash2 className="w-3 h-3 text-red-400" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* If merged, show the merge flow line */}
+              {info.is_merged && sources.length > 1 && (
+                <div className="mt-3 flex items-center gap-2 text-[10px] text-gray-600 pl-1">
+                  <svg width="16" height="16" viewBox="0 0 16 16" className="shrink-0">
+                    <path d="M4 2 L4 8 L12 8 L12 14" stroke={LINE_COLORS[cIdx]} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+                    <circle cx="4" cy="2" r="1.5" fill={LINE_COLORS[cIdx]} />
+                    <circle cx="12" cy="14" r="1.5" fill={LINE_COLORS[cIdx]} />
+                  </svg>
+                  {sources.length} files merged into <span className="text-gray-400 font-medium">{info.active_filename}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Sample data preview (inline when selected) */}
+            <AnimatePresence>
+              {isSelected && sampleCols.length > 0 && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="border-t border-white/5 overflow-hidden"
+                >
+                  <div className="p-3 bg-gray-800/20 text-xs text-gray-500 flex items-center justify-between">
+                    <span>Preview — {info.active_filename}</span>
+                    <button onClick={() => { setSelectedRole(null); setSampleData([]); setSampleCols([]); }} className="text-gray-600 hover:text-gray-400">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto max-h-[280px] overflow-y-auto">
+                    <table className="w-full text-xs">
+                      <thead className="bg-gray-800/50 sticky top-0">
+                        <tr>
+                          {sampleCols.map((col) => (
+                            <th key={col} className="px-3 py-2 text-left text-gray-400 font-medium whitespace-nowrap">{col}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sampleData.slice(0, 10).map((row, i) => (
+                          <tr key={i} className="border-t border-white/5 hover:bg-gray-800/30">
+                            {sampleCols.map((col) => (
+                              <td key={col} className="px-3 py-2 text-gray-300 truncate max-w-[180px]">{String(row[col] ?? '-')}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        );
+      })}
+
+      {/* Unclassified files section */}
+      {lineage.unclassified.length > 0 && (
+        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <AlertCircle className="w-4 h-4 text-amber-400" />
+            <span className="text-amber-400 text-sm font-medium">Unclassified Files</span>
+            <span className="text-gray-500 text-xs">— not matching any known role</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {lineage.unclassified.map((f) => (
+              <div key={f.filename} className="group flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-800/50 border border-white/5">
+                <FileText className="w-3.5 h-3.5 text-gray-500" />
+                <span className="text-gray-400 text-xs">{f.filename}</span>
+                <button
+                  onClick={() => setDeleteTarget({ filename: f.filename, role: null })}
+                  className="p-1 rounded bg-red-500/0 hover:bg-red-500/20 opacity-0 group-hover:opacity-100 transition-all"
+                  title="Delete this file"
+                >
+                  <Trash2 className="w-3 h-3 text-red-400" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       {deleteTarget && (
@@ -902,13 +1085,20 @@ function DataExplorerTab() {
             animate={{ opacity: 1, scale: 1 }}
             className="bg-gray-900 border border-white/10 rounded-2xl p-6 max-w-md mx-4 shadow-2xl"
           >
-            <h3 className="text-lg font-bold text-white mb-2">Delete Dataset</h3>
+            <h3 className="text-lg font-bold text-white mb-2">Delete Source File</h3>
             <p className="text-gray-400 text-sm mb-1">
-              Are you sure you want to delete <strong className="text-white">{deleteTarget.name}</strong>?
+              Are you sure you want to delete <strong className="text-white">{deleteTarget.filename}</strong>?
             </p>
+            {deleteTarget.role && (
+              <p className="text-gray-500 text-xs mb-1">
+                Role: <span className="text-gray-400">{deleteTarget.role}</span>
+                {lineage.roles[deleteTarget.role]?.is_merged
+                  ? ' — other sources for this role will remain, pipeline will re-merge.'
+                  : ' — this role will lose its data source.'}
+              </p>
+            )}
             <p className="text-gray-500 text-xs mb-5">
-              File: {deleteTarget.file_path?.split(/[/\\]/).pop() || deleteTarget.name}.
-              Dashboard will re-analyze remaining datasets.
+              Dashboard will re-analyze remaining datasets automatically.
             </p>
             <div className="flex gap-3 justify-end">
               <button
@@ -927,40 +1117,6 @@ function DataExplorerTab() {
             </div>
           </motion.div>
         </div>
-      )}
-
-      {selectedDataset && (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden"
-        >
-          <div className="p-4 border-b border-white/10 bg-gray-800/30">
-            <h3 className="text-white font-medium">Sample Data Preview</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-800/50">
-                <tr>
-                  {columns.map((col) => (
-                    <th key={col} className="px-4 py-3 text-left text-gray-400 font-medium whitespace-nowrap">{col}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sampleData.slice(0, 10).map((row, i) => (
-                  <tr key={i} className="border-t border-white/5 hover:bg-gray-800/30 transition-colors">
-                    {columns.map((col) => (
-                      <td key={col} className="px-4 py-3 text-gray-300 truncate max-w-[200px]">
-                        {String(row[col] ?? '-')}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </motion.div>
       )}
     </div>
   );

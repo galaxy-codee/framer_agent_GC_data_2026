@@ -535,6 +535,8 @@ class AnalyticsEngine:
         try:
             from context_manager import get_registry
             registry = get_registry()
+            # Wipe stale entries so only current pipeline datasets are visible
+            registry.clear_all_datasets()
             registered = 0
             for role, path in dataset_paths.items():
                 try:
