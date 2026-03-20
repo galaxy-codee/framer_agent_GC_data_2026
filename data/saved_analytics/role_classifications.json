@@ -106,5 +106,11 @@
     "method": "pattern",
     "filename": "monthly-chart.csv",
     "classified_at": "2026-03-20T04:53:02.000303"
+  },
+  "db75099b4ca42d043cc0f74b676dfe545fd55f29b7d05e4743b116b3b79c9dee": {
+    "role": "channel_summary",
+    "method": "llm",
+    "filename": "flagged_channels.csv",
+    "classified_at": "2026-03-20T22:12:56.721210"
   }
 }

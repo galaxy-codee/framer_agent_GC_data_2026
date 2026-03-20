@@ -97,15 +97,17 @@ async def lifespan(app: FastAPI):
     # ── Clean up session artifacts that don't survive across machines ────
     import shutil
 
-    # Remove uploaded datasets from previous session
+    # Remove uploaded datasets from previous session and recreate empty dir
     uploads_dir = _agent_dir / "data" / "datasets" / "uploads"
     if uploads_dir.exists():
         shutil.rmtree(uploads_dir, ignore_errors=True)
+    uploads_dir.mkdir(parents=True, exist_ok=True)
 
     # Remove merged output from previous session (rebuilt by merger each run)
     merged_dir = _agent_dir / "data" / "merged"
     if merged_dir.exists():
         shutil.rmtree(merged_dir, ignore_errors=True)
+    merged_dir.mkdir(parents=True, exist_ok=True)
 
     # Reset standalone mode and clean up standalone reports
     active_mode_path = _agent_dir / "data" / "saved_analytics" / "active_mode.json"

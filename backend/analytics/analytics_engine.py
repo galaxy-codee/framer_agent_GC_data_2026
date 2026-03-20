@@ -396,7 +396,8 @@ class AnalyticsEngine:
         # ── Run dataset merger (after column mapping) ─────────────────────
         # Merges multi-file roles (e.g. channel_platform1.csv + channel_platform2.csv)
         # and updates dataset_paths to point to the merged output files.
-        dataset_paths = self._run_merger(registry_datasets, column_mappings, dataset_paths)
+        # Also updates column_mappings to identity (semantic names) after normalization.
+        dataset_paths, column_mappings = self._run_merger(registry_datasets, column_mappings, dataset_paths)
 
         # Compute KPIs and chart data using modular system or legacy scripts
         if USE_MODULAR_KPI_SYSTEM:
@@ -433,20 +434,24 @@ class AnalyticsEngine:
         registry_datasets: Dict,
         column_mappings: Dict,
         dataset_paths: Dict[str, str]
-    ) -> Dict[str, str]:
+    ) -> tuple:
         """Run the dataset merger to combine multi-file roles.
-        Called after column mapping in both schema_change and data_append paths."""
+        Called after column mapping in both schema_change and data_append paths.
+        
+        Returns:
+            (updated_dataset_paths, updated_column_mappings) tuple
+        """
         try:
             from analytics.merger import merge_datasets_for_pipeline
-            updated_paths = merge_datasets_for_pipeline(
+            updated_paths, updated_mappings = merge_datasets_for_pipeline(
                 registry_datasets=registry_datasets,
                 column_mappings=column_mappings,
                 dataset_paths=dataset_paths,
             )
-            return updated_paths
+            return updated_paths, updated_mappings
         except Exception as e:
             logger.warning(f"Dataset merger failed (non-fatal): {e}")
-            return dataset_paths
+            return dataset_paths, column_mappings
 
     def _data_append_path(
         self,
@@ -461,7 +466,7 @@ class AnalyticsEngine:
 
         # ── Run dataset merger (reuse existing mappings) ──────────────────
         registry_datasets = self._config.get("datasets", {})
-        dataset_paths = self._run_merger(registry_datasets, mappings, dataset_paths)
+        dataset_paths, mappings = self._run_merger(registry_datasets, mappings, dataset_paths)
 
         if USE_MODULAR_KPI_SYSTEM:
             from analytics.kpi_executor import compute_kpis_from_registry, compute_charts_from_registry

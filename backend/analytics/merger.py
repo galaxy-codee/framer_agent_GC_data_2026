@@ -105,6 +105,55 @@ def load_analytics_registry():
         return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     return {}
 
+
+def update_column_mappings_to_identity(roles: list, registry_datasets: dict) -> dict:
+    """After normalization, update column_mappings.json so semantic→semantic (identity mapping).
+    
+    This ensures KPI executor can find columns by semantic names in the normalized CSVs.
+    
+    Args:
+        roles: List of roles that were normalized
+        registry_datasets: Dataset definitions from analytics_registry.json
+        
+    Returns:
+        Updated column_mappings dict
+    """
+    import logging
+    from datetime import datetime
+    log = logging.getLogger("analytics.merger")
+    
+    # Load existing mappings
+    existing = {}
+    if MAPPINGS_PATH.exists():
+        try:
+            existing = json.loads(MAPPINGS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    
+    # Update mappings for normalized roles to identity
+    for role in roles:
+        role_cfg = registry_datasets.get(role, {})
+        semantic_columns = role_cfg.get("semantic_columns", {})
+        
+        # Create identity mapping: semantic_name -> semantic_name
+        identity_map = {sem_name: sem_name for sem_name in semantic_columns.keys()}
+        existing[role] = identity_map
+        log.info(f"Updated column mapping for '{role}' to identity: {list(identity_map.keys())}")
+    
+    # Update metadata
+    existing["_meta"] = {
+        "generated_at": datetime.now().isoformat(),
+        "roles_mapped": list(existing.keys()),
+        "normalized": True
+    }
+    
+    # Save
+    MAPPINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    MAPPINGS_PATH.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    log.info(f"Saved identity column mappings to {MAPPINGS_PATH}")
+    
+    return existing
+
 def resolve_dataset_role(filename, registry_datasets):
     """Map a CSV filename to its logical DATASET_PATHS role.
     Uses analytics_registry patterns first, then falls back to role-key matching."""
@@ -530,6 +579,11 @@ def merge_all_datasets():
     # Prune dead entries (files that no longer exist)
     dataset_paths = {k: v for k, v in dataset_paths.items() if Path(v).exists()}
 
+    # Update column_mappings to identity for all normalized roles
+    all_normalized_roles = list(groups.keys())
+    update_column_mappings_to_identity(all_normalized_roles, registry_datasets)
+    print(f"\n  {c(GR,'+')} Column mappings updated to identity (semantic names)")
+
     # Save updated DATASET_PATHS
     DATASET_PATHS_JSON.parent.mkdir(parents=True, exist_ok=True)
     DATASET_PATHS_JSON.write_text(json.dumps(dataset_paths, indent=4), encoding="utf-8")
@@ -649,6 +703,11 @@ def merge_datasets_for_pipeline(
     # Prune dead entries
     updated_paths = {k: v for k, v in updated_paths.items() if Path(v).exists()}
 
+    # Update column_mappings to identity for all normalized roles
+    # This ensures KPI executor can find columns by semantic names
+    all_normalized_roles = list(groups.keys())
+    updated_mappings = update_column_mappings_to_identity(all_normalized_roles, registry_datasets)
+
     # Persist updated paths
     DATASET_PATHS_JSON.parent.mkdir(parents=True, exist_ok=True)
     DATASET_PATHS_JSON.write_text(json.dumps(updated_paths, indent=4), encoding="utf-8")
@@ -658,7 +717,7 @@ def merge_datasets_for_pipeline(
     else:
         log.info("Merger: no multi-file roles found, nothing merged")
 
-    return updated_paths
+    return updated_paths, updated_mappings
 
 
 # ── db helpers ─────────────────────────────────────────────────────────────────
