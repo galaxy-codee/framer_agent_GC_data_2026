@@ -902,6 +902,37 @@ async def restore_main_dashboard():
     return {"status": "restored", "mode": "main"}
 
 
+# ─── Frontend Dashboard Endpoint (New UI format) ─────────────────────────────
+
+@app.get("/frontend-dashboard")
+async def get_frontend_dashboard(view: Optional[str] = None):
+    """
+    Get analytics data formatted for the new frontend UI.
+    
+    Returns data shaped for: executive, client, funnel, trends, explorer, multidim views.
+    
+    Args:
+        view: Optional specific view to return (executive, client, funnel, trends, explorer, multidim).
+              If not provided, returns all views.
+    """
+    _import_modules()
+    try:
+        from analytics.analytics_engine import get_engine
+        from analytics.frontend_adapter import transform_dashboard_for_frontend, get_view
+        
+        dashboard = get_engine().get_dashboard()
+        
+        if view:
+            # Return specific view only
+            return get_view(dashboard, view)
+        else:
+            # Return all views
+            return transform_dashboard_for_frontend(dashboard)
+    except Exception as e:
+        logger.exception(f"Frontend dashboard error: {e}")
+        return {"error": str(e)}
+
+
 @app.delete("/datasets/{filename:path}")
 async def delete_dataset(filename: str):
     """Delete a dataset file from data/datasets/, clear it from caches, and re-run analytics."""

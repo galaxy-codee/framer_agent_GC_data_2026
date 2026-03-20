@@ -97,6 +97,18 @@
         "reels_count":      {"description": "Count published as Reels", "dtype_hint": "integer"},
         "threads_count":    {"description": "Count published to Threads", "dtype_hint": "integer"}
       }
+    },
+    "video_list": {
+      "description": "Row-level video metadata with publish status, team, platform",
+      "filename_patterns": ["video_list"],
+      "filename_excludes": [],
+      "semantic_columns": {
+        "published_flag": {"description": "Yes/No publish status", "dtype_hint": "categorical"},
+        "team_name": {"description": "Team attribution", "dtype_hint": "categorical"},
+        "uploaded_by": {"description": "User who uploaded", "dtype_hint": "categorical"},
+        "platform": {"description": "Published platform name", "dtype_hint": "categorical"},
+        "video_type": {"description": "Content type", "dtype_hint": "categorical"}
+      }
     }
   },
   "analytics_items": [
@@ -105,7 +117,7 @@
       "type": "kpi_bundle",
       "name": "All KPI Metrics",
       "description": "Core KPI metrics: volume, conversion, efficiency, duration",
-      "dataset_roles": ["channel_summary", "monthly", "user_summary"],
+      "dataset_roles": ["channel_summary", "monthly", "user_summary", "video_list", "language"],
       "script": "kpi_script.py"
     },
     {
@@ -113,7 +125,7 @@
       "type": "chart_data_bundle",
       "name": "All Chart Data",
       "description": "Chart data JSONs for frontend interactive charts",
-      "dataset_roles": ["channel_summary", "monthly", "output_type", "input_type", "channel_platform"],
+      "dataset_roles": ["channel_summary", "monthly", "output_type", "input_type", "channel_platform", "user_summary", "channel_user", "language"],
       "script": "chart_data_script.py"
     }
   ]

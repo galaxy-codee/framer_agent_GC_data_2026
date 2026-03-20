@@ -13,3 +13,5 @@ logs/
 data/merged/
 
 # environment
+__pycache__/
+*.pyc

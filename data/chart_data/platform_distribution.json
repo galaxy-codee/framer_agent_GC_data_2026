@@ -1,34 +1,34 @@
 [
   {
-    "name": "youtube_count",
-    "value": 70
+    "name": "Youtube",
+    "value": 640
   },
   {
-    "name": "reels_count",
-    "value": 55
+    "name": "Shorts",
+    "value": 350
   },
   {
-    "name": "instagram_count",
-    "value": 49
+    "name": "Reels",
+    "value": 231
   },
   {
-    "name": "shorts_count",
-    "value": 37
+    "name": "Facebook",
+    "value": 174
   },
   {
-    "name": "facebook_count",
-    "value": 25
+    "name": "Instagram",
+    "value": 173
   },
   {
-    "name": "linkedin_count",
-    "value": 11
+    "name": "Threads",
+    "value": 110
   },
   {
-    "name": "x_count",
-    "value": 6
+    "name": "Linkedin",
+    "value": 89
   },
   {
-    "name": "threads_count",
-    "value": 3
+    "name": "X",
+    "value": 80
   }
 ]

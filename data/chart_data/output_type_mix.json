@@ -1,45 +1,27 @@
 [
   {
-    "name": "Key moments",
-    "value": 6377,
-    "color": "#EF4444"
+    "name": "Chapters",
+    "value": 11362,
+    "color": "#10B981"
   },
   {
-    "name": "Full package",
-    "value": 4453,
+    "name": "Key moments",
+    "value": 10931,
     "color": "#06B6D4"
   },
   {
-    "name": "Chapters",
-    "value": 2007,
-    "color": "#4F46E5"
-  },
-  {
     "name": "Summary",
-    "value": 1960
-  },
-  {
-    "name": "Key Moments",
-    "value": 1580,
-    "color": "#F59E0B"
+    "value": 10147,
+    "color": "#EF4444"
   },
   {
     "name": "My Key moments",
-    "value": 1237,
-    "color": "#8B5CF6"
+    "value": 10057,
+    "color": "#F59E0B"
   },
   {
-    "name": "Shorts",
-    "value": 850
-  },
-  {
-    "name": "Reels",
-    "value": 620,
-    "color": "#EC4899"
-  },
-  {
-    "name": "Highlights",
-    "value": 380,
-    "color": "#10B981"
+    "name": "Full package",
+    "value": 9591,
+    "color": "#4F46E5"
   }
 ]

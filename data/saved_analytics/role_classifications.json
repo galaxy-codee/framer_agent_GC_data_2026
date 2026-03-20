@@ -112,5 +112,23 @@
     "method": "llm",
     "filename": "flagged_channels.csv",
     "classified_at": "2026-03-20T22:12:56.721210"
+  },
+  "496b02db820508461ba58ba911274123e1b4796addeef25ccb3bef0305e1c735": {
+    "role": "channel_summary",
+    "method": "pattern",
+    "filename": "CLIENT 1 combined_data(2025-3-1-2026-2-28).csv",
+    "classified_at": "2026-03-21T03:58:13.667198"
+  },
+  "20db68f3b4b15a50b41ff689c3189bd60a1631144e1532ec3fd45dda71ebd87e": {
+    "role": "channel_platform",
+    "method": "llm",
+    "filename": "channel-wise-publishing duration.csv",
+    "classified_at": "2026-03-21T05:01:39.959473"
+  },
+  "8114bb4d3e016eda12d44e2ec229d5578e065f70d8283263d06b3e3f2d195aab": {
+    "role": "monthly",
+    "method": "llm",
+    "filename": "month-wise-duration.csv",
+    "classified_at": "2026-03-21T05:01:42.526811"
   }
 }

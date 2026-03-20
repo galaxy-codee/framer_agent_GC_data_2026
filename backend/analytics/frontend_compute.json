@@ -1,6 +1,6 @@
 {
   "description": "What to compute for frontend dashboard. References KPIs and charts from kpi_registry.json",
-  
+
   "how_to_use": {
     "add_kpi": "Add KPI id from kpi_registry.json to 'kpis' array below",
     "add_chart": "Add chart id from kpi_registry.json to 'charts' array below",
@@ -30,7 +30,22 @@
     "output_type_publish_rate",
     "mom_upload_growth",
     "peak_publish_month",
-    "top_platform"
+    "top_platform",
+    "publish_dropoff",
+    "zero_pub_channel_count",
+    "active_channel_count",
+    "publishing_channel_count",
+    "zero_pub_month_count",
+    "mom_created_growth",
+    "channel_publish_concentration",
+    "top_user_by_created",
+    "top_user_by_published",
+    "zero_pub_user_count",
+    "top_language",
+    "english_publish_rate",
+    "unknown_team_rate",
+    "null_platform_rate",
+    "data_quality_score"
   ],
 
   "charts": [
@@ -39,6 +54,10 @@
     "funnel_data",
     "output_type_mix",
     "input_type_mix",
-    "platform_distribution"
+    "platform_distribution",
+    "language_breakdown",
+    "user_performance",
+    "channel_user_breakdown",
+    "language_pie"
   ]
 }

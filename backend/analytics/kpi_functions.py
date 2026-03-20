@@ -778,6 +778,284 @@ def compute_top_platform(
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# NEW KPIs - Phase 2
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_publish_dropoff(datasets, columns=None):
+    """Publish Drop-off: SUM(created) - SUM(published)."""
+    df = get_df(datasets, "channel_summary")
+    cr = safe_sum(df, get_col(columns, "created_count", "Created Count"))
+    pub = safe_sum(df, get_col(columns, "published_count", "Published Count"))
+    return int(cr - pub)
+
+
+def compute_zero_pub_channel_count(datasets, columns=None):
+    """Count of channels with zero published clips."""
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "published_count", "Published Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals == 0).sum())
+
+
+def compute_active_channel_count(datasets, columns=None):
+    """Count of channels with at least one upload."""
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "uploaded_count", "Uploaded Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals > 0).sum())
+
+
+def compute_publishing_channel_count(datasets, columns=None):
+    """Count of channels that have published at least one clip."""
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "published_count", "Published Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals > 0).sum())
+
+
+def compute_zero_pub_month_count(datasets, columns=None):
+    """Count of months with zero published output."""
+    df = get_df(datasets, "monthly")
+    col = get_col(columns, "monthly_published", "Total Published")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals == 0).sum())
+
+
+def compute_mom_created_growth(datasets, columns=None):
+    """Month-over-month created growth percentage."""
+    df = get_df(datasets, "monthly")
+    col = get_col(columns, "monthly_created", "Total Created")
+    if df is None or col not in df.columns or len(df) < 2:
+        return 0.0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0).tolist()
+    last, prev = vals[-1], vals[-2]
+    if prev == 0:
+        return 0.0
+    return round(((last - prev) / prev) * 100, 2)
+
+
+def compute_channel_publish_concentration(datasets, columns=None):
+    """Percentage of total publishes from the top channel."""
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "published_count", "Published Count")
+    if df is None or col not in df.columns:
+        return 0.0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    total = vals.sum()
+    if total == 0:
+        return 0.0
+    return round(float(vals.max() / total) * 100, 2)
+
+
+def compute_top_user_by_created(datasets, columns=None):
+    """User with the most created clips."""
+    df = get_df(datasets, "user_summary")
+    name_col = get_col(columns, "user_name", "User")
+    count_col = get_col(columns, "created_count", "Created Count")
+    if df is None or name_col not in df.columns or count_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[count_col] = pd.to_numeric(df[count_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[count_col].idxmax()
+    return str(df.loc[idx, name_col])
+
+
+def compute_top_user_by_published(datasets, columns=None):
+    """User with the most published clips."""
+    df = get_df(datasets, "user_summary")
+    name_col = get_col(columns, "user_name", "User")
+    count_col = get_col(columns, "published_count", "Published Count")
+    if df is None or name_col not in df.columns or count_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[count_col] = pd.to_numeric(df[count_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[count_col].idxmax()
+    return str(df.loc[idx, name_col])
+
+
+def compute_zero_pub_user_count(datasets, columns=None):
+    """Count of users with zero published clips."""
+    df = get_df(datasets, "user_summary")
+    col = get_col(columns, "published_count", "Published Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals == 0).sum())
+
+
+def compute_top_language(datasets, columns=None):
+    """Language with the most created clips."""
+    df = get_df(datasets, "language")
+    name_col = get_col(columns, "language_name", "Language")
+    count_col = get_col(columns, "created_count", "Created Count")
+    if df is None or name_col not in df.columns or count_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[count_col] = pd.to_numeric(df[count_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[count_col].idxmax()
+    return str(df.loc[idx, name_col])
+
+
+def compute_english_publish_rate(datasets, columns=None):
+    """Publish rate for English content."""
+    df = get_df(datasets, "language")
+    name_col = get_col(columns, "language_name", "Language")
+    pub_col = get_col(columns, "published_count", "Published Count")
+    cr_col = get_col(columns, "created_count", "Created Count")
+    if df is None or name_col not in df.columns:
+        return 0.0
+    df = df.copy()
+    # Find English row (case-insensitive)
+    mask = df[name_col].str.lower().str.contains("english|eng|en", na=False)
+    en_rows = df[mask]
+    if en_rows.empty:
+        return 0.0
+    pub = pd.to_numeric(en_rows[pub_col], errors="coerce").fillna(0).sum()
+    cr = pd.to_numeric(en_rows[cr_col], errors="coerce").fillna(0).sum()
+    return round(safe_divide(pub, cr) * 100, 2)
+
+
+def compute_unknown_team_rate(datasets, columns=None):
+    """Percentage of videos with unknown team attribution."""
+    df = get_df(datasets, "video_list")
+    col = get_col(columns, "team_name", "Team")
+    if df is None or col not in df.columns:
+        return 0.0
+    total = len(df)
+    if total == 0:
+        return 0.0
+    unknown = df[col].isna().sum() + df[col].astype(str).str.lower().isin(["unknown", "nan", "", "none"]).sum()
+    return round(float(unknown / total) * 100, 2)
+
+
+def compute_null_platform_rate(datasets, columns=None):
+    """Percentage of published videos missing platform info."""
+    df = get_df(datasets, "video_list")
+    pub_col = get_col(columns, "published_flag", "Published")
+    plat_col = get_col(columns, "platform", "Platform")
+    if df is None or pub_col not in df.columns:
+        return 0.0
+    # Filter to published videos
+    pub_mask = df[pub_col].astype(str).str.lower().isin(["yes", "true", "1", "published"])
+    published = df[pub_mask]
+    if len(published) == 0:
+        return 0.0
+    if plat_col not in df.columns:
+        return 100.0
+    null_plat = published[plat_col].isna().sum() + published[plat_col].astype(str).str.lower().isin(["nan", "", "none", "null"]).sum()
+    return round(float(null_plat / len(published)) * 100, 2)
+
+
+def compute_data_quality_score(datasets, columns=None):
+    """Weighted average completeness score across key fields."""
+    df = get_df(datasets, "video_list")
+    if df is None or df.empty:
+        return 0.0
+    team_col = get_col(columns, "team_name", "Team")
+    plat_col = get_col(columns, "platform", "Platform")
+    vtype_col = get_col(columns, "video_type", "Video Type")
+
+    total = len(df)
+    scores = []
+    weights = []
+
+    for col, w in [(team_col, 0.4), (plat_col, 0.3), (vtype_col, 0.3)]:
+        if col in df.columns:
+            non_null = df[col].notna().sum() - df[col].astype(str).str.lower().isin(["nan", "", "none", "unknown"]).sum()
+            scores.append(max(0, non_null) / total * 100)
+            weights.append(w)
+
+    if not scores:
+        return 0.0
+    total_w = sum(weights)
+    return round(sum(s * w for s, w in zip(scores, weights)) / total_w, 1)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ADDITIONAL FRONTEND KPIs
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_publish_gap(datasets, columns=None):
+    """Publish gap percentage - percentage of content never published."""
+    df = get_df(datasets, "channel_summary")
+    cr = safe_sum(df, get_col(columns, "created_count", "Created Count"))
+    pub = safe_sum(df, get_col(columns, "published_count", "Published Count"))
+    if cr == 0:
+        return 0.0
+    return round((1 - pub / cr) * 100, 2)
+
+
+def compute_zero_upload_users(datasets, columns=None):
+    """Count of users with zero uploads."""
+    df = get_df(datasets, "user_summary")
+    col = get_col(columns, "uploaded_count", "Uploaded Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals == 0).sum())
+
+
+def compute_active_users(datasets, columns=None):
+    """Count of users with at least one upload."""
+    df = get_df(datasets, "user_summary")
+    col = get_col(columns, "uploaded_count", "Uploaded Count")
+    if df is None or col not in df.columns:
+        return 0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return int((vals > 0).sum())
+
+
+def compute_user_concentration_top5(datasets, columns=None):
+    """Percentage of total created by top 5 users."""
+    df = get_df(datasets, "user_summary")
+    col = get_col(columns, "created_count", "Created Count")
+    if df is None or col not in df.columns:
+        return 0.0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    total = vals.sum()
+    if total == 0:
+        return 0.0
+    top5 = vals.nlargest(5).sum()
+    return round(top5 / total * 100, 2)
+
+
+def compute_avg_clips_per_upload(datasets, columns=None):
+    """Average number of clips created per upload."""
+    df = get_df(datasets, "channel_summary")
+    cr = safe_sum(df, get_col(columns, "created_count", "Created Count"))
+    up = safe_sum(df, get_col(columns, "uploaded_count", "Uploaded Count"))
+    return round(safe_divide(cr, up), 2)
+
+
+def compute_zero_pub_channel_rate(datasets, columns=None):
+    """Percentage of channels with zero published clips."""
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "published_count", "Published Count")
+    if df is None or col not in df.columns:
+        return 0.0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    total = len(vals)
+    if total == 0:
+        return 0.0
+    zero_count = (vals == 0).sum()
+    return round(zero_count / total * 100, 2)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # KPI FUNCTION REGISTRY
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -819,6 +1097,31 @@ KPI_FUNCTION_REGISTRY: Dict[str, Callable] = {
 
     # Platform KPIs
     "compute_top_platform": compute_top_platform,
+
+    # Phase 2 KPIs
+    "compute_publish_dropoff": compute_publish_dropoff,
+    "compute_zero_pub_channel_count": compute_zero_pub_channel_count,
+    "compute_active_channel_count": compute_active_channel_count,
+    "compute_publishing_channel_count": compute_publishing_channel_count,
+    "compute_zero_pub_month_count": compute_zero_pub_month_count,
+    "compute_mom_created_growth": compute_mom_created_growth,
+    "compute_channel_publish_concentration": compute_channel_publish_concentration,
+    "compute_top_user_by_created": compute_top_user_by_created,
+    "compute_top_user_by_published": compute_top_user_by_published,
+    "compute_zero_pub_user_count": compute_zero_pub_user_count,
+    "compute_top_language": compute_top_language,
+    "compute_english_publish_rate": compute_english_publish_rate,
+    "compute_unknown_team_rate": compute_unknown_team_rate,
+    "compute_null_platform_rate": compute_null_platform_rate,
+    "compute_data_quality_score": compute_data_quality_score,
+
+    # Frontend-specific KPIs
+    "compute_publish_gap": compute_publish_gap,
+    "compute_zero_upload_users": compute_zero_upload_users,
+    "compute_active_users": compute_active_users,
+    "compute_user_concentration_top5": compute_user_concentration_top5,
+    "compute_avg_clips_per_upload": compute_avg_clips_per_upload,
+    "compute_zero_pub_channel_rate": compute_zero_pub_channel_rate,
 }
 
 

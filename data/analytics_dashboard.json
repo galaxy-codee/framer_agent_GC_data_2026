@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-03-21T00:11:05.326288",
+  "generated_at": "2026-03-21T05:03:07.069000",
   "from_cache": false,
   "change_type": "none",
   "metrics": [
     {
       "id": "total_uploaded",
       "name": "Total Uploaded",
-      "value": 7196,
-      "formatted": "7,196",
+      "value": 27854,
+      "formatted": "27,854",
       "category": "volume",
       "description": "Total videos uploaded by users",
       "unit": "videos",
@@ -19,8 +19,8 @@
     {
       "id": "total_processed",
       "name": "Total Processed",
-      "value": 27384,
-      "formatted": "27,384",
+      "value": 77295,
+      "formatted": "77,295",
       "category": "volume",
       "description": "Total clips created by AI",
       "unit": "outputs",
@@ -32,8 +32,8 @@
     {
       "id": "total_published",
       "name": "Total Published",
-      "value": 356,
-      "formatted": "356",
+      "value": 1052,
+      "formatted": "1,052",
       "category": "volume",
       "description": "Total clips published to platforms",
       "unit": "videos",
@@ -45,8 +45,8 @@
     {
       "id": "distinct_channels",
       "name": "Distinct Channels",
-      "value": 32,
-      "formatted": "32",
+      "value": 18,
+      "formatted": "18",
       "category": "volume",
       "description": "Number of unique channels",
       "unit": "channels",
@@ -71,8 +71,8 @@
     {
       "id": "publish_rate",
       "name": "Publish Rate",
-      "value": 1.3,
-      "formatted": "1.30%",
+      "value": 1.36,
+      "formatted": "1.36%",
       "category": "conversion",
       "description": "Percentage of processed clips published",
       "unit": "percent",
@@ -84,8 +84,8 @@
     {
       "id": "top_performing_channel",
       "name": "Top Channel",
-      "value": "Riley (2.8%)",
-      "formatted": "Riley (2.8%)",
+      "value": "E (14.06%)",
+      "formatted": "E (14.06%)",
       "category": "conversion",
       "description": "Channel with highest publish rate",
       "unit": "",
@@ -97,8 +97,8 @@
     {
       "id": "amplification_ratio",
       "name": "Amplification Ratio",
-      "value": 3.81,
-      "formatted": "3.81x",
+      "value": 2.78,
+      "formatted": "2.78x",
       "category": "efficiency",
       "description": "Output clips per uploaded video",
       "unit": "ratio",
@@ -110,8 +110,8 @@
     {
       "id": "process_rate",
       "name": "Process Rate",
-      "value": 380.54,
-      "formatted": "380.54%",
+      "value": 277.5,
+      "formatted": "277.50%",
       "category": "efficiency",
       "description": "Processing rate as percentage",
       "unit": "percent",
@@ -123,8 +123,8 @@
     {
       "id": "peak_upload_month",
       "name": "Peak Upload Month",
-      "value": "Feb, 2026",
-      "formatted": "Feb, 2026",
+      "value": "Jan, 2026",
+      "formatted": "Jan, 2026",
       "category": "efficiency",
       "description": "Month with highest upload volume",
       "unit": "",
@@ -136,8 +136,8 @@
     {
       "id": "uploaded_hours",
       "name": "Uploaded Hours",
-      "value": 1955.49,
-      "formatted": "1955.49h",
+      "value": 429.63,
+      "formatted": "429.63h",
       "category": "duration",
       "description": "Total duration of uploaded videos in hours",
       "unit": "hours",
@@ -149,8 +149,8 @@
     {
       "id": "processed_hours",
       "name": "Processed Hours",
-      "value": 3267.36,
-      "formatted": "3267.36h",
+      "value": 636.78,
+      "formatted": "636.78h",
       "category": "duration",
       "description": "Total duration of processed clips in hours",
       "unit": "hours",
@@ -162,8 +162,8 @@
     {
       "id": "published_hours",
       "name": "Published Hours",
-      "value": 81.87,
-      "formatted": "81.87h",
+      "value": 60.84,
+      "formatted": "60.84h",
       "category": "duration",
       "description": "Total duration of published clips in hours",
       "unit": "hours",
@@ -175,8 +175,8 @@
     {
       "id": "avg_upload_min",
       "name": "Avg Upload Duration",
-      "value": 16.3,
-      "formatted": "16.30 min",
+      "value": 0.93,
+      "formatted": "0.93 min",
       "category": "duration",
       "description": "Average duration per uploaded video in minutes",
       "unit": "minutes",
@@ -188,8 +188,8 @@
     {
       "id": "top_output_type",
       "name": "Top Output Type",
-      "value": "Key moments",
-      "formatted": "Key moments",
+      "value": "Chapters",
+      "formatted": "Chapters",
       "category": "content_mix",
       "description": "Output type with highest created count",
       "unit": "",
@@ -201,8 +201,8 @@
     {
       "id": "top_input_type",
       "name": "Top Input Type",
-      "value": "interview",
-      "formatted": "interview",
+      "value": "press conference",
+      "formatted": "press conference",
       "category": "content_mix",
       "description": "Input type with highest uploaded count",
       "unit": "",
@@ -227,8 +227,8 @@
     {
       "id": "bottom_performing_channel",
       "name": "Lowest Channel",
-      "value": "D (0.00%)",
-      "formatted": "D (0.00%)",
+      "value": "O (0.00%)",
+      "formatted": "O (0.00%)",
       "category": "conversion",
       "description": "Channel with lowest publish rate",
       "unit": "",
@@ -240,8 +240,8 @@
     {
       "id": "output_type_publish_rate",
       "name": "Best Output Publish Rate",
-      "value": "Key Moments (2.66%)",
-      "formatted": "Key Moments (2.66%)",
+      "value": "Full package (0.72%)",
+      "formatted": "Full package (0.72%)",
       "category": "conversion",
       "description": "Output type with highest publish rate",
       "unit": "",
@@ -253,8 +253,8 @@
     {
       "id": "mom_upload_growth",
       "name": "MoM Upload Growth",
-      "value": -33.82,
-      "formatted": "-33.82%",
+      "value": 21.81,
+      "formatted": "21.81%",
       "category": "growth",
       "description": "Month-over-month upload growth percentage",
       "unit": "percent",
@@ -266,8 +266,8 @@
     {
       "id": "peak_publish_month",
       "name": "Peak Publish Month",
-      "value": "Apr, 2025",
-      "formatted": "Apr, 2025",
+      "value": "Nov, 2025",
+      "formatted": "Nov, 2025",
       "category": "growth",
       "description": "Month with highest publish volume",
       "unit": "",
@@ -279,14 +279,209 @@
     {
       "id": "top_platform",
       "name": "Top Platform",
-      "value": "youtube_count (70)",
-      "formatted": "youtube_count (70)",
+      "value": "Youtube (640)",
+      "formatted": "Youtube (640)",
       "category": "platform",
       "description": "Platform with highest total published count",
       "unit": "",
       "function": "compute_top_platform",
       "dataset_sources": [
         "channel_platform"
+      ]
+    },
+    {
+      "id": "publish_dropoff",
+      "name": "Publish Drop-off",
+      "value": 76243,
+      "formatted": "76,243",
+      "category": "conversion",
+      "description": "Number of created clips that were not published",
+      "unit": "videos",
+      "function": "compute_publish_dropoff",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "zero_pub_channel_count",
+      "name": "Zero-Pub Channels",
+      "value": 1,
+      "formatted": "1",
+      "category": "conversion",
+      "description": "Number of channels with zero published clips",
+      "unit": "channels",
+      "function": "compute_zero_pub_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "active_channel_count",
+      "name": "Active Channels",
+      "value": 18,
+      "formatted": "18",
+      "category": "volume",
+      "description": "Number of channels with at least one upload",
+      "unit": "channels",
+      "function": "compute_active_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "publishing_channel_count",
+      "name": "Publishing Channels",
+      "value": 17,
+      "formatted": "17",
+      "category": "volume",
+      "description": "Number of channels that have published at least one clip",
+      "unit": "channels",
+      "function": "compute_publishing_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "zero_pub_month_count",
+      "name": "Zero-Pub Months",
+      "value": 0,
+      "formatted": "0",
+      "category": "growth",
+      "description": "Number of months with zero published output",
+      "unit": "months",
+      "function": "compute_zero_pub_month_count",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "mom_created_growth",
+      "name": "MoM Created Growth",
+      "value": -38.33,
+      "formatted": "-38.33%",
+      "category": "growth",
+      "description": "Month-over-month growth in created clips",
+      "unit": "percent",
+      "function": "compute_mom_created_growth",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "channel_publish_concentration",
+      "name": "Channel Publish Concentration",
+      "value": 12.64,
+      "formatted": "12.64%",
+      "category": "conversion",
+      "description": "Percentage of total publishes from the top channel",
+      "unit": "percent",
+      "function": "compute_channel_publish_concentration",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "top_user_by_created",
+      "name": "Top Creator",
+      "value": "QA-Bhargavi",
+      "formatted": "QA-Bhargavi",
+      "category": "content_mix",
+      "description": "User with the most created clips",
+      "unit": "",
+      "function": "compute_top_user_by_created",
+      "dataset_sources": [
+        "user_summary"
+      ]
+    },
+    {
+      "id": "top_user_by_published",
+      "name": "Top Publisher",
+      "value": "parakh",
+      "formatted": "parakh",
+      "category": "content_mix",
+      "description": "User with the most published clips",
+      "unit": "",
+      "function": "compute_top_user_by_published",
+      "dataset_sources": [
+        "user_summary"
+      ]
+    },
+    {
+      "id": "zero_pub_user_count",
+      "name": "Zero-Pub Users",
+      "value": 1,
+      "formatted": "1",
+      "category": "content_mix",
+      "description": "Number of users with zero published clips",
+      "unit": "users",
+      "function": "compute_zero_pub_user_count",
+      "dataset_sources": [
+        "user_summary"
+      ]
+    },
+    {
+      "id": "top_language",
+      "name": "Top Language",
+      "value": "ar",
+      "formatted": "ar",
+      "category": "content_mix",
+      "description": "Language with the most created clips",
+      "unit": "",
+      "function": "compute_top_language",
+      "dataset_sources": [
+        "language"
+      ]
+    },
+    {
+      "id": "english_publish_rate",
+      "name": "English Publish Rate",
+      "value": 0.74,
+      "formatted": "0.74%",
+      "category": "content_mix",
+      "description": "Publish rate for English content",
+      "unit": "percent",
+      "function": "compute_english_publish_rate",
+      "dataset_sources": [
+        "language"
+      ]
+    },
+    {
+      "id": "unknown_team_rate",
+      "name": "Unknown Team Rate",
+      "value": 99.29,
+      "formatted": "99.29%",
+      "category": "data_quality",
+      "description": "Percentage of videos with unknown team attribution",
+      "unit": "percent",
+      "function": "compute_unknown_team_rate",
+      "dataset_sources": [
+        "video_list"
+      ]
+    },
+    {
+      "id": "null_platform_rate",
+      "name": "Platform NULL Rate",
+      "value": 136.0,
+      "formatted": "136.00%",
+      "category": "data_quality",
+      "description": "Percentage of published videos missing platform info",
+      "unit": "percent",
+      "function": "compute_null_platform_rate",
+      "dataset_sources": [
+        "video_list"
+      ]
+    },
+    {
+      "id": "data_quality_score",
+      "name": "Data Quality Score",
+      "value": 30.2,
+      "formatted": "30.2%",
+      "category": "data_quality",
+      "description": "Weighted average completeness score across key fields",
+      "unit": "percent",
+      "function": "compute_data_quality_score",
+      "dataset_sources": [
+        "video_list"
       ]
     }
   ],
@@ -295,8 +490,8 @@
       {
         "id": "total_uploaded",
         "name": "Total Uploaded",
-        "value": 7196,
-        "formatted": "7,196",
+        "value": 27854,
+        "formatted": "27,854",
         "category": "volume",
         "description": "Total videos uploaded by users",
         "unit": "videos",
@@ -308,8 +503,8 @@
       {
         "id": "total_processed",
         "name": "Total Processed",
-        "value": 27384,
-        "formatted": "27,384",
+        "value": 77295,
+        "formatted": "77,295",
         "category": "volume",
         "description": "Total clips created by AI",
         "unit": "outputs",
@@ -321,8 +516,8 @@
       {
         "id": "total_published",
         "name": "Total Published",
-        "value": 356,
-        "formatted": "356",
+        "value": 1052,
+        "formatted": "1,052",
         "category": "volume",
         "description": "Total clips published to platforms",
         "unit": "videos",
@@ -334,8 +529,8 @@
       {
         "id": "distinct_channels",
         "name": "Distinct Channels",
-        "value": 32,
-        "formatted": "32",
+        "value": 18,
+        "formatted": "18",
         "category": "volume",
         "description": "Number of unique channels",
         "unit": "channels",
@@ -356,14 +551,40 @@
         "dataset_sources": [
           "user_summary"
         ]
+      },
+      {
+        "id": "active_channel_count",
+        "name": "Active Channels",
+        "value": 18,
+        "formatted": "18",
+        "category": "volume",
+        "description": "Number of channels with at least one upload",
+        "unit": "channels",
+        "function": "compute_active_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "publishing_channel_count",
+        "name": "Publishing Channels",
+        "value": 17,
+        "formatted": "17",
+        "category": "volume",
+        "description": "Number of channels that have published at least one clip",
+        "unit": "channels",
+        "function": "compute_publishing_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
       }
     ],
     "conversion": [
       {
         "id": "publish_rate",
         "name": "Publish Rate",
-        "value": 1.3,
-        "formatted": "1.30%",
+        "value": 1.36,
+        "formatted": "1.36%",
         "category": "conversion",
         "description": "Percentage of processed clips published",
         "unit": "percent",
@@ -375,8 +596,8 @@
       {
         "id": "top_performing_channel",
         "name": "Top Channel",
-        "value": "Riley (2.8%)",
-        "formatted": "Riley (2.8%)",
+        "value": "E (14.06%)",
+        "formatted": "E (14.06%)",
         "category": "conversion",
         "description": "Channel with highest publish rate",
         "unit": "",
@@ -388,8 +609,8 @@
       {
         "id": "bottom_performing_channel",
         "name": "Lowest Channel",
-        "value": "D (0.00%)",
-        "formatted": "D (0.00%)",
+        "value": "O (0.00%)",
+        "formatted": "O (0.00%)",
         "category": "conversion",
         "description": "Channel with lowest publish rate",
         "unit": "",
@@ -401,8 +622,8 @@
       {
         "id": "output_type_publish_rate",
         "name": "Best Output Publish Rate",
-        "value": "Key Moments (2.66%)",
-        "formatted": "Key Moments (2.66%)",
+        "value": "Full package (0.72%)",
+        "formatted": "Full package (0.72%)",
         "category": "conversion",
         "description": "Output type with highest publish rate",
         "unit": "",
@@ -410,14 +631,53 @@
         "dataset_sources": [
           "output_type"
         ]
+      },
+      {
+        "id": "publish_dropoff",
+        "name": "Publish Drop-off",
+        "value": 76243,
+        "formatted": "76,243",
+        "category": "conversion",
+        "description": "Number of created clips that were not published",
+        "unit": "videos",
+        "function": "compute_publish_dropoff",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "zero_pub_channel_count",
+        "name": "Zero-Pub Channels",
+        "value": 1,
+        "formatted": "1",
+        "category": "conversion",
+        "description": "Number of channels with zero published clips",
+        "unit": "channels",
+        "function": "compute_zero_pub_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "channel_publish_concentration",
+        "name": "Channel Publish Concentration",
+        "value": 12.64,
+        "formatted": "12.64%",
+        "category": "conversion",
+        "description": "Percentage of total publishes from the top channel",
+        "unit": "percent",
+        "function": "compute_channel_publish_concentration",
+        "dataset_sources": [
+          "channel_summary"
+        ]
       }
     ],
     "efficiency": [
       {
         "id": "amplification_ratio",
         "name": "Amplification Ratio",
-        "value": 3.81,
-        "formatted": "3.81x",
+        "value": 2.78,
+        "formatted": "2.78x",
         "category": "efficiency",
         "description": "Output clips per uploaded video",
         "unit": "ratio",
@@ -429,8 +689,8 @@
       {
         "id": "process_rate",
         "name": "Process Rate",
-        "value": 380.54,
-        "formatted": "380.54%",
+        "value": 277.5,
+        "formatted": "277.50%",
         "category": "efficiency",
         "description": "Processing rate as percentage",
         "unit": "percent",
@@ -442,8 +702,8 @@
       {
         "id": "peak_upload_month",
         "name": "Peak Upload Month",
-        "value": "Feb, 2026",
-        "formatted": "Feb, 2026",
+        "value": "Jan, 2026",
+        "formatted": "Jan, 2026",
         "category": "efficiency",
         "description": "Month with highest upload volume",
         "unit": "",
@@ -457,8 +717,8 @@
       {
         "id": "uploaded_hours",
         "name": "Uploaded Hours",
-        "value": 1955.49,
-        "formatted": "1955.49h",
+        "value": 429.63,
+        "formatted": "429.63h",
         "category": "duration",
         "description": "Total duration of uploaded videos in hours",
         "unit": "hours",
@@ -470,8 +730,8 @@
       {
         "id": "processed_hours",
         "name": "Processed Hours",
-        "value": 3267.36,
-        "formatted": "3267.36h",
+        "value": 636.78,
+        "formatted": "636.78h",
         "category": "duration",
         "description": "Total duration of processed clips in hours",
         "unit": "hours",
@@ -483,8 +743,8 @@
       {
         "id": "published_hours",
         "name": "Published Hours",
-        "value": 81.87,
-        "formatted": "81.87h",
+        "value": 60.84,
+        "formatted": "60.84h",
         "category": "duration",
         "description": "Total duration of published clips in hours",
         "unit": "hours",
@@ -496,8 +756,8 @@
       {
         "id": "avg_upload_min",
         "name": "Avg Upload Duration",
-        "value": 16.3,
-        "formatted": "16.30 min",
+        "value": 0.93,
+        "formatted": "0.93 min",
         "category": "duration",
         "description": "Average duration per uploaded video in minutes",
         "unit": "minutes",
@@ -511,8 +771,8 @@
       {
         "id": "top_output_type",
         "name": "Top Output Type",
-        "value": "Key moments",
-        "formatted": "Key moments",
+        "value": "Chapters",
+        "formatted": "Chapters",
         "category": "content_mix",
         "description": "Output type with highest created count",
         "unit": "",
@@ -524,8 +784,8 @@
       {
         "id": "top_input_type",
         "name": "Top Input Type",
-        "value": "interview",
-        "formatted": "interview",
+        "value": "press conference",
+        "formatted": "press conference",
         "category": "content_mix",
         "description": "Input type with highest uploaded count",
         "unit": "",
@@ -546,14 +806,79 @@
         "dataset_sources": [
           "channel_summary"
         ]
+      },
+      {
+        "id": "top_user_by_created",
+        "name": "Top Creator",
+        "value": "QA-Bhargavi",
+        "formatted": "QA-Bhargavi",
+        "category": "content_mix",
+        "description": "User with the most created clips",
+        "unit": "",
+        "function": "compute_top_user_by_created",
+        "dataset_sources": [
+          "user_summary"
+        ]
+      },
+      {
+        "id": "top_user_by_published",
+        "name": "Top Publisher",
+        "value": "parakh",
+        "formatted": "parakh",
+        "category": "content_mix",
+        "description": "User with the most published clips",
+        "unit": "",
+        "function": "compute_top_user_by_published",
+        "dataset_sources": [
+          "user_summary"
+        ]
+      },
+      {
+        "id": "zero_pub_user_count",
+        "name": "Zero-Pub Users",
+        "value": 1,
+        "formatted": "1",
+        "category": "content_mix",
+        "description": "Number of users with zero published clips",
+        "unit": "users",
+        "function": "compute_zero_pub_user_count",
+        "dataset_sources": [
+          "user_summary"
+        ]
+      },
+      {
+        "id": "top_language",
+        "name": "Top Language",
+        "value": "ar",
+        "formatted": "ar",
+        "category": "content_mix",
+        "description": "Language with the most created clips",
+        "unit": "",
+        "function": "compute_top_language",
+        "dataset_sources": [
+          "language"
+        ]
+      },
+      {
+        "id": "english_publish_rate",
+        "name": "English Publish Rate",
+        "value": 0.74,
+        "formatted": "0.74%",
+        "category": "content_mix",
+        "description": "Publish rate for English content",
+        "unit": "percent",
+        "function": "compute_english_publish_rate",
+        "dataset_sources": [
+          "language"
+        ]
       }
     ],
     "growth": [
       {
         "id": "mom_upload_growth",
         "name": "MoM Upload Growth",
-        "value": -33.82,
-        "formatted": "-33.82%",
+        "value": 21.81,
+        "formatted": "21.81%",
         "category": "growth",
         "description": "Month-over-month upload growth percentage",
         "unit": "percent",
@@ -565,12 +890,38 @@
       {
         "id": "peak_publish_month",
         "name": "Peak Publish Month",
-        "value": "Apr, 2025",
-        "formatted": "Apr, 2025",
+        "value": "Nov, 2025",
+        "formatted": "Nov, 2025",
         "category": "growth",
         "description": "Month with highest publish volume",
         "unit": "",
         "function": "compute_peak_publish_month",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "zero_pub_month_count",
+        "name": "Zero-Pub Months",
+        "value": 0,
+        "formatted": "0",
+        "category": "growth",
+        "description": "Number of months with zero published output",
+        "unit": "months",
+        "function": "compute_zero_pub_month_count",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "mom_created_growth",
+        "name": "MoM Created Growth",
+        "value": -38.33,
+        "formatted": "-38.33%",
+        "category": "growth",
+        "description": "Month-over-month growth in created clips",
+        "unit": "percent",
+        "function": "compute_mom_created_growth",
         "dataset_sources": [
           "monthly"
         ]
@@ -580,8 +931,8 @@
       {
         "id": "top_platform",
         "name": "Top Platform",
-        "value": "youtube_count (70)",
-        "formatted": "youtube_count (70)",
+        "value": "Youtube (640)",
+        "formatted": "Youtube (640)",
         "category": "platform",
         "description": "Platform with highest total published count",
         "unit": "",
@@ -590,573 +941,2464 @@
           "channel_platform"
         ]
       }
+    ],
+    "data_quality": [
+      {
+        "id": "unknown_team_rate",
+        "name": "Unknown Team Rate",
+        "value": 99.29,
+        "formatted": "99.29%",
+        "category": "data_quality",
+        "description": "Percentage of videos with unknown team attribution",
+        "unit": "percent",
+        "function": "compute_unknown_team_rate",
+        "dataset_sources": [
+          "video_list"
+        ]
+      },
+      {
+        "id": "null_platform_rate",
+        "name": "Platform NULL Rate",
+        "value": 136.0,
+        "formatted": "136.00%",
+        "category": "data_quality",
+        "description": "Percentage of published videos missing platform info",
+        "unit": "percent",
+        "function": "compute_null_platform_rate",
+        "dataset_sources": [
+          "video_list"
+        ]
+      },
+      {
+        "id": "data_quality_score",
+        "name": "Data Quality Score",
+        "value": 30.2,
+        "formatted": "30.2%",
+        "category": "data_quality",
+        "description": "Weighted average completeness score across key fields",
+        "unit": "percent",
+        "function": "compute_data_quality_score",
+        "dataset_sources": [
+          "video_list"
+        ]
+      }
     ]
   },
-  "count": 22,
+  "count": 37,
   "chart_data": {
     "monthly_trends": [
       {
         "month": "Apr, 2025",
-        "uploaded": 533,
-        "created": 1656,
-        "published": 44,
-        "publishRate": 2.66
-      },
-      {
-        "month": "Apr, 2026",
-        "uploaded": 245,
-        "created": 1020,
-        "published": 25,
-        "publishRate": 2.45
+        "uploaded": 408,
+        "created": 3378,
+        "published": 9,
+        "publishRate": 0.27
       },
       {
         "month": "Aug, 2025",
-        "uploaded": 256,
-        "created": 699,
-        "published": 7,
-        "publishRate": 1.0
-      },
-      {
-        "month": "Aug, 2026",
-        "uploaded": 195,
-        "created": 820,
-        "published": 14,
-        "publishRate": 1.71
+        "uploaded": 111,
+        "created": 392,
+        "published": 5,
+        "publishRate": 1.28
       },
       {
         "month": "Dec, 2025",
-        "uploaded": 194,
-        "created": 644,
-        "published": 7,
-        "publishRate": 1.09
-      },
-      {
-        "month": "Feb, 2026",
-        "uploaded": 676,
-        "created": 2756,
-        "published": 14,
-        "publishRate": 0.51
-      },
-      {
-        "month": "Jan, 2026",
-        "uploaded": 492,
-        "created": 1492,
-        "published": 20,
+        "uploaded": 596,
+        "created": 4541,
+        "published": 61,
         "publishRate": 1.34
       },
       {
-        "month": "Jul, 2025",
-        "uploaded": 284,
-        "created": 892,
-        "published": 0,
-        "publishRate": 0.0
+        "month": "Feb, 2026",
+        "uploaded": 650,
+        "created": 341,
+        "published": 4,
+        "publishRate": 1.17
       },
       {
-        "month": "Jul, 2026",
-        "uploaded": 275,
-        "created": 1180,
-        "published": 30,
-        "publishRate": 2.54
+        "month": "Jan, 2026",
+        "uploaded": 1062,
+        "created": 132,
+        "published": 69,
+        "publishRate": 52.27
+      },
+      {
+        "month": "Jul, 2025",
+        "uploaded": 104,
+        "created": 264,
+        "published": 62,
+        "publishRate": 23.48
       },
       {
         "month": "Jun, 2025",
-        "uploaded": 239,
-        "created": 907,
-        "published": 3,
-        "publishRate": 0.33
-      },
-      {
-        "month": "Jun, 2026",
-        "uploaded": 310,
-        "created": 1350,
-        "published": 38,
-        "publishRate": 2.81
+        "uploaded": 323,
+        "created": 4188,
+        "published": 55,
+        "publishRate": 1.31
       },
       {
         "month": "Mar, 2025",
-        "uploaded": 639,
-        "created": 2555,
-        "published": 0,
-        "publishRate": 0.0
-      },
-      {
-        "month": "Mar, 2026",
-        "uploaded": 210,
-        "created": 890,
-        "published": 18,
-        "publishRate": 2.02
+        "uploaded": 991,
+        "created": 1685,
+        "published": 58,
+        "publishRate": 3.44
       },
       {
         "month": "May, 2025",
-        "uploaded": 217,
-        "created": 642,
-        "published": 4,
-        "publishRate": 0.62
-      },
-      {
-        "month": "May, 2026",
-        "uploaded": 180,
-        "created": 760,
-        "published": 12,
-        "publishRate": 1.58
+        "uploaded": 428,
+        "created": 1434,
+        "published": 62,
+        "publishRate": 4.32
       },
       {
         "month": "Nov, 2025",
-        "uploaded": 353,
-        "created": 943,
-        "published": 2,
-        "publishRate": 0.21
+        "uploaded": 634,
+        "created": 1660,
+        "published": 88,
+        "publishRate": 5.3
       },
       {
         "month": "Oct, 2025",
-        "uploaded": 343,
-        "created": 1046,
-        "published": 10,
-        "publishRate": 0.96
+        "uploaded": 729,
+        "created": 3817,
+        "published": 58,
+        "publishRate": 1.52
       },
       {
         "month": "Sep, 2025",
-        "uploaded": 227,
-        "created": 684,
-        "published": 0,
-        "publishRate": 0.0
+        "uploaded": 888,
+        "created": 2354,
+        "published": 50,
+        "publishRate": 2.12
       }
     ],
     "channel_performance": [
       {
         "name": "Channel A",
-        "uploaded": 1470,
-        "created": 4725,
-        "published": 8,
-        "rate": 0.17,
-        "amp": 3.21
-      },
-      {
-        "name": "Channel Alex",
-        "uploaded": 210,
-        "created": 920,
-        "published": 22,
-        "rate": 2.39,
-        "amp": 4.38
-      },
-      {
-        "name": "Channel Alpha",
-        "uploaded": 180,
-        "created": 920,
-        "published": 25,
-        "rate": 2.72,
-        "amp": 5.11
+        "uploaded": 18,
+        "created": 2939,
+        "published": 16,
+        "rate": 0.54,
+        "amp": 163.28
       },
       {
         "name": "Channel B",
-        "uploaded": 1293,
-        "created": 4251,
-        "published": 19,
-        "rate": 0.45,
-        "amp": 3.29
-      },
-      {
-        "name": "Channel Beta",
-        "uploaded": 145,
-        "created": 680,
-        "published": 18,
-        "rate": 2.65,
-        "amp": 4.69
+        "uploaded": 1249,
+        "created": 7096,
+        "published": 49,
+        "rate": 0.69,
+        "amp": 5.68
       },
       {
         "name": "Channel C",
-        "uploaded": 765,
-        "created": 2631,
-        "published": 14,
-        "rate": 0.53,
-        "amp": 3.44
+        "uploaded": 2928,
+        "created": 5765,
+        "published": 36,
+        "rate": 0.62,
+        "amp": 1.97
       },
       {
         "name": "Channel D",
-        "uploaded": 221,
-        "created": 701,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 3.17
+        "uploaded": 1616,
+        "created": 1031,
+        "published": 117,
+        "rate": 11.35,
+        "amp": 0.64
       },
       {
         "name": "Channel E",
-        "uploaded": 201,
-        "created": 807,
-        "published": 5,
-        "rate": 0.62,
-        "amp": 4.01
+        "uploaded": 2222,
+        "created": 562,
+        "published": 79,
+        "rate": 14.06,
+        "amp": 0.25
       },
       {
         "name": "Channel F",
-        "uploaded": 130,
-        "created": 320,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 2.46
+        "uploaded": 1245,
+        "created": 340,
+        "published": 10,
+        "rate": 2.94,
+        "amp": 0.27
       },
       {
         "name": "Channel G",
-        "uploaded": 106,
-        "created": 351,
-        "published": 1,
-        "rate": 0.28,
-        "amp": 3.31
-      },
-      {
-        "name": "Channel Gamma",
-        "uploaded": 95,
-        "created": 420,
-        "published": 10,
-        "rate": 2.38,
-        "amp": 4.42
+        "uploaded": 1638,
+        "created": 4567,
+        "published": 133,
+        "rate": 2.91,
+        "amp": 2.79
       },
       {
         "name": "Channel H",
-        "uploaded": 89,
-        "created": 329,
-        "published": 1,
-        "rate": 0.3,
-        "amp": 3.7
+        "uploaded": 53,
+        "created": 7862,
+        "published": 122,
+        "rate": 1.55,
+        "amp": 148.34
       },
       {
         "name": "Channel I",
-        "uploaded": 59,
-        "created": 262,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 4.44
+        "uploaded": 2742,
+        "created": 2296,
+        "published": 34,
+        "rate": 1.48,
+        "amp": 0.84
       },
       {
         "name": "Channel J",
-        "uploaded": 37,
-        "created": 145,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 3.92
-      },
-      {
-        "name": "Channel Jordan",
-        "uploaded": 150,
-        "created": 620,
-        "published": 12,
-        "rate": 1.94,
-        "amp": 4.13
+        "uploaded": 2910,
+        "created": 234,
+        "published": 32,
+        "rate": 13.68,
+        "amp": 0.08
       },
       {
         "name": "Channel K",
-        "uploaded": 29,
-        "created": 83,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 2.86
+        "uploaded": 1426,
+        "created": 5202,
+        "published": 17,
+        "rate": 0.33,
+        "amp": 3.65
       },
       {
         "name": "Channel L",
-        "uploaded": 17,
-        "created": 216,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 12.71
+        "uploaded": 2396,
+        "created": 9308,
+        "published": 12,
+        "rate": 0.13,
+        "amp": 3.88
       },
       {
         "name": "Channel M",
-        "uploaded": 8,
-        "created": 14,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 1.75
-      },
-      {
-        "name": "Channel Maya",
-        "uploaded": 185,
-        "created": 780,
-        "published": 18,
-        "rate": 2.31,
-        "amp": 4.22
+        "uploaded": 442,
+        "created": 1291,
+        "published": 89,
+        "rate": 6.89,
+        "amp": 2.92
       },
       {
         "name": "Channel N",
-        "uploaded": 8,
-        "created": 21,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 2.62
+        "uploaded": 2880,
+        "created": 4727,
+        "published": 109,
+        "rate": 2.31,
+        "amp": 1.64
       },
       {
         "name": "Channel O",
-        "uploaded": 7,
-        "created": 18,
+        "uploaded": 579,
+        "created": 8720,
         "published": 0,
         "rate": 0.0,
-        "amp": 2.57
+        "amp": 15.06
       },
       {
         "name": "Channel P",
-        "uploaded": 5,
-        "created": 14,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 2.8
+        "uploaded": 281,
+        "created": 2939,
+        "published": 62,
+        "rate": 2.11,
+        "amp": 10.46
       },
       {
         "name": "Channel Q",
-        "uploaded": 5,
-        "created": 19,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 3.8
+        "uploaded": 2407,
+        "created": 5435,
+        "published": 33,
+        "rate": 0.61,
+        "amp": 2.26
       },
       {
         "name": "Channel R",
-        "uploaded": 3,
-        "created": 7,
-        "published": 0,
-        "rate": 0.0,
-        "amp": 2.33
-      },
-      {
-        "name": "Channel Riley",
-        "uploaded": 280,
-        "created": 1250,
-        "published": 35,
-        "rate": 2.8,
-        "amp": 4.46
-      },
-      {
-        "name": "Channel Sam",
-        "uploaded": 95,
-        "created": 380,
-        "published": 8,
-        "rate": 2.11,
-        "amp": 4.0
-      },
-      {
-        "name": "Channel Taylor",
-        "uploaded": 120,
-        "created": 510,
-        "published": 14,
-        "rate": 2.75,
-        "amp": 4.25
-      },
-      {
-        "name": "Channel V",
-        "uploaded": 88,
-        "created": 340,
-        "published": 6,
-        "rate": 1.76,
-        "amp": 3.86
-      },
-      {
-        "name": "Channel W",
-        "uploaded": 410,
-        "created": 2100,
-        "published": 55,
-        "rate": 2.62,
-        "amp": 5.12
-      },
-      {
-        "name": "Channel X",
-        "uploaded": 320,
-        "created": 1580,
-        "published": 42,
-        "rate": 2.66,
-        "amp": 4.94
-      },
-      {
-        "name": "Channel Y",
-        "uploaded": 275,
-        "created": 1120,
-        "published": 28,
-        "rate": 2.5,
-        "amp": 4.07
-      },
-      {
-        "name": "Channel Z",
-        "uploaded": 190,
-        "created": 850,
-        "published": 15,
-        "rate": 1.76,
-        "amp": 4.47
+        "uploaded": 822,
+        "created": 6981,
+        "published": 102,
+        "rate": 1.46,
+        "amp": 8.49
       }
     ],
     "funnel_data": [
       {
         "stage": "Uploaded",
-        "value": 7196
+        "value": 27854
       },
       {
         "stage": "Processed",
-        "value": 27384
+        "value": 77295
       },
       {
         "stage": "Published",
-        "value": 356
+        "value": 1052
       }
     ],
     "output_type_mix": [
       {
-        "name": "Key moments",
-        "value": 6377,
-        "color": "#EF4444"
+        "name": "Chapters",
+        "value": 11362,
+        "color": "#10B981"
       },
       {
-        "name": "Full package",
-        "value": 4453,
+        "name": "Key moments",
+        "value": 10931,
         "color": "#06B6D4"
       },
       {
-        "name": "Chapters",
-        "value": 2007,
-        "color": "#4F46E5"
-      },
-      {
         "name": "Summary",
-        "value": 1960
-      },
-      {
-        "name": "Key Moments",
-        "value": 1580,
-        "color": "#F59E0B"
+        "value": 10147,
+        "color": "#EF4444"
       },
       {
         "name": "My Key moments",
-        "value": 1237,
-        "color": "#8B5CF6"
+        "value": 10057,
+        "color": "#F59E0B"
       },
       {
-        "name": "Shorts",
-        "value": 850
-      },
-      {
-        "name": "Reels",
-        "value": 620,
-        "color": "#EC4899"
-      },
-      {
-        "name": "Highlights",
-        "value": 380,
-        "color": "#10B981"
+        "name": "Full package",
+        "value": 9591,
+        "color": "#4F46E5"
       }
     ],
     "input_type_mix": [
       {
-        "name": "interview",
-        "value": 1299,
-        "color": "#84CC16"
-      },
-      {
-        "name": "news bulletin",
-        "value": 1026
-      },
-      {
-        "name": "special reports",
-        "value": 755
-      },
-      {
-        "name": "speech",
-        "value": 742
-      },
-      {
-        "name": "Interview",
-        "value": 410,
-        "color": "#4F46E5"
-      },
-      {
-        "name": "debate",
-        "value": 290,
-        "color": "#14B8A6"
-      },
-      {
         "name": "press conference",
-        "value": 280
-      },
-      {
-        "name": "Press Conference",
-        "value": 275,
-        "color": "#F59E0B"
-      },
-      {
-        "name": "Meeting",
-        "value": 190,
-        "color": "#06B6D4"
-      },
-      {
-        "name": "Webinar",
-        "value": 120,
-        "color": "#EC4899"
-      },
-      {
-        "name": "Podcast",
-        "value": 88,
-        "color": "#10B981"
-      },
-      {
-        "name": "Training",
-        "value": 55,
-        "color": "#EF4444"
-      },
-      {
-        "name": "discussion-show",
-        "value": 19,
-        "color": "#F97316"
-      },
-      {
-        "name": "sports show",
-        "value": 17
-      },
-      {
-        "name": "Unknown",
-        "value": 12,
+        "value": 2169,
         "color": "#8B5CF6"
       },
       {
-        "name": "podcast",
-        "value": 8
+        "name": "drama",
+        "value": 2135,
+        "color": "#D946EF"
       },
       {
-        "name": "drama",
-        "value": 4,
+        "name": "debate",
+        "value": 1638,
+        "color": "#EF4444"
+      },
+      {
+        "name": "podcast",
+        "value": 1482,
         "color": "#6366F1"
       },
       {
+        "name": "news bulletin",
+        "value": 1294,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "sports show",
+        "value": 1238,
+        "color": "#14B8A6"
+      },
+      {
+        "name": "special reports",
+        "value": 1130,
+        "color": "#10B981"
+      },
+      {
+        "name": "speech",
+        "value": 1095,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "interview",
+        "value": 860,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "discussion-show",
+        "value": 466,
+        "color": "#EC4899"
+      },
+      {
+        "name": "Unknown",
+        "value": 330,
+        "color": "#F97316"
+      },
+      {
         "name": "in-brief",
-        "value": 1,
-        "color": "#D946EF"
+        "value": 130,
+        "color": "#84CC16"
       }
     ],
     "platform_distribution": [
       {
-        "name": "youtube_count",
-        "value": 70
+        "name": "Youtube",
+        "value": 640
       },
       {
-        "name": "reels_count",
-        "value": 55
+        "name": "Shorts",
+        "value": 350
       },
       {
-        "name": "instagram_count",
-        "value": 49
+        "name": "Reels",
+        "value": 231
       },
       {
-        "name": "shorts_count",
-        "value": 37
+        "name": "Facebook",
+        "value": 174
       },
       {
-        "name": "facebook_count",
-        "value": 25
+        "name": "Instagram",
+        "value": 173
       },
       {
-        "name": "linkedin_count",
-        "value": 11
+        "name": "Threads",
+        "value": 110
       },
       {
-        "name": "x_count",
-        "value": 6
+        "name": "Linkedin",
+        "value": 89
       },
       {
-        "name": "threads_count",
-        "value": 3
+        "name": "X",
+        "value": 80
+      }
+    ],
+    "language_breakdown": [
+      {
+        "lang": "en",
+        "uploaded": 2144,
+        "created": 15619,
+        "published": 115,
+        "publishRate": 0.74
+      },
+      {
+        "lang": "hi",
+        "uploaded": 2063,
+        "created": 4919,
+        "published": 8,
+        "publishRate": 0.16
+      },
+      {
+        "lang": "mix",
+        "uploaded": 2603,
+        "created": 11741,
+        "published": 104,
+        "publishRate": 0.89
+      },
+      {
+        "lang": "es",
+        "uploaded": 1977,
+        "created": 8798,
+        "published": 77,
+        "publishRate": 0.88
+      },
+      {
+        "lang": "ar",
+        "uploaded": 375,
+        "created": 16927,
+        "published": 160,
+        "publishRate": 0.95
+      },
+      {
+        "lang": "mr",
+        "uploaded": 741,
+        "created": 14566,
+        "published": 86,
+        "publishRate": 0.59
+      }
+    ],
+    "user_performance": [
+      {
+        "user": "Chandan",
+        "uploaded": 501,
+        "created": 761,
+        "published": 8,
+        "rate": 1.05
+      },
+      {
+        "user": "QA-Purushottam",
+        "uploaded": 649,
+        "created": 3185,
+        "published": 35,
+        "rate": 1.1
+      },
+      {
+        "user": "vikas.s@moolya.com",
+        "uploaded": 491,
+        "created": 25,
+        "published": 8,
+        "rate": 32.0
+      },
+      {
+        "user": "Sandeep Belaki",
+        "uploaded": 20,
+        "created": 1806,
+        "published": 15,
+        "rate": 0.83
+      },
+      {
+        "user": "Nitesh",
+        "uploaded": 233,
+        "created": 4157,
+        "published": 35,
+        "rate": 0.84
+      },
+      {
+        "user": "Abhishek",
+        "uploaded": 713,
+        "created": 3659,
+        "published": 32,
+        "rate": 0.87
+      },
+      {
+        "user": "Auto Upload",
+        "uploaded": 790,
+        "created": 1525,
+        "published": 30,
+        "rate": 1.97
+      },
+      {
+        "user": "Subhesh",
+        "uploaded": 642,
+        "created": 760,
+        "published": 5,
+        "rate": 0.66
+      },
+      {
+        "user": "Trivendra",
+        "uploaded": 415,
+        "created": 594,
+        "published": 9,
+        "rate": 1.52
+      },
+      {
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 147,
+        "created": 1055,
+        "published": 15,
+        "rate": 1.42
+      },
+      {
+        "user": "vinay singh",
+        "uploaded": 969,
+        "created": 1854,
+        "published": 3,
+        "rate": 0.16
+      },
+      {
+        "user": "Neha",
+        "uploaded": 28,
+        "created": 3083,
+        "published": 21,
+        "rate": 0.68
+      },
+      {
+        "user": "Subhash (moolya)",
+        "uploaded": 360,
+        "created": 3916,
+        "published": 12,
+        "rate": 0.31
+      },
+      {
+        "user": "Adarsh (Frammer)",
+        "uploaded": 307,
+        "created": 3675,
+        "published": 15,
+        "rate": 0.41
+      },
+      {
+        "user": "Anamika Singh",
+        "uploaded": 882,
+        "created": 2048,
+        "published": 28,
+        "rate": 1.37
+      },
+      {
+        "user": "AB",
+        "uploaded": 941,
+        "created": 1458,
+        "published": 5,
+        "rate": 0.34
+      },
+      {
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 161,
+        "created": 1219,
+        "published": 25,
+        "rate": 2.05
+      },
+      {
+        "user": "Ashween",
+        "uploaded": 868,
+        "created": 4228,
+        "published": 10,
+        "rate": 0.24
+      },
+      {
+        "user": "Vaibhav",
+        "uploaded": 851,
+        "created": 4181,
+        "published": 23,
+        "rate": 0.55
+      },
+      {
+        "user": "Alok Rai",
+        "uploaded": 60,
+        "created": 1499,
+        "published": 28,
+        "rate": 1.87
+      },
+      {
+        "user": "sukhleen",
+        "uploaded": 124,
+        "created": 1830,
+        "published": 2,
+        "rate": 0.11
+      },
+      {
+        "user": "Shadab",
+        "uploaded": 455,
+        "created": 3395,
+        "published": 9,
+        "rate": 0.27
+      },
+      {
+        "user": "Abhishek Sri",
+        "uploaded": 70,
+        "created": 1203,
+        "published": 0,
+        "rate": 0.0
+      },
+      {
+        "user": "QA-Bhargavi",
+        "uploaded": 837,
+        "created": 4270,
+        "published": 25,
+        "rate": 0.59
+      },
+      {
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 906,
+        "created": 2810,
+        "published": 11,
+        "rate": 0.39
+      },
+      {
+        "user": "Prithviraj",
+        "uploaded": 875,
+        "created": 3092,
+        "published": 13,
+        "rate": 0.42
+      },
+      {
+        "user": "Rakesh (devops@frammer.com)",
+        "uploaded": 465,
+        "created": 3044,
+        "published": 24,
+        "rate": 0.79
+      },
+      {
+        "user": "Harish",
+        "uploaded": 242,
+        "created": 3514,
+        "published": 7,
+        "rate": 0.2
+      },
+      {
+        "user": "QA-Ankith",
+        "uploaded": 489,
+        "created": 1798,
+        "published": 3,
+        "rate": 0.17
+      },
+      {
+        "user": "Ravi Pratap Rai",
+        "uploaded": 760,
+        "created": 2575,
+        "published": 27,
+        "rate": 1.05
+      },
+      {
+        "user": "QA-Aniket",
+        "uploaded": 220,
+        "created": 144,
+        "published": 6,
+        "rate": 4.17
+      },
+      {
+        "user": "Kallol Pratim",
+        "uploaded": 472,
+        "created": 3926,
+        "published": 9,
+        "rate": 0.23
+      },
+      {
+        "user": "Ritwik",
+        "uploaded": 958,
+        "created": 1377,
+        "published": 35,
+        "rate": 2.54
+      },
+      {
+        "user": "Richa",
+        "uploaded": 532,
+        "created": 3146,
+        "published": 1,
+        "rate": 0.03
+      },
+      {
+        "user": "deleteme@frammer.com",
+        "uploaded": 493,
+        "created": 1825,
+        "published": 25,
+        "rate": 1.37
+      },
+      {
+        "user": "Kawaljit Singh Bedi",
+        "uploaded": 898,
+        "created": 793,
+        "published": 13,
+        "rate": 1.64
+      },
+      {
+        "user": "Safdar",
+        "uploaded": 81,
+        "created": 1601,
+        "published": 15,
+        "rate": 0.94
+      },
+      {
+        "user": "Arun J",
+        "uploaded": 855,
+        "created": 1110,
+        "published": 16,
+        "rate": 1.44
+      },
+      {
+        "user": "QA-Amit",
+        "uploaded": 878,
+        "created": 4053,
+        "published": 21,
+        "rate": 0.52
+      },
+      {
+        "user": "Test User",
+        "uploaded": 521,
+        "created": 3937,
+        "published": 3,
+        "rate": 0.08
+      },
+      {
+        "user": "Arijit Chatterjee",
+        "uploaded": 922,
+        "created": 3963,
+        "published": 18,
+        "rate": 0.45
+      },
+      {
+        "user": "swathi.bharadwaj@moolya.com",
+        "uploaded": 11,
+        "created": 782,
+        "published": 1,
+        "rate": 0.13
+      },
+      {
+        "user": "parakh",
+        "uploaded": 262,
+        "created": 1116,
+        "published": 38,
+        "rate": 3.41
+      },
+      {
+        "user": "Dheerendra Kumar",
+        "uploaded": 656,
+        "created": 1750,
+        "published": 8,
+        "rate": 0.46
+      },
+      {
+        "user": "Sumit (Frammer)",
+        "uploaded": 448,
+        "created": 2576,
+        "published": 18,
+        "rate": 0.7
+      }
+    ],
+    "channel_user_breakdown": [
+      {
+        "channel": "A",
+        "user": "Chandan",
+        "uploaded": 265,
+        "created": 1277,
+        "published": 29
+      },
+      {
+        "channel": "B",
+        "user": "Auto Upload",
+        "uploaded": 127,
+        "created": 965,
+        "published": 3
+      },
+      {
+        "channel": "A",
+        "user": "Sandeep Belaki",
+        "uploaded": 211,
+        "created": 1900,
+        "published": 1
+      },
+      {
+        "channel": "A",
+        "user": "Adarsh (Frammer)",
+        "uploaded": 262,
+        "created": 700,
+        "published": 2
+      },
+      {
+        "channel": "B",
+        "user": "Nitesh",
+        "uploaded": 311,
+        "created": 510,
+        "published": 20
+      },
+      {
+        "channel": "C",
+        "user": "Nitesh",
+        "uploaded": 79,
+        "created": 1283,
+        "published": 5
+      },
+      {
+        "channel": "B",
+        "user": "QA-Purushottam",
+        "uploaded": 164,
+        "created": 583,
+        "published": 17
+      },
+      {
+        "channel": "C",
+        "user": "QA-Purushottam",
+        "uploaded": 412,
+        "created": 983,
+        "published": 4
+      },
+      {
+        "channel": "B",
+        "user": "Trivendra",
+        "uploaded": 251,
+        "created": 458,
+        "published": 8
+      },
+      {
+        "channel": "B",
+        "user": "Chandan",
+        "uploaded": 11,
+        "created": 1905,
+        "published": 19
+      },
+      {
+        "channel": "A",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 400,
+        "created": 815,
+        "published": 27
+      },
+      {
+        "channel": "A",
+        "user": "Anamika Singh",
+        "uploaded": 303,
+        "created": 246,
+        "published": 25
+      },
+      {
+        "channel": "A",
+        "user": "Ashween",
+        "uploaded": 211,
+        "created": 729,
+        "published": 17
+      },
+      {
+        "channel": "A",
+        "user": "Abhishek",
+        "uploaded": 281,
+        "created": 416,
+        "published": 18
+      },
+      {
+        "channel": "A",
+        "user": "QA-Purushottam",
+        "uploaded": 111,
+        "created": 1054,
+        "published": 2
+      },
+      {
+        "channel": "B",
+        "user": "Subhesh",
+        "uploaded": 210,
+        "created": 367,
+        "published": 8
+      },
+      {
+        "channel": "B",
+        "user": "AB",
+        "uploaded": 377,
+        "created": 107,
+        "published": 35
+      },
+      {
+        "channel": "D",
+        "user": "Chandan",
+        "uploaded": 238,
+        "created": 838,
+        "published": 30
+      },
+      {
+        "channel": "A",
+        "user": "Neha",
+        "uploaded": 267,
+        "created": 417,
+        "published": 16
+      },
+      {
+        "channel": "C",
+        "user": "vinay singh",
+        "uploaded": 404,
+        "created": 1643,
+        "published": 22
+      },
+      {
+        "channel": "A",
+        "user": "Trivendra",
+        "uploaded": 297,
+        "created": 820,
+        "published": 33
+      },
+      {
+        "channel": "B",
+        "user": "Abhishek",
+        "uploaded": 316,
+        "created": 1421,
+        "published": 4
+      },
+      {
+        "channel": "A",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 57,
+        "created": 682,
+        "published": 14
+      },
+      {
+        "channel": "A",
+        "user": "Vaibhav",
+        "uploaded": 437,
+        "created": 255,
+        "published": 2
+      },
+      {
+        "channel": "A",
+        "user": "Prithviraj",
+        "uploaded": 33,
+        "created": 837,
+        "published": 18
+      },
+      {
+        "channel": "C",
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 262,
+        "created": 552,
+        "published": 27
+      },
+      {
+        "channel": "A",
+        "user": "Subhesh",
+        "uploaded": 364,
+        "created": 180,
+        "published": 2
+      },
+      {
+        "channel": "B",
+        "user": "vinay singh",
+        "uploaded": 34,
+        "created": 156,
+        "published": 3
+      },
+      {
+        "channel": "E",
+        "user": "Chandan",
+        "uploaded": 270,
+        "created": 1477,
+        "published": 23
+      },
+      {
+        "channel": "B",
+        "user": "Rakesh (devops@frammer.com)",
+        "uploaded": 448,
+        "created": 570,
+        "published": 30
+      },
+      {
+        "channel": "B",
+        "user": "Sandeep Belaki",
+        "uploaded": 473,
+        "created": 856,
+        "published": 10
+      },
+      {
+        "channel": "B",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 226,
+        "created": 1784,
+        "published": 36
+      },
+      {
+        "channel": "D",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 24,
+        "created": 1727,
+        "published": 0
+      },
+      {
+        "channel": "A",
+        "user": "Subhash (moolya)",
+        "uploaded": 233,
+        "created": 1047,
+        "published": 8
+      },
+      {
+        "channel": "C",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 58,
+        "created": 1496,
+        "published": 16
+      },
+      {
+        "channel": "H",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 250,
+        "created": 1423,
+        "published": 0
+      },
+      {
+        "channel": "C",
+        "user": "Abhishek",
+        "uploaded": 334,
+        "created": 591,
+        "published": 2
+      },
+      {
+        "channel": "C",
+        "user": "Subhesh",
+        "uploaded": 85,
+        "created": 420,
+        "published": 25
+      },
+      {
+        "channel": "C",
+        "user": "Alok Rai",
+        "uploaded": 250,
+        "created": 347,
+        "published": 30
+      },
+      {
+        "channel": "C",
+        "user": "QA-Bhargavi",
+        "uploaded": 389,
+        "created": 165,
+        "published": 25
+      },
+      {
+        "channel": "D",
+        "user": "Shadab",
+        "uploaded": 179,
+        "created": 936,
+        "published": 22
+      },
+      {
+        "channel": "C",
+        "user": "AB",
+        "uploaded": 206,
+        "created": 347,
+        "published": 29
+      },
+      {
+        "channel": "C",
+        "user": "QA-Ankith",
+        "uploaded": 343,
+        "created": 397,
+        "published": 9
+      },
+      {
+        "channel": "A",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 148,
+        "created": 582,
+        "published": 7
+      },
+      {
+        "channel": "A",
+        "user": "Alok Rai",
+        "uploaded": 70,
+        "created": 1600,
+        "published": 24
+      },
+      {
+        "channel": "C",
+        "user": "Abhishek Sri",
+        "uploaded": 120,
+        "created": 307,
+        "published": 21
+      },
+      {
+        "channel": "B",
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 252,
+        "created": 98,
+        "published": 14
+      },
+      {
+        "channel": "G",
+        "user": "vinay singh",
+        "uploaded": 92,
+        "created": 1265,
+        "published": 9
+      },
+      {
+        "channel": "B",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 255,
+        "created": 157,
+        "published": 19
+      },
+      {
+        "channel": "A",
+        "user": "Harish",
+        "uploaded": 253,
+        "created": 553,
+        "published": 22
+      },
+      {
+        "channel": "B",
+        "user": "QA-Bhargavi",
+        "uploaded": 351,
+        "created": 650,
+        "published": 0
+      },
+      {
+        "channel": "E",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 287,
+        "created": 1068,
+        "published": 1
+      },
+      {
+        "channel": "C",
+        "user": "Sandeep Belaki",
+        "uploaded": 308,
+        "created": 1495,
+        "published": 18
+      },
+      {
+        "channel": "B",
+        "user": "Abhishek Sri",
+        "uploaded": 58,
+        "created": 1878,
+        "published": 13
+      },
+      {
+        "channel": "B",
+        "user": "Subhash (moolya)",
+        "uploaded": 68,
+        "created": 733,
+        "published": 7
+      },
+      {
+        "channel": "B",
+        "user": "Shadab",
+        "uploaded": 445,
+        "created": 1950,
+        "published": 11
+      },
+      {
+        "channel": "B",
+        "user": "Neha",
+        "uploaded": 387,
+        "created": 91,
+        "published": 25
+      },
+      {
+        "channel": "C",
+        "user": "Vaibhav",
+        "uploaded": 85,
+        "created": 1627,
+        "published": 26
+      },
+      {
+        "channel": "D",
+        "user": "Neha",
+        "uploaded": 273,
+        "created": 1215,
+        "published": 28
+      },
+      {
+        "channel": "E",
+        "user": "QA-Purushottam",
+        "uploaded": 226,
+        "created": 1100,
+        "published": 14
+      },
+      {
+        "channel": "B",
+        "user": "Ravi Pratap Rai",
+        "uploaded": 80,
+        "created": 1304,
+        "published": 0
+      },
+      {
+        "channel": "B",
+        "user": "Adarsh (Frammer)",
+        "uploaded": 113,
+        "created": 1387,
+        "published": 27
+      },
+      {
+        "channel": "A",
+        "user": "Shadab",
+        "uploaded": 183,
+        "created": 178,
+        "published": 2
+      },
+      {
+        "channel": "E",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 279,
+        "created": 279,
+        "published": 17
+      },
+      {
+        "channel": "B",
+        "user": "sukhleen",
+        "uploaded": 321,
+        "created": 1042,
+        "published": 33
+      },
+      {
+        "channel": "F",
+        "user": "Neha",
+        "uploaded": 396,
+        "created": 1618,
+        "published": 31
+      },
+      {
+        "channel": "F",
+        "user": "QA-Purushottam",
+        "uploaded": 317,
+        "created": 370,
+        "published": 28
+      },
+      {
+        "channel": "B",
+        "user": "QA-Aniket",
+        "uploaded": 53,
+        "created": 1800,
+        "published": 24
+      },
+      {
+        "channel": "A",
+        "user": "sukhleen",
+        "uploaded": 398,
+        "created": 1703,
+        "published": 25
+      },
+      {
+        "channel": "C",
+        "user": "Chandan",
+        "uploaded": 196,
+        "created": 303,
+        "published": 7
+      },
+      {
+        "channel": "B",
+        "user": "Anamika Singh",
+        "uploaded": 386,
+        "created": 1348,
+        "published": 18
+      },
+      {
+        "channel": "F",
+        "user": "Abhishek",
+        "uploaded": 292,
+        "created": 1460,
+        "published": 21
+      },
+      {
+        "channel": "I",
+        "user": "Sandeep Belaki",
+        "uploaded": 292,
+        "created": 1193,
+        "published": 28
+      },
+      {
+        "channel": "H",
+        "user": "Kallol Pratim",
+        "uploaded": 484,
+        "created": 668,
+        "published": 32
+      },
+      {
+        "channel": "B",
+        "user": "Vaibhav",
+        "uploaded": 386,
+        "created": 499,
+        "published": 34
+      },
+      {
+        "channel": "B",
+        "user": "deleteme@frammer.com",
+        "uploaded": 446,
+        "created": 1414,
+        "published": 2
+      },
+      {
+        "channel": "A",
+        "user": "Ritwik",
+        "uploaded": 290,
+        "created": 1572,
+        "published": 18
+      },
+      {
+        "channel": "F",
+        "user": "Subhesh",
+        "uploaded": 179,
+        "created": 529,
+        "published": 9
+      },
+      {
+        "channel": "C",
+        "user": "Ashween",
+        "uploaded": 470,
+        "created": 2006,
+        "published": 26
+      },
+      {
+        "channel": "G",
+        "user": "Chandan",
+        "uploaded": 379,
+        "created": 1219,
+        "published": 14
+      },
+      {
+        "channel": "C",
+        "user": "QA-Aniket",
+        "uploaded": 411,
+        "created": 754,
+        "published": 10
+      },
+      {
+        "channel": "E",
+        "user": "Abhishek",
+        "uploaded": 221,
+        "created": 814,
+        "published": 25
+      },
+      {
+        "channel": "C",
+        "user": "Harish",
+        "uploaded": 273,
+        "created": 726,
+        "published": 23
+      },
+      {
+        "channel": "J",
+        "user": "Sandeep Belaki",
+        "uploaded": 377,
+        "created": 730,
+        "published": 12
+      },
+      {
+        "channel": "E",
+        "user": "Trivendra",
+        "uploaded": 243,
+        "created": 827,
+        "published": 31
+      },
+      {
+        "channel": "A",
+        "user": "Ravi Pratap Rai",
+        "uploaded": 419,
+        "created": 1331,
+        "published": 36
+      },
+      {
+        "channel": "K",
+        "user": "Sandeep Belaki",
+        "uploaded": 416,
+        "created": 2046,
+        "published": 3
+      },
+      {
+        "channel": "C",
+        "user": "Subhash (moolya)",
+        "uploaded": 447,
+        "created": 874,
+        "published": 12
+      },
+      {
+        "channel": "E",
+        "user": "Subhash (moolya)",
+        "uploaded": 153,
+        "created": 2003,
+        "published": 8
+      },
+      {
+        "channel": "E",
+        "user": "sukhleen",
+        "uploaded": 303,
+        "created": 1677,
+        "published": 33
+      },
+      {
+        "channel": "D",
+        "user": "Anamika Singh",
+        "uploaded": 423,
+        "created": 607,
+        "published": 36
+      },
+      {
+        "channel": "I",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 272,
+        "created": 1477,
+        "published": 6
+      },
+      {
+        "channel": "B",
+        "user": "Richa",
+        "uploaded": 423,
+        "created": 634,
+        "published": 0
+      },
+      {
+        "channel": "G",
+        "user": "Neha",
+        "uploaded": 134,
+        "created": 1209,
+        "published": 11
+      },
+      {
+        "channel": "B",
+        "user": "Alok Rai",
+        "uploaded": 312,
+        "created": 483,
+        "published": 20
+      },
+      {
+        "channel": "A",
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 7,
+        "created": 1074,
+        "published": 10
+      },
+      {
+        "channel": "I",
+        "user": "vinay singh",
+        "uploaded": 127,
+        "created": 1914,
+        "published": 13
+      },
+      {
+        "channel": "A",
+        "user": "Nitesh",
+        "uploaded": 372,
+        "created": 2052,
+        "published": 33
+      },
+      {
+        "channel": "A",
+        "user": "Abhishek Sri",
+        "uploaded": 55,
+        "created": 588,
+        "published": 33
+      },
+      {
+        "channel": "H",
+        "user": "Subhash (moolya)",
+        "uploaded": 125,
+        "created": 1228,
+        "published": 24
+      },
+      {
+        "channel": "F",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 158,
+        "created": 1973,
+        "published": 3
+      },
+      {
+        "channel": "B",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 58,
+        "created": 948,
+        "published": 25
+      },
+      {
+        "channel": "G",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 57,
+        "created": 2055,
+        "published": 15
+      },
+      {
+        "channel": "H",
+        "user": "sukhleen",
+        "uploaded": 139,
+        "created": 2007,
+        "published": 9
+      },
+      {
+        "channel": "C",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 175,
+        "created": 1741,
+        "published": 1
+      },
+      {
+        "channel": "E",
+        "user": "QA-Bhargavi",
+        "uploaded": 414,
+        "created": 386,
+        "published": 34
+      },
+      {
+        "channel": "B",
+        "user": "Ritwik",
+        "uploaded": 107,
+        "created": 1251,
+        "published": 18
+      },
+      {
+        "channel": "I",
+        "user": "QA-Purushottam",
+        "uploaded": 210,
+        "created": 1790,
+        "published": 5
+      },
+      {
+        "channel": "G",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 446,
+        "created": 1498,
+        "published": 18
+      },
+      {
+        "channel": "H",
+        "user": "Chandan",
+        "uploaded": 73,
+        "created": 206,
+        "published": 7
+      },
+      {
+        "channel": "D",
+        "user": "Subhesh",
+        "uploaded": 166,
+        "created": 1818,
+        "published": 13
+      },
+      {
+        "channel": "D",
+        "user": "Adarsh (Frammer)",
+        "uploaded": 459,
+        "created": 1780,
+        "published": 9
+      },
+      {
+        "channel": "B",
+        "user": "QA-Ankith",
+        "uploaded": 403,
+        "created": 792,
+        "published": 2
+      },
+      {
+        "channel": "C",
+        "user": "Auto Upload",
+        "uploaded": 356,
+        "created": 1724,
+        "published": 28
+      },
+      {
+        "channel": "L",
+        "user": "Subhash (moolya)",
+        "uploaded": 303,
+        "created": 1005,
+        "published": 14
+      },
+      {
+        "channel": "M",
+        "user": "Subhash (moolya)",
+        "uploaded": 232,
+        "created": 941,
+        "published": 22
+      },
+      {
+        "channel": "G",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 326,
+        "created": 1165,
+        "published": 22
+      },
+      {
+        "channel": "B",
+        "user": "Prithviraj",
+        "uploaded": 371,
+        "created": 1677,
+        "published": 17
+      },
+      {
+        "channel": "J",
+        "user": "Kallol Pratim",
+        "uploaded": 181,
+        "created": 448,
+        "published": 18
+      },
+      {
+        "channel": "K",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 121,
+        "created": 591,
+        "published": 27
+      },
+      {
+        "channel": "I",
+        "user": "Subhash (moolya)",
+        "uploaded": 333,
+        "created": 81,
+        "published": 25
+      },
+      {
+        "channel": "C",
+        "user": "sukhleen",
+        "uploaded": 202,
+        "created": 1406,
+        "published": 9
+      },
+      {
+        "channel": "E",
+        "user": "Abhishek Sri",
+        "uploaded": 454,
+        "created": 1480,
+        "published": 3
+      },
+      {
+        "channel": "G",
+        "user": "Anamika Singh",
+        "uploaded": 28,
+        "created": 1079,
+        "published": 1
+      },
+      {
+        "channel": "I",
+        "user": "Abhishek",
+        "uploaded": 201,
+        "created": 418,
+        "published": 2
+      },
+      {
+        "channel": "F",
+        "user": "Subhash (moolya)",
+        "uploaded": 92,
+        "created": 87,
+        "published": 6
+      },
+      {
+        "channel": "O",
+        "user": "Subhash (moolya)",
+        "uploaded": 328,
+        "created": 214,
+        "published": 15
+      },
+      {
+        "channel": "C",
+        "user": "Kawaljit Singh Bedi",
+        "uploaded": 355,
+        "created": 1758,
+        "published": 30
+      },
+      {
+        "channel": "F",
+        "user": "sukhleen",
+        "uploaded": 175,
+        "created": 1520,
+        "published": 9
+      },
+      {
+        "channel": "G",
+        "user": "sukhleen",
+        "uploaded": 329,
+        "created": 1717,
+        "published": 18
+      },
+      {
+        "channel": "C",
+        "user": "Trivendra",
+        "uploaded": 210,
+        "created": 1501,
+        "published": 27
+      },
+      {
+        "channel": "C",
+        "user": "Ravi Pratap Rai",
+        "uploaded": 183,
+        "created": 308,
+        "published": 16
+      },
+      {
+        "channel": "A",
+        "user": "QA-Bhargavi",
+        "uploaded": 94,
+        "created": 230,
+        "published": 27
+      },
+      {
+        "channel": "F",
+        "user": "vinay singh",
+        "uploaded": 272,
+        "created": 154,
+        "published": 18
+      },
+      {
+        "channel": "C",
+        "user": "Prithviraj",
+        "uploaded": 136,
+        "created": 1198,
+        "published": 36
+      },
+      {
+        "channel": "A",
+        "user": "vinay singh",
+        "uploaded": 236,
+        "created": 114,
+        "published": 22
+      },
+      {
+        "channel": "F",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 352,
+        "created": 1413,
+        "published": 19
+      },
+      {
+        "channel": "E",
+        "user": "Kallol Pratim",
+        "uploaded": 417,
+        "created": 310,
+        "published": 12
+      },
+      {
+        "channel": "J",
+        "user": "vikas.s@moolya.com",
+        "uploaded": 428,
+        "created": 992,
+        "published": 12
+      },
+      {
+        "channel": "F",
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 471,
+        "created": 1041,
+        "published": 10
+      },
+      {
+        "channel": "C",
+        "user": "Arun J",
+        "uploaded": 264,
+        "created": 11,
+        "published": 14
+      },
+      {
+        "channel": "Q",
+        "user": "Subhash (moolya)",
+        "uploaded": 134,
+        "created": 1427,
+        "published": 16
+      },
+      {
+        "channel": "G",
+        "user": "Subhash (moolya)",
+        "uploaded": 143,
+        "created": 2013,
+        "published": 27
+      },
+      {
+        "channel": "F",
+        "user": "Sandeep Belaki",
+        "uploaded": 18,
+        "created": 729,
+        "published": 18
+      },
+      {
+        "channel": "D",
+        "user": "sukhleen",
+        "uploaded": 230,
+        "created": 1301,
+        "published": 3
+      },
+      {
+        "channel": "C",
+        "user": "Adarsh (Frammer)",
+        "uploaded": 133,
+        "created": 1376,
+        "published": 21
+      },
+      {
+        "channel": "A",
+        "user": "Safdar",
+        "uploaded": 113,
+        "created": 2036,
+        "published": 21
+      },
+      {
+        "channel": "L",
+        "user": "Nitesh",
+        "uploaded": 138,
+        "created": 540,
+        "published": 36
+      },
+      {
+        "channel": "D",
+        "user": "Nitesh",
+        "uploaded": 124,
+        "created": 76,
+        "published": 33
+      },
+      {
+        "channel": "C",
+        "user": "Dheeraj Pareek(QA theveritycorp.com)",
+        "uploaded": 203,
+        "created": 23,
+        "published": 32
+      },
+      {
+        "channel": "D",
+        "user": "Abhishek Sri",
+        "uploaded": 60,
+        "created": 1038,
+        "published": 32
+      },
+      {
+        "channel": "F",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 249,
+        "created": 675,
+        "published": 11
+      },
+      {
+        "channel": "H",
+        "user": "Neha",
+        "uploaded": 297,
+        "created": 171,
+        "published": 1
+      },
+      {
+        "channel": "A",
+        "user": "Richa",
+        "uploaded": 12,
+        "created": 1892,
+        "published": 27
+      },
+      {
+        "channel": "N",
+        "user": "QA-Purushottam",
+        "uploaded": 395,
+        "created": 488,
+        "published": 9
+      },
+      {
+        "channel": "C",
+        "user": "Test User",
+        "uploaded": 254,
+        "created": 1485,
+        "published": 21
+      },
+      {
+        "channel": "F",
+        "user": "Alok Rai",
+        "uploaded": 84,
+        "created": 756,
+        "published": 16
+      },
+      {
+        "channel": "A",
+        "user": "QA-Amit",
+        "uploaded": 457,
+        "created": 154,
+        "published": 25
+      },
+      {
+        "channel": "G",
+        "user": "Alok Rai",
+        "uploaded": 19,
+        "created": 256,
+        "published": 2
+      },
+      {
+        "channel": "J",
+        "user": "Prithviraj",
+        "uploaded": 49,
+        "created": 1779,
+        "published": 6
+      },
+      {
+        "channel": "K",
+        "user": "Subhash (moolya)",
+        "uploaded": 163,
+        "created": 673,
+        "published": 7
+      },
+      {
+        "channel": "K",
+        "user": "Abhishek Sri",
+        "uploaded": 91,
+        "created": 672,
+        "published": 19
+      },
+      {
+        "channel": "D",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 87,
+        "created": 1472,
+        "published": 11
+      },
+      {
+        "channel": "E",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 68,
+        "created": 258,
+        "published": 34
+      },
+      {
+        "channel": "E",
+        "user": "Neha",
+        "uploaded": 36,
+        "created": 306,
+        "published": 16
+      },
+      {
+        "channel": "B",
+        "user": "Safdar",
+        "uploaded": 252,
+        "created": 1118,
+        "published": 27
+      },
+      {
+        "channel": "D",
+        "user": "Alok Rai",
+        "uploaded": 251,
+        "created": 245,
+        "published": 9
+      },
+      {
+        "channel": "D",
+        "user": "Trivendra",
+        "uploaded": 139,
+        "created": 1658,
+        "published": 21
+      },
+      {
+        "channel": "F",
+        "user": "QA-Aniket",
+        "uploaded": 354,
+        "created": 186,
+        "published": 32
+      },
+      {
+        "channel": "E",
+        "user": "QA-Aniket",
+        "uploaded": 380,
+        "created": 1797,
+        "published": 21
+      },
+      {
+        "channel": "F",
+        "user": "Nitesh",
+        "uploaded": 167,
+        "created": 924,
+        "published": 36
+      },
+      {
+        "channel": "E",
+        "user": "QA-Amit",
+        "uploaded": 53,
+        "created": 784,
+        "published": 12
+      },
+      {
+        "channel": "C",
+        "user": "swathi.bharadwaj@moolya.com",
+        "uploaded": 385,
+        "created": 1595,
+        "published": 26
+      },
+      {
+        "channel": "P",
+        "user": "Divyanshu Dutta Roy",
+        "uploaded": 177,
+        "created": 1360,
+        "published": 14
+      },
+      {
+        "channel": "A",
+        "user": "QA-Aniket",
+        "uploaded": 296,
+        "created": 340,
+        "published": 21
+      },
+      {
+        "channel": "F",
+        "user": "Arijit Chatterjee",
+        "uploaded": 300,
+        "created": 562,
+        "published": 29
+      },
+      {
+        "channel": "F",
+        "user": "Kawaljit Singh Bedi",
+        "uploaded": 358,
+        "created": 650,
+        "published": 36
+      },
+      {
+        "channel": "B",
+        "user": "Kallol Pratim",
+        "uploaded": 105,
+        "created": 1193,
+        "published": 33
+      },
+      {
+        "channel": "K",
+        "user": "Kallol Pratim",
+        "uploaded": 136,
+        "created": 68,
+        "published": 33
+      },
+      {
+        "channel": "J",
+        "user": "Abhishek Sri",
+        "uploaded": 189,
+        "created": 1583,
+        "published": 34
+      },
+      {
+        "channel": "P",
+        "user": "Subhash (moolya)",
+        "uploaded": 127,
+        "created": 1300,
+        "published": 18
+      },
+      {
+        "channel": "R",
+        "user": "Subhash (moolya)",
+        "uploaded": 341,
+        "created": 1122,
+        "published": 7
+      },
+      {
+        "channel": "J",
+        "user": "Subhash (moolya)",
+        "uploaded": 46,
+        "created": 915,
+        "published": 32
+      },
+      {
+        "channel": "L",
+        "user": "Sandeep Belaki",
+        "uploaded": 4,
+        "created": 460,
+        "published": 27
+      },
+      {
+        "channel": "J",
+        "user": "Subhesh",
+        "uploaded": 459,
+        "created": 843,
+        "published": 36
+      },
+      {
+        "channel": "E",
+        "user": "Nitesh",
+        "uploaded": 256,
+        "created": 573,
+        "published": 24
+      },
+      {
+        "channel": "E",
+        "user": "Richa",
+        "uploaded": 299,
+        "created": 118,
+        "published": 35
+      },
+      {
+        "channel": "F",
+        "user": "Chandan",
+        "uploaded": 149,
+        "created": 645,
+        "published": 16
+      },
+      {
+        "channel": "J",
+        "user": "Neha",
+        "uploaded": 293,
+        "created": 1478,
+        "published": 23
+      },
+      {
+        "channel": "G",
+        "user": "Trivendra",
+        "uploaded": 242,
+        "created": 1513,
+        "published": 20
+      },
+      {
+        "channel": "O",
+        "user": "QA-Purushottam",
+        "uploaded": 274,
+        "created": 2031,
+        "published": 1
+      },
+      {
+        "channel": "R",
+        "user": "vinay singh",
+        "uploaded": 207,
+        "created": 1031,
+        "published": 30
+      },
+      {
+        "channel": "A",
+        "user": "Auto Upload",
+        "uploaded": 414,
+        "created": 968,
+        "published": 32
+      },
+      {
+        "channel": "E",
+        "user": "parakh",
+        "uploaded": 114,
+        "created": 2010,
+        "published": 29
+      },
+      {
+        "channel": "F",
+        "user": "QA-Bhargavi",
+        "uploaded": 194,
+        "created": 1539,
+        "published": 11
+      },
+      {
+        "channel": "B",
+        "user": "Ashween",
+        "uploaded": 342,
+        "created": 1511,
+        "published": 11
+      },
+      {
+        "channel": "A",
+        "user": "parakh",
+        "uploaded": 169,
+        "created": 1048,
+        "published": 23
+      },
+      {
+        "channel": "L",
+        "user": "Harish",
+        "uploaded": 378,
+        "created": 654,
+        "published": 23
+      },
+      {
+        "channel": "G",
+        "user": "QA-Purushottam",
+        "uploaded": 81,
+        "created": 1954,
+        "published": 10
+      },
+      {
+        "channel": "N",
+        "user": "QA-Aniket",
+        "uploaded": 153,
+        "created": 554,
+        "published": 12
+      },
+      {
+        "channel": "A",
+        "user": "AB",
+        "uploaded": 140,
+        "created": 424,
+        "published": 26
+      },
+      {
+        "channel": "A",
+        "user": "Kallol Pratim",
+        "uploaded": 313,
+        "created": 292,
+        "published": 7
+      },
+      {
+        "channel": "H",
+        "user": "Sandeep Belaki",
+        "uploaded": 145,
+        "created": 1208,
+        "published": 9
+      },
+      {
+        "channel": "F",
+        "user": "Kallol Pratim",
+        "uploaded": 322,
+        "created": 430,
+        "published": 7
+      },
+      {
+        "channel": "H",
+        "user": "Alok Rai",
+        "uploaded": 121,
+        "created": 316,
+        "published": 19
+      },
+      {
+        "channel": "G",
+        "user": "Test User",
+        "uploaded": 251,
+        "created": 397,
+        "published": 7
+      },
+      {
+        "channel": "N",
+        "user": "Subhash (moolya)",
+        "uploaded": 342,
+        "created": 1347,
+        "published": 8
+      },
+      {
+        "channel": "H",
+        "user": "Shadab",
+        "uploaded": 386,
+        "created": 1588,
+        "published": 6
+      },
+      {
+        "channel": "N",
+        "user": "Sandeep Belaki",
+        "uploaded": 310,
+        "created": 595,
+        "published": 13
+      },
+      {
+        "channel": "J",
+        "user": "Abhishek",
+        "uploaded": 88,
+        "created": 1943,
+        "published": 27
+      },
+      {
+        "channel": "K",
+        "user": "Abhishek",
+        "uploaded": 474,
+        "created": 915,
+        "published": 1
+      },
+      {
+        "channel": "P",
+        "user": "Subhesh",
+        "uploaded": 57,
+        "created": 1255,
+        "published": 7
+      },
+      {
+        "channel": "F",
+        "user": "Shadab",
+        "uploaded": 491,
+        "created": 975,
+        "published": 12
+      },
+      {
+        "channel": "L",
+        "user": "Adarsh (Frammer)",
+        "uploaded": 62,
+        "created": 1075,
+        "published": 20
+      },
+      {
+        "channel": "N",
+        "user": "Subhesh",
+        "uploaded": 346,
+        "created": 1244,
+        "published": 27
+      },
+      {
+        "channel": "D",
+        "user": "Richa",
+        "uploaded": 307,
+        "created": 1451,
+        "published": 34
+      },
+      {
+        "channel": "N",
+        "user": "Neha",
+        "uploaded": 486,
+        "created": 1166,
+        "published": 22
+      },
+      {
+        "channel": "K",
+        "user": "Neha",
+        "uploaded": 472,
+        "created": 2028,
+        "published": 14
+      },
+      {
+        "channel": "D",
+        "user": "Vaibhav",
+        "uploaded": 381,
+        "created": 362,
+        "published": 1
+      },
+      {
+        "channel": "L",
+        "user": "Subhesh",
+        "uploaded": 279,
+        "created": 233,
+        "published": 11
+      },
+      {
+        "channel": "G",
+        "user": "Subhesh",
+        "uploaded": 71,
+        "created": 1731,
+        "published": 35
+      },
+      {
+        "channel": "D",
+        "user": "Dheerendra Kumar",
+        "uploaded": 8,
+        "created": 26,
+        "published": 2
+      },
+      {
+        "channel": "C",
+        "user": "Anamika Singh",
+        "uploaded": 365,
+        "created": 1494,
+        "published": 4
+      },
+      {
+        "channel": "C",
+        "user": "Sumit (Frammer)",
+        "uploaded": 420,
+        "created": 92,
+        "published": 2
+      },
+      {
+        "channel": "B",
+        "user": "Test User",
+        "uploaded": 93,
+        "created": 308,
+        "published": 18
+      },
+      {
+        "channel": "C",
+        "user": "Neha",
+        "uploaded": 372,
+        "created": 51,
+        "published": 1
+      },
+      {
+        "channel": "I",
+        "user": "Subhesh",
+        "uploaded": 338,
+        "created": 318,
+        "published": 36
+      },
+      {
+        "channel": "K",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 436,
+        "created": 1992,
+        "published": 16
+      },
+      {
+        "channel": "A",
+        "user": "Arijit Chatterjee",
+        "uploaded": 335,
+        "created": 180,
+        "published": 13
+      },
+      {
+        "channel": "A",
+        "user": "Dheerendra Kumar",
+        "uploaded": 151,
+        "created": 1592,
+        "published": 27
+      },
+      {
+        "channel": "F",
+        "user": "Prithviraj",
+        "uploaded": 491,
+        "created": 646,
+        "published": 26
+      },
+      {
+        "channel": "E",
+        "user": "Subhesh",
+        "uploaded": 404,
+        "created": 1961,
+        "published": 9
+      },
+      {
+        "channel": "E",
+        "user": "Anamika Singh",
+        "uploaded": 355,
+        "created": 1283,
+        "published": 2
+      },
+      {
+        "channel": "K",
+        "user": "Alok Rai",
+        "uploaded": 39,
+        "created": 2024,
+        "published": 35
+      },
+      {
+        "channel": "J",
+        "user": "Deepika Uniyal (QA testaing.com)",
+        "uploaded": 358,
+        "created": 335,
+        "published": 24
+      },
+      {
+        "channel": "D",
+        "user": "Abhishek",
+        "uploaded": 494,
+        "created": 1576,
+        "published": 21
+      }
+    ],
+    "language_pie": [
+      {
+        "name": "ar",
+        "value": 16927,
+        "color": "#EF4444"
+      },
+      {
+        "name": "en",
+        "value": 15619,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "mr",
+        "value": 14566
+      },
+      {
+        "name": "mix",
+        "value": 11741,
+        "color": "#10B981"
+      },
+      {
+        "name": "es",
+        "value": 8798,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "hi",
+        "value": 4919,
+        "color": "#06B6D4"
       }
     ]
   },
@@ -1274,56 +3516,40 @@
   },
   "dataset_sources": {
     "channel_platform": {
-      "filename": "channel_platform.csv",
-      "display_name": "channel_platform"
+      "filename": "channel-wise-publishing.csv",
+      "display_name": "channel-wise-publishing"
     },
     "channel_summary": {
-      "filename": "channel_summary.csv",
-      "display_name": "channel_summary"
+      "filename": "CLIENT 1 combined_data(2025-3-1-2026-2-28).csv",
+      "display_name": "CLIENT 1 combined_data(2025-3-1-2026-2-28)"
     },
     "channel_user": {
-      "filename": "channel_user.csv",
-      "display_name": "channel_user"
+      "filename": "combined_data(2025-3-1-2026-2-28) by channel and user.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by channel and user"
     },
     "input_type": {
-      "filename": "input_type.csv",
-      "display_name": "input_type"
+      "filename": "combined_data(2025-3-1-2026-2-28) by input type.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by input type"
     },
     "language": {
-      "filename": "language.csv",
-      "display_name": "language"
+      "filename": "combined_data(2025-3-1-2026-2-28) by language.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by language"
     },
     "output_type": {
-      "filename": "output_type.csv",
-      "display_name": "output_type"
+      "filename": "combined_data(2025-3-1-2026-2-28) by output type.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by output type"
     },
     "user_summary": {
-      "filename": "user_summary.csv",
-      "display_name": "user_summary"
+      "filename": "combined_data(2025-3-1-2026-2-28) by user.csv",
+      "display_name": "combined_data(2025-3-1-2026-2-28) by user"
     },
     "monthly": {
-      "filename": "monthly.csv",
-      "display_name": "monthly"
+      "filename": "monthly-chart.csv",
+      "display_name": "monthly-chart"
     },
-    "channel_user_supplement": {
-      "filename": "channel_user_supplement.csv",
-      "display_name": "channel_user_supplement"
-    },
-    "input_type_supplement": {
-      "filename": "input_type_supplement.csv",
-      "display_name": "input_type_supplement"
-    },
-    "language_supplement": {
-      "filename": "language_supplement.csv",
-      "display_name": "language_supplement"
-    },
-    "output_type_supplement": {
-      "filename": "output_type_supplement.csv",
-      "display_name": "output_type_supplement"
-    },
-    "user_summary_supplement": {
-      "filename": "user_summary_supplement.csv",
-      "display_name": "user_summary_supplement"
+    "video_list": {
+      "filename": "video_list_data_obfuscated.csv",
+      "display_name": "video_list_data_obfuscated"
     }
   }
 }
