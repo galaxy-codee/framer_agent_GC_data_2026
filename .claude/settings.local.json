@@ -54,7 +54,10 @@
       "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/rec_engine/engine.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''engine.py OK''\\)\")",
       "Bash(python -c \"import ast; ast.parse\\(open\\(''backend/rec_engine/prompts.py'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''prompts.py OK''\\)\")",
       "Bash(python -c \"import json; json.load\\(open\\(''backend/analytics/kpi_registry.json'', encoding=''utf-8''\\)\\); print\\(''kpi_registry.json OK''\\)\")",
-      "Bash(python -c \"import json; json.load\\(open\\(''backend/analytics/frontend_compute.json'', encoding=''utf-8''\\)\\); print\\(''frontend_compute.json OK''\\)\")"
+      "Bash(python -c \"import json; json.load\\(open\\(''backend/analytics/frontend_compute.json'', encoding=''utf-8''\\)\\); print\\(''frontend_compute.json OK''\\)\")",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(find C:UsersajsalOneDriveDesktopDocumentscodesgc26frammer_agent -type f -name *.json -path */data_open_frontend/json/*)"
     ]
   }
 }
