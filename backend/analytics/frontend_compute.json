@@ -22,7 +22,15 @@
     "uploaded_hours",
     "processed_hours",
     "published_hours",
-    "avg_upload_min"
+    "avg_upload_min",
+    "top_output_type",
+    "top_input_type",
+    "language_count",
+    "bottom_performing_channel",
+    "output_type_publish_rate",
+    "mom_upload_growth",
+    "peak_publish_month",
+    "top_platform"
   ],
 
   "charts": [

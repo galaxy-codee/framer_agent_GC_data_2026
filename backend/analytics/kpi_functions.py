@@ -512,6 +512,272 @@ def compute_avg_upload_duration(
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# CONTENT MIX KPIs
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_top_output_type(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Top Output Type - output type with highest created count.
+
+    Input:
+        datasets: {"output_type": DataFrame}
+        columns: {"output_type_name": "actual_col", "created_count": "actual_col"}
+
+    Defaults:
+        output_type_name -> "Output Type"
+        created_count -> "Created Count"
+
+    Output: String - output type name
+    Formula: output_type WHERE MAX(created_count)
+    """
+    df = get_df(datasets, "output_type")
+    name_col = get_col(columns, "output_type_name", "Output Type")
+    count_col = get_col(columns, "created_count", "Created Count")
+    if df is None or name_col not in df.columns or count_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[count_col] = pd.to_numeric(df[count_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[count_col].idxmax()
+    return str(df.loc[idx, name_col])
+
+
+def compute_top_input_type(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Top Input Type - input type with highest uploaded count.
+
+    Input:
+        datasets: {"input_type": DataFrame}
+        columns: {"input_type_name": "actual_col", "uploaded_count": "actual_col"}
+
+    Defaults:
+        input_type_name -> "Input Type"
+        uploaded_count -> "Uploaded Count"
+
+    Output: String - input type name
+    Formula: input_type WHERE MAX(uploaded_count)
+    """
+    df = get_df(datasets, "input_type")
+    name_col = get_col(columns, "input_type_name", "Input Type")
+    count_col = get_col(columns, "uploaded_count", "Uploaded Count")
+    if df is None or name_col not in df.columns or count_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[count_col] = pd.to_numeric(df[count_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[count_col].idxmax()
+    return str(df.loc[idx, name_col])
+
+
+def compute_language_count(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> int:
+    """
+    Language Count - number of distinct languages in the dataset.
+
+    Input:
+        datasets: {"channel_summary": DataFrame}
+        columns: {"language": "actual_col"}
+
+    Defaults:
+        language -> "Language"
+
+    Output: Integer - count of unique languages
+    Formula: COUNT_DISTINCT(language)
+    """
+    df = get_df(datasets, "channel_summary")
+    col = get_col(columns, "language", "Language")
+    if df is None or col not in df.columns:
+        return 0
+    return int(df[col].dropna().nunique())
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ADDITIONAL CONVERSION KPIs
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_bottom_performing_channel(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Lowest Performing Channel - channel with lowest publish rate (published/created).
+
+    Input:
+        datasets: {"channel_summary": DataFrame}
+        columns: {"channel_name": "actual_col", "published_count": "actual_col", "created_count": "actual_col"}
+
+    Defaults:
+        channel_name -> "Channel"
+        published_count -> "Published Count"
+        created_count -> "Created Count"
+
+    Output: String - "ChannelName (XX.XX%)"
+    Formula: channel WHERE MIN(published/created)
+    """
+    df = get_df(datasets, "channel_summary")
+    ch_col = get_col(columns, "channel_name", "Channel")
+    pub_col = get_col(columns, "published_count", "Published Count")
+    cr_col = get_col(columns, "created_count", "Created Count")
+    if df is None or ch_col not in df.columns or pub_col not in df.columns or cr_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[pub_col] = pd.to_numeric(df[pub_col], errors="coerce").fillna(0)
+    df[cr_col] = pd.to_numeric(df[cr_col], errors="coerce").fillna(0)
+    df = df[df[cr_col] > 0]
+    if df.empty:
+        return "N/A"
+    df["_rate"] = df[pub_col] / df[cr_col] * 100
+    idx = df["_rate"].idxmin()
+    return f"{df.loc[idx, ch_col]} ({df.loc[idx, '_rate']:.2f}%)"
+
+
+def compute_output_type_publish_rate(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Best Output Type Publish Rate - output type with highest published/created ratio.
+
+    Input:
+        datasets: {"output_type": DataFrame}
+        columns: {"output_type_name": "actual_col", "published_count": "actual_col", "created_count": "actual_col"}
+
+    Defaults:
+        output_type_name -> "Output Type"
+        published_count -> "Published Count"
+        created_count -> "Created Count"
+
+    Output: String - "TypeName (XX.XX%)"
+    Formula: MAX(published/created) by output_type
+    """
+    df = get_df(datasets, "output_type")
+    name_col = get_col(columns, "output_type_name", "Output Type")
+    pub_col = get_col(columns, "published_count", "Published Count")
+    cr_col = get_col(columns, "created_count", "Created Count")
+    if df is None or name_col not in df.columns or pub_col not in df.columns or cr_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[pub_col] = pd.to_numeric(df[pub_col], errors="coerce").fillna(0)
+    df[cr_col] = pd.to_numeric(df[cr_col], errors="coerce").fillna(0)
+    df = df[df[cr_col] > 0]
+    if df.empty:
+        return "N/A"
+    df["_rate"] = df[pub_col] / df[cr_col] * 100
+    idx = df["_rate"].idxmax()
+    return f"{df.loc[idx, name_col]} ({df.loc[idx, '_rate']:.2f}%)"
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# GROWTH KPIs
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_mom_upload_growth(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> float:
+    """
+    Month-over-Month Upload Growth - percentage change between last two months.
+
+    Input:
+        datasets: {"monthly": DataFrame}
+        columns: {"monthly_uploaded": "actual_col"}
+
+    Defaults:
+        monthly_uploaded -> "Total Uploaded"
+
+    Output: Float - percentage growth
+    Formula: ((last_month - prev_month) / prev_month) * 100
+    """
+    df = get_df(datasets, "monthly")
+    col = get_col(columns, "monthly_uploaded", "Total Uploaded")
+    if df is None or col not in df.columns or len(df) < 2:
+        return 0.0
+    vals = pd.to_numeric(df[col], errors="coerce").fillna(0).tolist()
+    last = vals[-1]
+    prev = vals[-2]
+    if prev == 0:
+        return 0.0
+    return round(((last - prev) / prev) * 100, 2)
+
+
+def compute_peak_publish_month(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Peak Publish Month - month with the highest number of published clips.
+
+    Input:
+        datasets: {"monthly": DataFrame}
+        columns: {"month_label": "actual_col", "monthly_published": "actual_col"}
+
+    Defaults:
+        month_label -> "Month"
+        monthly_published -> "Total Published"
+
+    Output: String - month label
+    Formula: month WHERE MAX(published)
+    """
+    df = get_df(datasets, "monthly")
+    month_col = get_col(columns, "month_label", "Month")
+    pub_col = get_col(columns, "monthly_published", "Total Published")
+    if df is None or month_col not in df.columns or pub_col not in df.columns:
+        return "N/A"
+    df = df.copy()
+    df[pub_col] = pd.to_numeric(df[pub_col], errors="coerce").fillna(0)
+    if df.empty:
+        return "N/A"
+    idx = df[pub_col].idxmax()
+    return str(df.loc[idx, month_col])
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PLATFORM KPIs
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def compute_top_platform(
+    datasets: Dict[str, pd.DataFrame],
+    columns: Dict[str, str] = None
+) -> str:
+    """
+    Top Platform - platform with the highest total published count.
+
+    Input:
+        datasets: {"channel_platform": DataFrame}
+        columns: {"channel_name": "actual_col"}
+
+    The channel_platform dataset has channel_name + one column per platform.
+    We sum each platform column and return the one with the highest total.
+
+    Output: String - "PlatformName (count)"
+    Formula: platform WHERE MAX(count)
+    """
+    df = get_df(datasets, "channel_platform")
+    if df is None or df.empty:
+        return "N/A"
+    ch_col = get_col(columns, "channel_name", "Channel")
+    # Sum all numeric columns except channel_name
+    numeric_cols = [c for c in df.columns if c != ch_col]
+    totals = {}
+    for c in numeric_cols:
+        totals[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).sum()
+    if not totals:
+        return "N/A"
+    best = max(totals, key=totals.get)
+    return f"{best} ({int(totals[best])})"
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # KPI FUNCTION REGISTRY
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -537,6 +803,22 @@ KPI_FUNCTION_REGISTRY: Dict[str, Callable] = {
     "compute_processed_hours": compute_processed_hours,
     "compute_published_hours": compute_published_hours,
     "compute_avg_upload_duration": compute_avg_upload_duration,
+
+    # Content Mix KPIs
+    "compute_top_output_type": compute_top_output_type,
+    "compute_top_input_type": compute_top_input_type,
+    "compute_language_count": compute_language_count,
+
+    # Additional Conversion KPIs
+    "compute_bottom_performing_channel": compute_bottom_performing_channel,
+    "compute_output_type_publish_rate": compute_output_type_publish_rate,
+
+    # Growth KPIs
+    "compute_mom_upload_growth": compute_mom_upload_growth,
+    "compute_peak_publish_month": compute_peak_publish_month,
+
+    # Platform KPIs
+    "compute_top_platform": compute_top_platform,
 }
 
 

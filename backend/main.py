@@ -169,6 +169,14 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"⚠️ Analytics engine failed during startup: {e}")
 
+    # Generate recommendations in background (non-blocking)
+    try:
+        from rec_engine.engine import generate_recommendations
+        generate_recommendations(force=True)
+        logger.info("🎯 Recommendations generated on startup")
+    except Exception as e:
+        logger.warning(f"⚠️ Recommendation engine failed during startup: {e}")
+
     # Initialize in-memory dataset registry AFTER analytics pipeline
     # so it reads from dataset_paths.json (same data the dashboard uses)
     from dataset_registry import initialize_registry
@@ -661,6 +669,12 @@ async def upload_and_analyze(
         if mode == "merge":
             dashboard = get_engine().run(force=True)
             _reload_chat_registry()  # sync chat agent with new merged data
+            # Regenerate recommendations with new data
+            try:
+                from rec_engine.engine import generate_recommendations
+                generate_recommendations(force=True)
+            except Exception as e:
+                logger.warning(f"Recommendations regeneration failed after merge: {e}")
             return {
                 "success": True,
                 "mode": "merge",
@@ -952,6 +966,12 @@ async def refresh_analytics(force: bool = True):
     try:
         from analytics.analytics_engine import run_analytics
         result = run_analytics(force=force)
+        # Regenerate recommendations after analytics refresh
+        try:
+            from rec_engine.engine import generate_recommendations
+            generate_recommendations(force=True)
+        except Exception as e:
+            logger.warning(f"Recommendations regeneration failed after refresh: {e}")
         return {
             "status": "refreshed",
             "change_type": result.get("change_type", "unknown"),
@@ -961,6 +981,19 @@ async def refresh_analytics(force: bool = True):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ─── Recommendations Endpoint ─────────────────────────────────────────────────
+
+@app.get("/recommendations")
+async def get_recommendations(force: bool = False):
+    """Get LLM-generated strategic recommendations based on analytics data."""
+    try:
+        from rec_engine.engine import generate_recommendations
+        return generate_recommendations(force=force)
+    except Exception as e:
+        logger.error(f"Recommendations endpoint failed: {e}")
+        return {"error": str(e), "recommendations": [], "insights": []}
 
 
 # ─── Charts Endpoints ────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-03-20T22:54:17.008935",
+  "generated_at": "2026-03-21T00:11:05.326288",
   "from_cache": false,
   "change_type": "none",
   "metrics": [
@@ -184,6 +184,110 @@
       "dataset_sources": [
         "channel_summary"
       ]
+    },
+    {
+      "id": "top_output_type",
+      "name": "Top Output Type",
+      "value": "Key moments",
+      "formatted": "Key moments",
+      "category": "content_mix",
+      "description": "Output type with highest created count",
+      "unit": "",
+      "function": "compute_top_output_type",
+      "dataset_sources": [
+        "output_type"
+      ]
+    },
+    {
+      "id": "top_input_type",
+      "name": "Top Input Type",
+      "value": "interview",
+      "formatted": "interview",
+      "category": "content_mix",
+      "description": "Input type with highest uploaded count",
+      "unit": "",
+      "function": "compute_top_input_type",
+      "dataset_sources": [
+        "input_type"
+      ]
+    },
+    {
+      "id": "language_count",
+      "name": "Language Count",
+      "value": 0,
+      "formatted": "0",
+      "category": "content_mix",
+      "description": "Number of distinct languages across channels",
+      "unit": "languages",
+      "function": "compute_language_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "bottom_performing_channel",
+      "name": "Lowest Channel",
+      "value": "D (0.00%)",
+      "formatted": "D (0.00%)",
+      "category": "conversion",
+      "description": "Channel with lowest publish rate",
+      "unit": "",
+      "function": "compute_bottom_performing_channel",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "output_type_publish_rate",
+      "name": "Best Output Publish Rate",
+      "value": "Key Moments (2.66%)",
+      "formatted": "Key Moments (2.66%)",
+      "category": "conversion",
+      "description": "Output type with highest publish rate",
+      "unit": "",
+      "function": "compute_output_type_publish_rate",
+      "dataset_sources": [
+        "output_type"
+      ]
+    },
+    {
+      "id": "mom_upload_growth",
+      "name": "MoM Upload Growth",
+      "value": -33.82,
+      "formatted": "-33.82%",
+      "category": "growth",
+      "description": "Month-over-month upload growth percentage",
+      "unit": "percent",
+      "function": "compute_mom_upload_growth",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "peak_publish_month",
+      "name": "Peak Publish Month",
+      "value": "Apr, 2025",
+      "formatted": "Apr, 2025",
+      "category": "growth",
+      "description": "Month with highest publish volume",
+      "unit": "",
+      "function": "compute_peak_publish_month",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "top_platform",
+      "name": "Top Platform",
+      "value": "youtube_count (70)",
+      "formatted": "youtube_count (70)",
+      "category": "platform",
+      "description": "Platform with highest total published count",
+      "unit": "",
+      "function": "compute_top_platform",
+      "dataset_sources": [
+        "channel_platform"
+      ]
     }
   ],
   "by_category": {
@@ -279,6 +383,32 @@
         "function": "compute_top_performing_channel",
         "dataset_sources": [
           "channel_summary"
+        ]
+      },
+      {
+        "id": "bottom_performing_channel",
+        "name": "Lowest Channel",
+        "value": "D (0.00%)",
+        "formatted": "D (0.00%)",
+        "category": "conversion",
+        "description": "Channel with lowest publish rate",
+        "unit": "",
+        "function": "compute_bottom_performing_channel",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "output_type_publish_rate",
+        "name": "Best Output Publish Rate",
+        "value": "Key Moments (2.66%)",
+        "formatted": "Key Moments (2.66%)",
+        "category": "conversion",
+        "description": "Output type with highest publish rate",
+        "unit": "",
+        "function": "compute_output_type_publish_rate",
+        "dataset_sources": [
+          "output_type"
         ]
       }
     ],
@@ -376,9 +506,93 @@
           "channel_summary"
         ]
       }
+    ],
+    "content_mix": [
+      {
+        "id": "top_output_type",
+        "name": "Top Output Type",
+        "value": "Key moments",
+        "formatted": "Key moments",
+        "category": "content_mix",
+        "description": "Output type with highest created count",
+        "unit": "",
+        "function": "compute_top_output_type",
+        "dataset_sources": [
+          "output_type"
+        ]
+      },
+      {
+        "id": "top_input_type",
+        "name": "Top Input Type",
+        "value": "interview",
+        "formatted": "interview",
+        "category": "content_mix",
+        "description": "Input type with highest uploaded count",
+        "unit": "",
+        "function": "compute_top_input_type",
+        "dataset_sources": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "language_count",
+        "name": "Language Count",
+        "value": 0,
+        "formatted": "0",
+        "category": "content_mix",
+        "description": "Number of distinct languages across channels",
+        "unit": "languages",
+        "function": "compute_language_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      }
+    ],
+    "growth": [
+      {
+        "id": "mom_upload_growth",
+        "name": "MoM Upload Growth",
+        "value": -33.82,
+        "formatted": "-33.82%",
+        "category": "growth",
+        "description": "Month-over-month upload growth percentage",
+        "unit": "percent",
+        "function": "compute_mom_upload_growth",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "peak_publish_month",
+        "name": "Peak Publish Month",
+        "value": "Apr, 2025",
+        "formatted": "Apr, 2025",
+        "category": "growth",
+        "description": "Month with highest publish volume",
+        "unit": "",
+        "function": "compute_peak_publish_month",
+        "dataset_sources": [
+          "monthly"
+        ]
+      }
+    ],
+    "platform": [
+      {
+        "id": "top_platform",
+        "name": "Top Platform",
+        "value": "youtube_count (70)",
+        "formatted": "youtube_count (70)",
+        "category": "platform",
+        "description": "Platform with highest total published count",
+        "unit": "",
+        "function": "compute_top_platform",
+        "dataset_sources": [
+          "channel_platform"
+        ]
+      }
     ]
   },
-  "count": 14,
+  "count": 22,
   "chart_data": {
     "monthly_trends": [
       {
@@ -1102,10 +1316,6 @@
     "language_supplement": {
       "filename": "language_supplement.csv",
       "display_name": "language_supplement"
-    },
-    "monthly_supplement": {
-      "filename": "monthly_supplement.csv",
-      "display_name": "monthly_supplement"
     },
     "output_type_supplement": {
       "filename": "output_type_supplement.csv",

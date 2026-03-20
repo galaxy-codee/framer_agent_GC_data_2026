@@ -418,6 +418,143 @@
         "description": "Average duration per video in minutes"
       },
       "formula": "(SUM(parse_duration(uploaded_duration)) / SUM(uploaded_count)) / 60"
+    },
+    {
+      "id": "top_output_type",
+      "name": "Top Output Type",
+      "description": "Output type with highest created count",
+      "category": "content_mix",
+      "function": "compute_top_output_type",
+      "format": "{}",
+      "input": {
+        "datasets": ["output_type"],
+        "columns": {
+          "output_type_name": { "description": "Output type identifier", "default": "Output Type", "dtype": "categorical" },
+          "created_count": { "description": "Count of clips created", "default": "Created Count", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "string", "description": "Output type name with highest count" },
+      "formula": "output_type WHERE MAX(created_count)"
+    },
+    {
+      "id": "top_input_type",
+      "name": "Top Input Type",
+      "description": "Input type with highest uploaded count",
+      "category": "content_mix",
+      "function": "compute_top_input_type",
+      "format": "{}",
+      "input": {
+        "datasets": ["input_type"],
+        "columns": {
+          "input_type_name": { "description": "Input type identifier", "default": "Input Type", "dtype": "categorical" },
+          "uploaded_count": { "description": "Count of uploads", "default": "Uploaded Count", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "string", "description": "Input type name with highest count" },
+      "formula": "input_type WHERE MAX(uploaded_count)"
+    },
+    {
+      "id": "language_count",
+      "name": "Language Count",
+      "description": "Number of distinct languages across channels",
+      "category": "content_mix",
+      "function": "compute_language_count",
+      "format": "{}",
+      "unit": "languages",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "language": { "description": "Language column", "default": "Language", "dtype": "categorical" }
+        }
+      },
+      "output": { "type": "integer", "description": "Count of unique languages" },
+      "formula": "COUNT_DISTINCT(language)"
+    },
+    {
+      "id": "bottom_performing_channel",
+      "name": "Lowest Channel",
+      "description": "Channel with lowest publish rate",
+      "category": "conversion",
+      "function": "compute_bottom_performing_channel",
+      "format": "{}",
+      "input": {
+        "datasets": ["channel_summary"],
+        "columns": {
+          "channel_name": { "description": "Channel identifier", "default": "Channel", "dtype": "categorical" },
+          "created_count": { "description": "Count of clips created", "default": "Created Count", "dtype": "numeric" },
+          "published_count": { "description": "Count of clips published", "default": "Published Count", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "string", "format": "ChannelName (XX.XX%)", "description": "Channel name with its publish rate" },
+      "formula": "channel WHERE MIN(published/created)"
+    },
+    {
+      "id": "output_type_publish_rate",
+      "name": "Best Output Publish Rate",
+      "description": "Output type with highest publish rate",
+      "category": "conversion",
+      "function": "compute_output_type_publish_rate",
+      "format": "{}",
+      "input": {
+        "datasets": ["output_type"],
+        "columns": {
+          "output_type_name": { "description": "Output type identifier", "default": "Output Type", "dtype": "categorical" },
+          "published_count": { "description": "Count published", "default": "Published Count", "dtype": "numeric" },
+          "created_count": { "description": "Count created", "default": "Created Count", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "string", "format": "TypeName (XX.XX%)", "description": "Output type with best publish rate" },
+      "formula": "MAX(published/created) by output_type"
+    },
+    {
+      "id": "mom_upload_growth",
+      "name": "MoM Upload Growth",
+      "description": "Month-over-month upload growth percentage",
+      "category": "growth",
+      "function": "compute_mom_upload_growth",
+      "format": "{:.2f}%",
+      "unit": "percent",
+      "input": {
+        "datasets": ["monthly"],
+        "columns": {
+          "monthly_uploaded": { "description": "Monthly upload count", "default": "Total Uploaded", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "float", "description": "Percentage growth between last two months" },
+      "formula": "((last_month - prev_month) / prev_month) * 100"
+    },
+    {
+      "id": "peak_publish_month",
+      "name": "Peak Publish Month",
+      "description": "Month with highest publish volume",
+      "category": "growth",
+      "function": "compute_peak_publish_month",
+      "format": "{}",
+      "input": {
+        "datasets": ["monthly"],
+        "columns": {
+          "month_label": { "description": "Month identifier", "default": "Month", "dtype": "categorical" },
+          "monthly_published": { "description": "Total published in that month", "default": "Total Published", "dtype": "numeric" }
+        }
+      },
+      "output": { "type": "string", "description": "Month label with highest publish count" },
+      "formula": "month WHERE MAX(published)"
+    },
+    {
+      "id": "top_platform",
+      "name": "Top Platform",
+      "description": "Platform with highest total published count",
+      "category": "platform",
+      "function": "compute_top_platform",
+      "format": "{}",
+      "input": {
+        "datasets": ["channel_platform"],
+        "columns": {
+          "channel_name": { "description": "Channel identifier to exclude", "default": "Channel", "dtype": "categorical" }
+        }
+      },
+      "output": { "type": "string", "format": "PlatformName (count)", "description": "Top platform with its count" },
+      "formula": "platform WHERE MAX(count)"
     }
   ],
 

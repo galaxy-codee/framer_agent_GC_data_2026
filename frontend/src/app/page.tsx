@@ -15,6 +15,7 @@ import {
   Legend, ResponsiveContainer, RadialBarChart, RadialBar,
   ComposedChart, Treemap
 } from 'recharts';
+import RecommendationsTab from '../components/dashboard/RecommendationsTab';
 
 // ─── API Configuration ───────────────────────────────────────────────────────
 const API_BASE = 'http://localhost:8000';
@@ -28,6 +29,14 @@ const KPI_DISPLAY_CONFIG: Record<string, { icon: any; color: string; unit: strin
   'publish_rate':      { icon: Target,   color: 'from-amber-500 to-orange-600',  unit: 'conversion' },
   'amplification_ratio': { icon: Zap,    color: 'from-purple-500 to-pink-600',   unit: 'ratio' },
   'process_rate':      { icon: Layers,   color: 'from-indigo-500 to-purple-600', unit: 'per upload' },
+  'top_output_type':   { icon: FileVideo, color: 'from-violet-500 to-purple-600', unit: '' },
+  'top_input_type':    { icon: Upload,   color: 'from-teal-500 to-cyan-600',    unit: '' },
+  'language_count':    { icon: BarChart3, color: 'from-pink-500 to-rose-600',    unit: 'languages' },
+  'bottom_performing_channel': { icon: ArrowDownRight, color: 'from-red-500 to-orange-600', unit: '' },
+  'output_type_publish_rate':  { icon: Target, color: 'from-emerald-500 to-green-600', unit: '' },
+  'mom_upload_growth': { icon: TrendingUp, color: 'from-sky-500 to-blue-600',   unit: 'growth' },
+  'peak_publish_month':{ icon: ArrowUpRight, color: 'from-amber-500 to-yellow-600', unit: '' },
+  'top_platform':      { icon: Share2,   color: 'from-fuchsia-500 to-pink-600', unit: '' },
 };
 
 const DURATION_ICON_MAP: Record<string, any> = {
@@ -120,6 +129,7 @@ function useAnalyticsDashboard() {
   const [standaloneFilenames, setStandaloneFilenames] = useState<string[]>([]);
   const [standaloneRoles, setStandaloneRoles] = useState<string[]>([]);
   const [datasetSources, setDatasetSources] = useState<Record<string, { filename: string; display_name: string }>>({});
+  const [secondaryKpis, setSecondaryKpis] = useState<any[]>([]);
 
   useEffect(() => {
     // Try backend API first (checks for dataset changes on each call),
@@ -176,6 +186,19 @@ function useAnalyticsDashboard() {
           { name: 'Distinct Users', value: usM?.value ?? 45, icon: Users, color: '#06B6D4' },
         ]);
 
+        // ─── Secondary KPIs (content_mix, growth, platform) ────────
+        const secIds = ['top_output_type', 'top_input_type', 'language_count', 'bottom_performing_channel',
+                        'output_type_publish_rate', 'mom_upload_growth', 'peak_publish_month', 'top_platform'];
+        const secKpis = secIds
+          .map(id => {
+            const m = metrics.find((x: any) => x.id === id);
+            if (!m) return null;
+            const cfg = KPI_DISPLAY_CONFIG[id] || { icon: Activity, color: 'from-gray-500 to-gray-600', unit: '' };
+            return { id, name: m.name, value: m.value, formatted: m.formatted, unit: cfg.unit, icon: cfg.icon, color: cfg.color };
+          })
+          .filter(Boolean);
+        setSecondaryKpis(secKpis);
+
         // ─── Chart Data ────────────────────────────────────────────
         if (chartData.monthly_trends?.length) setMonthlyData(chartData.monthly_trends);
         if (chartData.channel_performance?.length) setChannelData(chartData.channel_performance);
@@ -206,13 +229,14 @@ function useAnalyticsDashboard() {
   }, []);
 
   return { EXECUTIVE_KPIS: executiveKpis, DURATION_KPIS: durationKpis, ENTITY_KPIS: entityKpis,
+           SECONDARY_KPIS: secondaryKpis,
            MONTHLY_DATA: monthlyData, CHANNEL_DATA: channelData, OUTPUT_TYPE_DATA: outputTypeData,
            INPUT_TYPE_DATA: inputTypeData, FUNNEL_DATA: funnelData, PLATFORM_DATA: platformData,
            dataSource, standaloneMode, standaloneFilenames, standaloneRoles, datasetSources };
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-type TabType = 'overview' | 'analytics' | 'data';
+type TabType = 'overview' | 'analytics' | 'data' | 'recommendations';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -1439,9 +1463,9 @@ export default function Home() {
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
   // Load analytics data from pipeline JSON (falls back to hardcoded if not found)
-  const { EXECUTIVE_KPIS, DURATION_KPIS, ENTITY_KPIS, MONTHLY_DATA, CHANNEL_DATA,
-          OUTPUT_TYPE_DATA, INPUT_TYPE_DATA, FUNNEL_DATA, PLATFORM_DATA, dataSource,
-          standaloneMode, standaloneFilenames, standaloneRoles, datasetSources } = useAnalyticsDashboard();
+  const { EXECUTIVE_KPIS, DURATION_KPIS, ENTITY_KPIS, SECONDARY_KPIS,
+          MONTHLY_DATA, CHANNEL_DATA, OUTPUT_TYPE_DATA, INPUT_TYPE_DATA, FUNNEL_DATA, PLATFORM_DATA,
+          dataSource, standaloneMode, standaloneFilenames, standaloneRoles, datasetSources } = useAnalyticsDashboard();
 
   const handleRestoreMainDashboard = async () => {
     try {
@@ -1472,6 +1496,7 @@ export default function Home() {
     { id: 'overview' as const, label: 'Overview', icon: TrendingUp },
     { id: 'analytics' as const, label: 'Analytics', icon: BarChart3, badge: dynamicCharts.length > 0 ? dynamicCharts.length : undefined },
     { id: 'data' as const, label: 'Data Explorer', icon: Database },
+    { id: 'recommendations' as const, label: 'Recommendations', icon: Sparkles },
   ];
 
   return (
@@ -1631,6 +1656,34 @@ export default function Home() {
                     <KPICard key={kpi.id} kpi={kpi} index={i} />
                   ))}
                 </div>
+
+                {/* Secondary KPIs (Content Mix, Growth, Platform) */}
+                {SECONDARY_KPIS.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+                    {SECONDARY_KPIS.map((kpi: any, i: number) => {
+                      const Icon = kpi.icon || Activity;
+                      return (
+                        <motion.div
+                          key={kpi.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.03 }}
+                          className="rounded-xl bg-gray-900/80 border border-white/5 p-3 hover:border-indigo-500/30 transition-all"
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <div className={`w-6 h-6 rounded-lg bg-gradient-to-br ${kpi.color} flex items-center justify-center`}>
+                              <Icon className="w-3 h-3 text-white" />
+                            </div>
+                            <span className="text-[10px] text-gray-500 font-medium truncate">{kpi.name}</span>
+                          </div>
+                          <p className="text-sm font-semibold text-white truncate" title={String(kpi.formatted || kpi.value)}>
+                            {kpi.formatted || kpi.value}
+                          </p>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Charts Row 1 */}
                 <div className="grid lg:grid-cols-2 gap-6">
@@ -1860,6 +1913,30 @@ export default function Home() {
                 exit={{ opacity: 0 }}
               >
                 <DataExplorerTab />
+              </motion.div>
+            )}
+
+            {/* ═══ RECOMMENDATIONS TAB ═══ */}
+            {activeTab === 'recommendations' && (
+              <motion.div
+                key="recommendations"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+              >
+                <div className="text-center mb-8">
+                  <motion.h2
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-4xl font-bold text-white mb-3"
+                  >
+                    AI Recommendations
+                  </motion.h2>
+                  <p className="text-gray-400 max-w-2xl mx-auto">
+                    Strategic insights and actionable recommendations generated by AI analysis of your content analytics data.
+                  </p>
+                </div>
+                <RecommendationsTab />
               </motion.div>
             )}
           </AnimatePresence>
