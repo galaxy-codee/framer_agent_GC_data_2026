@@ -19,6 +19,7 @@ _project_dir = _agent_dir.parent
 sys.path.insert(0, str(_project_dir))
 
 from dotenv import load_dotenv
+from groq import Groq
 
 # Load environment variables from .env file
 env_path = _agent_dir / ".env"
@@ -28,7 +29,7 @@ else:
     load_dotenv(_project_dir / ".env", override=True)
 
 # Import config to set up logging
-from frammer_agent.config import setup_logging, LOG_FILE
+from gc26.config import setup_logging, LOG_FILE, GROQ_API_KEY
 
 # Set up logger
 logger = logging.getLogger("frammer.api")
@@ -48,6 +49,7 @@ CHART_CATEGORIES = {}
 # Lazy imports for optional modules
 _bootstrap_imported = False
 _registry_imported = False
+_groq_stt_client: Optional[Groq] = None
 
 def _import_modules():
     """Lazy import of heavy modules."""
@@ -219,6 +221,10 @@ class ChatResponse(BaseModel):
     suggestions: List[str] = []
 
 
+class SpeechChatResponse(ChatResponse):
+    transcript: str
+
+
 class DatasetInfo(BaseModel):
     id: int
     name: str
@@ -234,6 +240,110 @@ class MetricInfo(BaseModel):
     category: str
 
 
+# ─── Groq Speech-to-Text Helpers ────────────────────────────────────────────
+
+def _get_groq_client() -> Groq:
+    """Lazily initialize Groq client for speech transcription."""
+    global _groq_stt_client
+    if _groq_stt_client is None:
+        if not GROQ_API_KEY:
+            raise RuntimeError("GROQ_API_KEY not set for speech transcription")
+        _groq_stt_client = Groq(api_key=GROQ_API_KEY)
+    return _groq_stt_client
+
+
+async def _transcribe_audio(file: UploadFile) -> str:
+    """Transcribe uploaded audio to text using Groq Whisper."""
+    contents = await file.read()
+    if not contents:
+        raise HTTPException(status_code=400, detail="Audio file is empty")
+
+    filename = file.filename or "audio.wav"
+
+    def _call_groq():
+        client = _get_groq_client()
+        return client.audio.transcriptions.create(
+            model="whisper-large-v3",
+            file=(filename, contents),
+            response_format="text",
+        )
+
+    try:
+        transcription = await asyncio.to_thread(_call_groq)
+    except Exception as e:
+        logger.error(f"Speech transcription failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Speech transcription failed")
+
+    text = transcription if isinstance(transcription, str) else getattr(transcription, "text", None)
+    if not text and hasattr(transcription, "output"):
+        text = transcription.output
+    if not text and isinstance(transcription, dict):
+        text = transcription.get("text")
+    if not text:
+        raise HTTPException(status_code=500, detail="Could not extract text from transcription response")
+
+    return text.strip()
+
+
+async def _handle_chat(message: str, session_id: Optional[str] = None) -> ChatResponse:
+    """Shared chat pipeline used by text and speech endpoints."""
+    session_id = session_id or str(uuid.uuid4())
+    logger.info(f"Chat request: {message[:100]}... (session: {session_id[:8]})")
+
+    from conversation_memory import get_session_memory
+    session_memory = get_session_memory(session_id)
+
+    # Get conversation context for the planner
+    conversation_context = session_memory.get_context_for_llm(include_last_n=5)
+
+    # Run planner with context
+    from planner import run_planner
+    result = run_planner(message, conversation_context=conversation_context)
+
+    # Extract key findings from result
+    key_findings = []
+    if result.get("answer"):
+        first_sentence = result["answer"].split('.')[0]
+        if len(first_sentence) > 10:
+            key_findings.append(first_sentence)
+
+    datasets_used = result.get("datasets_used", [])
+
+    charts_created = []
+    for artifact in result.get("artifacts", []):
+        if artifact.get("type") == "chart" and artifact.get("title"):
+            charts_created.append(artifact["title"])
+
+    # Store this turn in memory
+    session_memory.add_turn(
+        user_query=message,
+        assistant_response=result["answer"],
+        datasets_used=datasets_used,
+        charts_created=charts_created,
+        key_findings=key_findings,
+    )
+
+    # Generate smart follow-up suggestions based on context
+    suggestions = result.get("suggestions", [])
+    if not suggestions:
+        suggestions = _generate_followup_suggestions(
+            query=message,
+            datasets_used=datasets_used,
+            charts_created=charts_created,
+            session_memory=session_memory,
+        )
+
+    artifacts = result.get("artifacts", [])
+    logger.info(f"Response: {len(result['answer'])} chars, {len(artifacts)} artifacts")
+
+    return ChatResponse(
+        response=result["answer"],
+        session_id=session_id,
+        artifacts=artifacts,
+        suggestions=suggestions,
+    )
+
+
 # ─── Health Check ────────────────────────────────────────────────────────────
 
 @app.get("/health")
@@ -247,65 +357,35 @@ async def health_check():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     """Main chat endpoint — uses planner + conversation memory."""
-    session_id = request.session_id or str(uuid.uuid4())
-    logger.info(f"Chat request: {request.message[:100]}... (session: {session_id[:8]})")
-
     try:
-        from conversation_memory import get_session_memory
-        session_memory = get_session_memory(session_id)
-
-        # Get conversation context for the planner
-        conversation_context = session_memory.get_context_for_llm(include_last_n=5)
-
-        # Run planner with context
-        from planner import run_planner
-        result = run_planner(request.message, conversation_context=conversation_context)
-
-        # Extract key findings from result
-        key_findings = []
-        if result.get("answer"):
-            first_sentence = result["answer"].split('.')[0]
-            if len(first_sentence) > 10:
-                key_findings.append(first_sentence)
-
-        datasets_used = result.get("datasets_used", [])
-
-        charts_created = []
-        for artifact in result.get("artifacts", []):
-            if artifact.get("type") == "chart" and artifact.get("title"):
-                charts_created.append(artifact["title"])
-
-        # Store this turn in memory
-        session_memory.add_turn(
-            user_query=request.message,
-            assistant_response=result["answer"],
-            datasets_used=datasets_used,
-            charts_created=charts_created,
-            key_findings=key_findings,
-        )
-
-        # Generate smart follow-up suggestions based on context
-        suggestions = result.get("suggestions", [])
-        if not suggestions:
-            suggestions = _generate_followup_suggestions(
-                query=request.message,
-                datasets_used=datasets_used,
-                charts_created=charts_created,
-                session_memory=session_memory,
-            )
-
-        artifacts = result.get("artifacts", [])
-        logger.info(f"Response: {len(result['answer'])} chars, {len(artifacts)} artifacts")
-
-        return ChatResponse(
-            response=result["answer"],
-            session_id=session_id,
-            artifacts=artifacts,
-            suggestions=suggestions,
-        )
-
+        return await _handle_chat(request.message, request.session_id)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Chat error: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/speak", response_model=SpeechChatResponse)
+async def speak(
+    audio: UploadFile = File(...),
+    session_id: Optional[str] = None,
+):
+    """Transcribe speech to text with Groq Whisper, then run the chat pipeline."""
+    try:
+        transcript = await _transcribe_audio(audio)
+        chat_response = await _handle_chat(transcript, session_id)
+        return SpeechChatResponse(
+            transcript=transcript,
+            response=chat_response.response,
+            session_id=chat_response.session_id,
+            artifacts=chat_response.artifacts,
+            suggestions=chat_response.suggestions,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Speak endpoint error: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
 
 

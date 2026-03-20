@@ -112,5 +112,65 @@
     "method": "llm",
     "filename": "flagged_channels.csv",
     "classified_at": "2026-03-20T22:12:56.721210"
+  },
+  "ed8927c3a0e5ab19fa9fa5b826f53f7b3402b76d1287d0d221a30734eb20630b": {
+    "role": "monthly",
+    "method": "llm",
+    "filename": "month-wise-duration.csv",
+    "classified_at": "2026-03-21T01:49:27.038786"
+  },
+  "2b95c3786729d6af1ed49bd67689a485ba37bb2f83922be2c97e8c27e7506819": {
+    "role": "channel_summary",
+    "method": "llm",
+    "filename": "Q1_2026_team_performance.csv",
+    "classified_at": "2026-03-21T01:49:27.738733"
+  },
+  "f0fc7984aa0e54a62c964c7186df221d176049e4bb32e9af0dd7fa6681aa952d": {
+    "role": "channel_platform",
+    "method": "llm",
+    "filename": "test_channel_platform.csv",
+    "classified_at": "2026-03-21T01:49:28.504121"
+  },
+  "ff53ccedccaba234833509970959ee2ae63f0267a0ace0278f8b850bc7f7d912": {
+    "role": "channel_summary",
+    "method": "llm",
+    "filename": "test_channel_summary.csv",
+    "classified_at": "2026-03-21T01:49:29.184415"
+  },
+  "c9a2626de4adcb08dddaea2384c8f6dfecebc6c3590cf708edba99fa39464d8e": {
+    "role": "input_type",
+    "method": "llm",
+    "filename": "test_input_type.csv",
+    "classified_at": "2026-03-21T01:49:30.022643"
+  },
+  "01708fa1bc0960e5cdb7934aef67c6583271e6f39ad7fd12caec16801b928d89": {
+    "role": "language",
+    "method": "llm",
+    "filename": "test_language.csv",
+    "classified_at": "2026-03-21T01:49:30.712165"
+  },
+  "77734f9b782e4f6675232e7970bb2a678bf6e17eed61ab264f486bd254f004a3": {
+    "role": "monthly",
+    "method": "llm",
+    "filename": "test_monthly.csv",
+    "classified_at": "2026-03-21T01:49:31.700189"
+  },
+  "9c7a6c267e0e7914b105f97d232ede75c29637c00eb6e08bd7bc4c24ace5db0f": {
+    "role": "output_type",
+    "method": "llm",
+    "filename": "test_output_type.csv",
+    "classified_at": "2026-03-21T01:49:32.581382"
+  },
+  "4c4d2a8f1ea13c8411dfe05e62ed006d2f82d958a6dde7703a72fe44e506d387": {
+    "role": "channel_summary",
+    "method": "llm",
+    "filename": "test_user_summary.csv",
+    "classified_at": "2026-03-21T01:49:33.400395"
+  },
+  "8e69540a162c1d86b0ef01f788fd998bb84b1936da26245ed779cbc208e96b70": {
+    "role": null,
+    "method": "unclassified",
+    "filename": "video_list_data_obfuscated.csv",
+    "classified_at": "2026-03-21T01:49:34.220849"
   }
 }

@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BarChart3, Database, TrendingUp, X, Sparkles, Zap,
   Upload, Activity, Target, Layers, Clock, Users,
   ArrowUpRight, ArrowDownRight, ChevronRight, MessageSquare,
   Play, FileVideo, Share2, Timer, Trash2, RotateCcw,
-  GitMerge, FileText, AlertCircle, ArrowRight
+  GitMerge, FileText, AlertCircle, ArrowRight, Mic, Square
 } from 'lucide-react';
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -611,6 +611,107 @@ function ChatPanel({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
+  useEffect(() => {
+    return () => {
+      mediaRecorderRef.current?.stream.getTracks().forEach(t => t.stop());
+    };
+  }, []);
+
+  const sendVoiceMessage = async (audioBlob: Blob) => {
+    if (loading) return;
+    setLoading(true);
+    setMicError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('audio', audioBlob, 'speech.webm');
+      if (sessionId) formData.append('session_id', sessionId);
+
+      const res = await fetch(`${API_BASE}/speak`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error('API error');
+
+      const data = await res.json();
+      setSessionId(data.session_id);
+
+      const transcript = data.transcript || 'Voice message';
+      setMessages(prev => [...prev, { role: 'user', content: transcript }]);
+
+      if (data.artifacts && onAddChart) {
+        data.artifacts.forEach((artifact: any) => {
+          if (artifact.type === 'chart') {
+            onAddChart({
+              id: `chart_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              title: artifact.title || artifact.name || 'Agent Generated Chart',
+              type: artifact.chartType || artifact.type || 'bar',
+              data: artifact,
+              createdAt: new Date()
+            });
+          }
+        });
+      }
+
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: data.response,
+        artifacts: data.artifacts
+      }]);
+    } catch (error) {
+      setMicError('Voice request failed. Please check microphone permission and backend server.');
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: '⚠️ Sorry, I could not process your voice request. Ensure the backend is running and microphone access is allowed.'
+      }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startRecording = async () => {
+    if (loading || recording) return;
+    setMicError(null);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        audioChunksRef.current = [];
+        sendVoiceMessage(audioBlob);
+      };
+
+      recorder.start();
+      setRecording(true);
+    } catch (err) {
+      setMicError('Microphone access was blocked. Please enable it and try again.');
+      mediaRecorderRef.current?.stream.getTracks().forEach(t => t.stop());
+      setRecording(false);
+    }
+  };
+
+  const stopRecording = () => {
+    if (!recording) return;
+    setRecording(false);
+    mediaRecorderRef.current?.stop();
+  };
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
@@ -777,7 +878,7 @@ function ChatPanel({
 
             {/* Input */}
             <div className="p-5 border-t border-white/10 bg-gray-900/50">
-              <div className="flex gap-3">
+              <div className="flex gap-3 items-center">
                 <input
                   type="text"
                   value={input}
@@ -785,7 +886,20 @@ function ChatPanel({
                   onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && sendMessage()}
                   placeholder="Ask about your data..."
                   className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                  disabled={loading}
                 />
+                <button
+                  onClick={recording ? stopRecording : startRecording}
+                  disabled={loading}
+                  className={`p-3 rounded-xl border border-white/10 transition-all shadow-lg ${
+                    recording
+                      ? 'bg-red-600/80 hover:bg-red-600 text-white animate-pulse'
+                      : 'bg-gray-800 hover:bg-gray-700 text-gray-100'
+                  }`}
+                  title={recording ? 'Stop recording' : 'Record voice message'}
+                >
+                  {recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                </button>
                 <button
                   onClick={sendMessage}
                   disabled={loading || !input.trim()}
@@ -794,6 +908,12 @@ function ChatPanel({
                   Send
                 </button>
               </div>
+              {recording && (
+                <p className="text-xs text-amber-300 mt-2">Recording... speak now, then tap stop.</p>
+              )}
+              {micError && (
+                <p className="text-xs text-red-400 mt-2">{micError}</p>
+              )}
             </div>
           </motion.div>
         </>
