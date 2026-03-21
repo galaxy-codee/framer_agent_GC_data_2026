@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Self-signed cert on the backend — disable verification for this server-to-server call
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";
+
 const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://34.60.183.121";
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "https://34.60.183.121";
 
 async function proxy(
   request: NextRequest,

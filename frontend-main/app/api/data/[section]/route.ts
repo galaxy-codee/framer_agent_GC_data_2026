@@ -10,7 +10,7 @@ const SECTION_TO_VIEW: Record<string, string> = {
 };
 
 const BACKEND_BASE =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://34.60.183.121";
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "https://34.60.183.121";
 
 export async function GET(
   _request: Request,
