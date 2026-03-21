@@ -124,11 +124,6 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
 
   return (
     <div className="fade-up">
-      <div className="sig-block">
-        <p className="sig-line">{sig.a}</p>
-        <p className="sig-line">{sig.b}</p>
-      </div>
-
       <div className="sub-tabs">
         {SUB_TABS.map(([k, l]) => (
           <div key={k} className={`sub-tab${subView === k ? " active" : ""}`} onClick={() => setSubView(k)}>{l}</div>
@@ -138,24 +133,24 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
       {/* ── SUMMARY ── */}
       {subView === "summary" && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 24 }} className="stagger">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 28 }} className="stagger">
             {FLASHCARDS.map((card) => (
               <div
                 key={card.id}
                 className={`card ${card.accent} fade-up`}
-                style={{ padding: '20px 22px 18px', cursor: 'pointer', position: 'relative', overflow: 'hidden' }}
+                style={{ padding: '24px 26px 22px', cursor: 'pointer', position: 'relative', overflow: 'hidden' }}
                 onClick={() => onAskAI && onAskAI(card.label, { value: card.value, sub: card.sub })}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                  <div style={{ fontSize: 11, fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.22)', fontWeight: 400 }}>
+                  <div style={{ fontSize: 11.5, fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', fontWeight: 600 }}>
                     {card.label}
                   </div>
-                  <span style={{ fontSize: 13, opacity: 0.25 }}>{card.icon}</span>
+                  <span style={{ fontSize: 14, opacity: 0.45 }}>{card.icon}</span>
                 </div>
-                <div style={{ fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif', fontSize: 36, color: card.color, lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontFamily: 'var(--font-sans)', fontSize: 36, color: card.color, lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                   {card.value}
                 </div>
-                <div style={{ fontSize: 11.5, fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif', color: 'rgba(255,255,255,0.25)', marginTop: 10, lineHeight: 1.45, letterSpacing: '0.01em' }}>
+                <div style={{ fontSize: 12.5, fontFamily: 'var(--font-ui)', color: 'rgba(255,255,255,0.52)', marginTop: 10, lineHeight: 1.45, letterSpacing: '0.01em' }}>
                   {card.sub}
                 </div>
                 {card.spark && (
@@ -172,11 +167,11 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
             style={{
               display: "flex",
               gap: 0,
-              marginBottom: 20,
-              border: "1px solid var(--line)",
-              borderRadius: "var(--radius)",
+              marginBottom: 28,
+              border: "0.5px solid rgba(255,255,255,0.07)",
+              borderRadius: 13,
               overflow: "hidden",
-              background: "var(--bg2)",
+              background: "rgba(9,9,9,0.97)",
             }}
           >
             {data.contextStrip.map((s, i) => (
@@ -184,26 +179,26 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
                 key={i}
                 style={{
                   flex: 1,
-                  padding: "14px 20px",
-                  borderRight: i < 4 ? "1px solid var(--line-lt)" : "none",
+                  padding: "18px 24px",
+                  borderRight: i < 4 ? "0.5px solid rgba(255,255,255,0.06)" : "none",
                 }}
               >
                 <div
                   style={{
-                    fontSize: 11,
-                    fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                    letterSpacing: "0.06em",
+                    fontSize: 11.5,
+                    fontFamily: 'var(--font-mono)',
+                    letterSpacing: "0.08em",
                     textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.22)",
+                    color: "rgba(255,255,255,0.55)",
                     marginBottom: 8,
-                    fontWeight: 400,
+                    fontWeight: 600,
                   }}
                 >
                   {s.label}
                 </div>
                 <div
                   style={{
-                    fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
+                    fontFamily: 'var(--font-sans)',
                     fontSize: 20,
                     color: "var(--ink)",
                     lineHeight: 1,
@@ -216,9 +211,9 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
                 </div>
                 <div
                   style={{
-                    fontSize: 11.5,
-                    fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                    color: "rgba(255,255,255,0.25)",
+                    fontSize: 12.5,
+                    fontFamily: 'var(--font-ui)',
+                    color: "rgba(255,255,255,0.52)",
                     marginTop: 6,
                     lineHeight: 1.4,
                     letterSpacing: '0.01em',
@@ -237,27 +232,12 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
         <>
           <div className="smart-actions" style={{ marginBottom: 20 }}>
             <button className="action-chip danger" onClick={() => dash?.startInvestigation?.('pub_gap')}>⚑ Investigate publish gap</button>
-            <button className="action-chip" onClick={() => dash?.openCompare?.('channel', 'A', 'channel', 'D')}>⇔ Compare Ch-A vs Ch-D</button>
-            <button className="action-chip" onClick={() => dash?.openCompare?.('period', 'H1', 'period', 'H2')}>⇔ H1 vs H2 comparison</button>
           </div>
-          <div className="card" style={{ padding: "16px 18px" }}>
-            <div
-              style={{
-                fontSize: 11,
-                fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: "rgba(232,100,80,0.80)",
-                marginBottom: 12,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                borderBottom: "1px solid var(--line-lt)",
-                paddingBottom: 9,
-              }}
-            >
-              ⚡ STRATEGIC SIGNALS
+          <div className="card" style={{ padding: 0 }}>
+            <div className="card-head">
+              <span className="card-lbl" style={{ color: "rgba(232,100,80,0.75)" }}>⚡ Strategic Signals</span>
             </div>
+            <div style={{ padding: "16px 22px" }}>
             {data.strategicSignals.map((c) => (
               <div
                 key={c.k}
@@ -276,6 +256,7 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
                 <div className="c-stat">{c.stat}</div>
               </div>
             ))}
+            </div>
           </div>
         </>
       )}
@@ -283,65 +264,24 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
       {/* ── CHANNELS ── */}
       {subView === "channels" && (
         <>
-          <div className="card card-gold" style={{ padding: "16px 18px", marginBottom: 16 }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: 14,
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    color: "rgba(255,255,255,0.22)",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                  }}
-                >
-                  Monthly Upload vs Creation Volume
-                  <GraphActionButtons
-                    insightsOpen={!!insightsOpen.monthly}
-                    onToggleInsights={() => toggleInsights("monthly")}
-                    onAskAI={() =>
-                      onAskAI &&
-                      onAskAI("Monthly Upload vs Creation Volume", MONTHLY_DATA)
-                    }
-                  />
-                </div>
-                <div
-                  style={{
-                    fontSize: 11.5,
-                    color: "rgba(255,255,255,0.25)",
-                    fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                    marginTop: 2,
-                    letterSpacing: '0.01em',
-                  }}
-                >
-                  Mar 2025 – Feb 2026 · hover bars for details
-                </div>
+          <div className="card card-gold" style={{ padding: 0, marginBottom: 16 }}>
+            <div className="card-head">
+              <span className="card-lbl">Monthly Upload vs Creation Volume</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
+                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.28)", fontFamily: "var(--font-sans)", letterSpacing: "0.01em" }}>
+                  Mar 2025 – Feb 2026
+                </span>
+                <span style={{ fontSize: 11, color: "rgba(48,209,88,0.80)", background: "rgba(48,176,96,0.07)", padding: "3px 9px", borderRadius: 5, border: "0.5px solid rgba(48,176,96,0.18)", fontWeight: 400, fontFamily: "var(--font-sans)" }}>
+                  {data.monthlyChart.badge}
+                </span>
+                <GraphActionButtons
+                  insightsOpen={!!insightsOpen.monthly}
+                  onToggleInsights={() => toggleInsights("monthly")}
+                  onAskAI={() => onAskAI && onAskAI("Monthly Upload vs Creation Volume", MONTHLY_DATA)}
+                />
               </div>
-              <span
-                style={{
-                  fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif',
-                  fontSize: 11,
-                  color: "rgba(48,209,88,0.80)",
-                  background: "rgba(48,176,96,0.08)",
-                  padding: "3px 8px",
-                  borderRadius: 4,
-                  border: "0.5px solid rgba(48,176,96,0.18)",
-                  fontWeight: 400,
-                }}
-              >
-                {data.monthlyChart.badge}
-              </span>
             </div>
+            <div style={{ padding: "16px 22px 14px" }}>
             <GraphFlip
               flipped={!!insightsOpen.monthly}
               minHeight={280}
@@ -360,6 +300,7 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
               }
               back={<GraphInsights title="Monthly Upload vs Creation Volume" />}
             />
+            </div>
           </div>
 
           <div className="card" style={{ padding: 0 }}>
@@ -409,11 +350,9 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
       {/* ── CONTENT MIX ── */}
       {subView === "content_mix" && (
         <div className="g2">
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: 11, fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif', letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(255,255,255,0.22)", marginBottom: 10, fontWeight: 400 }}>
-              Content Status Split
-            </div>
-            <div style={{ marginBottom: 10, display: "flex", justifyContent: "flex-end" }}>
+          <div className="card" style={{ padding: 0 }}>
+            <div className="card-head">
+              <span className="card-lbl">Content Status Split</span>
               <GraphActionButtons
                 insightsOpen={!!insightsOpen.status}
                 onToggleInsights={() => toggleInsights("status")}
@@ -422,18 +361,18 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
             </div>
             <GraphFlip
               flipped={!!insightsOpen.status}
-              minHeight={220}
+              minHeight={320}
               front={
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 20, padding: "24px 24px 20px" }}>
                   <div style={{ display: "flex", justifyContent: "center" }}>
-                    <DonutChart segments={statusDonut} size={130} label="111" sub="published" />
+                    <DonutChart segments={statusDonut} size={190} label="111" sub="published" />
                   </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {statusDonut.map((s) => (
                       <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <div style={{ width: 10, height: 10, background: s.color, borderRadius: 2, flexShrink: 0 }} />
-                        <span style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", flex: 1, minWidth: 0 }}>{s.label}</span>
-                        <span style={{ fontSize: 13, color: "rgba(255,255,255,0.78)", fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{s.value.toLocaleString()}</span>
+                        <div style={{ width: 8, height: 8, background: s.color, borderRadius: "50%", flexShrink: 0 }} />
+                        <span style={{ fontSize: 13, fontFamily: "var(--font-sans)", color: "rgba(255,255,255,0.50)", flex: 1 }}>{s.label}</span>
+                        <span style={{ fontSize: 14, fontFamily: "var(--font-sans)", color: "rgba(255,255,255,0.82)", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{s.value.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -442,11 +381,9 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
               back={<GraphInsights title="Content Status Split" />}
             />
           </div>
-          <div className="card" style={{ padding: "14px 16px" }}>
-            <div style={{ fontSize: 11, fontFamily: '-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif', letterSpacing: "0.06em", textTransform: "uppercase", color: "rgba(255,255,255,0.22)", marginBottom: 6, fontWeight: 400 }}>
-              Input Type Radar
-            </div>
-            <div style={{ marginBottom: 6, display: "flex", justifyContent: "flex-end" }}>
+          <div className="card" style={{ padding: 0 }}>
+            <div className="card-head">
+              <span className="card-lbl">Input Type Radar</span>
               <GraphActionButtons
                 insightsOpen={!!insightsOpen.radar}
                 onToggleInsights={() => toggleInsights("radar")}
@@ -455,8 +392,12 @@ function SectionExecutive({ addToast, theme, onAskAI }) {
             </div>
             <GraphFlip
               flipped={!!insightsOpen.radar}
-              minHeight={280}
-              front={<RadarChart data={inputRadarData} size={240} />}
+              minHeight={320}
+              front={
+                <div style={{ padding: "20px 16px 16px", display: "flex", justifyContent: "center" }}>
+                  <RadarChart data={inputRadarData} size={300} />
+                </div>
+              }
               back={<GraphInsights title="Input Type Radar" />}
             />
           </div>
