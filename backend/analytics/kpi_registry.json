@@ -957,6 +957,29 @@
       "colors": ["#4F46E5", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316", "#6366F1", "#D946EF", "#84CC16"]
     },
     {
+      "id": "input_type_performance",
+      "name": "Input Type Performance",
+      "description": "Per-input-type uploaded, created, published breakdown",
+      "dataset": "input_type",
+      "columns": ["input_type_name", "uploaded_count", "created_count", "published_count"],
+      "output_keys": ["type", "uploaded", "created", "published"],
+      "type": "table",
+      "compute_fields": [
+        {
+          "name": "publishRate",
+          "formula": "published / uploaded * 100",
+          "numerator": "published_count",
+          "denominator": "uploaded_count"
+        },
+        {
+          "name": "amp",
+          "formula": "created / uploaded",
+          "numerator": "created_count",
+          "denominator": "uploaded_count"
+        }
+      ]
+    },
+    {
       "id": "platform_distribution",
       "name": "Platform Distribution",
       "description": "Publishing counts by platform",

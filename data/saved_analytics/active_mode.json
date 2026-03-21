@@ -1,0 +1,22 @@
+{
+  "mode": "standalone",
+  "report_id": "eb0149b8-b928-4cf3-b166-da967efa9091",
+  "filenames": [
+    "Q1_2026_team_performance.csv",
+    "test_channel_platform.csv",
+    "test_channel_summary.csv",
+    "test_input_type.csv",
+    "test_language.csv",
+    "test_monthly.csv",
+    "test_output_type.csv",
+    "test_user_summary.csv"
+  ],
+  "roles": [
+    "channel_summary",
+    "channel_platform",
+    "input_type",
+    "language",
+    "monthly",
+    "output_type"
+  ]
+}

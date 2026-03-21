@@ -27,6 +27,7 @@ logger = logging.getLogger("analytics.engine")
 HASHES_PATH = AGENT_DIR / "data" / "saved_analytics" / "dataset_hashes.json"
 DASHBOARD_PATH = AGENT_DIR / "data" / "analytics_dashboard.json"
 FRONTEND_DASHBOARD_PATH = AGENT_DIR / "frontend" / "public" / "data" / "analytics_dashboard.json"
+NEW_FRONTEND_DASHBOARD_PATH = AGENT_DIR / "data_open_frontend" / "public" / "data" / "analytics_dashboard.json"
 REGISTRY_PATH = Path(__file__).parent / "analytics_registry.json"
 KPI_REGISTRY_PATH = Path(__file__).parent / "kpi_registry.json"
 CHART_DATA_DIR = AGENT_DIR / "data" / "chart_data"
@@ -281,13 +282,14 @@ def assemble_dashboard(
     dashboard_json = json.dumps(dashboard, indent=2, default=str)
     DASHBOARD_PATH.write_text(dashboard_json, encoding="utf-8")
 
-    # Also save to frontend public/ dir so page.tsx can read it without backend
-    try:
-        FRONTEND_DASHBOARD_PATH.parent.mkdir(parents=True, exist_ok=True)
-        FRONTEND_DASHBOARD_PATH.write_text(dashboard_json, encoding="utf-8")
-        logger.info(f"Saved frontend dashboard to {FRONTEND_DASHBOARD_PATH}")
-    except Exception as e:
-        logger.warning(f"Could not write frontend dashboard: {e}")
+    # Also save to frontend public/ dirs so pages can read without backend
+    for fe_path in (FRONTEND_DASHBOARD_PATH, NEW_FRONTEND_DASHBOARD_PATH):
+        try:
+            fe_path.parent.mkdir(parents=True, exist_ok=True)
+            fe_path.write_text(dashboard_json, encoding="utf-8")
+            logger.info(f"Saved frontend dashboard to {fe_path}")
+        except Exception as e:
+            logger.warning(f"Could not write frontend dashboard to {fe_path}: {e}")
 
     logger.info(f"Saved analytics dashboard: {len(metrics)} metrics, {len(chart_data)} chart datasets")
 

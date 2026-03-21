@@ -1,0 +1,1245 @@
+{
+  "generated_at": "2026-03-21T16:04:29.660044",
+  "from_cache": false,
+  "change_type": "standalone",
+  "metrics": [
+    {
+      "id": "total_uploaded",
+      "name": "Total Uploaded",
+      "value": 1040,
+      "formatted": "1,040",
+      "category": "volume",
+      "description": "Total videos uploaded by users",
+      "unit": "videos",
+      "function": "compute_total_uploaded",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "total_processed",
+      "name": "Total Processed",
+      "value": 4460,
+      "formatted": "4,460",
+      "category": "volume",
+      "description": "Total clips created by AI",
+      "unit": "outputs",
+      "function": "compute_total_processed",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "total_published",
+      "name": "Total Published",
+      "value": 109,
+      "formatted": "109",
+      "category": "volume",
+      "description": "Total clips published to platforms",
+      "unit": "videos",
+      "function": "compute_total_published",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "distinct_channels",
+      "name": "Distinct Channels",
+      "value": 6,
+      "formatted": "6",
+      "category": "volume",
+      "description": "Number of unique channels",
+      "unit": "channels",
+      "function": "compute_distinct_channels",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "publish_rate",
+      "name": "Publish Rate",
+      "value": 2.44,
+      "formatted": "2.44%",
+      "category": "conversion",
+      "description": "Percentage of processed clips published",
+      "unit": "percent",
+      "function": "compute_publish_rate",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "top_performing_channel",
+      "name": "Top Channel",
+      "value": "Riley (2.8%)",
+      "formatted": "Riley (2.8%)",
+      "category": "conversion",
+      "description": "Channel with highest publish rate",
+      "unit": "",
+      "function": "compute_top_performing_channel",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "amplification_ratio",
+      "name": "Amplification Ratio",
+      "value": 4.29,
+      "formatted": "4.29x",
+      "category": "efficiency",
+      "description": "Output clips per uploaded video",
+      "unit": "ratio",
+      "function": "compute_amplification_ratio",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "process_rate",
+      "name": "Process Rate",
+      "value": 428.85,
+      "formatted": "428.85%",
+      "category": "efficiency",
+      "description": "Processing rate as percentage",
+      "unit": "percent",
+      "function": "compute_process_rate",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "peak_upload_month",
+      "name": "Peak Upload Month",
+      "value": "Jun, 2026",
+      "formatted": "Jun, 2026",
+      "category": "efficiency",
+      "description": "Month with highest upload volume",
+      "unit": "",
+      "function": "compute_peak_upload_month",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "uploaded_hours",
+      "name": "Uploaded Hours",
+      "value": 233.12,
+      "formatted": "233.12h",
+      "category": "duration",
+      "description": "Total duration of uploaded videos in hours",
+      "unit": "hours",
+      "function": "compute_uploaded_hours",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "processed_hours",
+      "name": "Processed Hours",
+      "value": 425.71,
+      "formatted": "425.71h",
+      "category": "duration",
+      "description": "Total duration of processed clips in hours",
+      "unit": "hours",
+      "function": "compute_processed_hours",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "published_hours",
+      "name": "Published Hours",
+      "value": 16.37,
+      "formatted": "16.37h",
+      "category": "duration",
+      "description": "Total duration of published clips in hours",
+      "unit": "hours",
+      "function": "compute_published_hours",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "avg_upload_min",
+      "name": "Avg Upload Duration",
+      "value": 13.45,
+      "formatted": "13.45 min",
+      "category": "duration",
+      "description": "Average duration per uploaded video in minutes",
+      "unit": "minutes",
+      "function": "compute_avg_upload_duration",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "top_output_type",
+      "name": "Top Output Type",
+      "value": "Key Moments",
+      "formatted": "Key Moments",
+      "category": "content_mix",
+      "description": "Output type with highest created count",
+      "unit": "",
+      "function": "compute_top_output_type",
+      "dataset_sources": [
+        "output_type"
+      ]
+    },
+    {
+      "id": "top_input_type",
+      "name": "Top Input Type",
+      "value": "Interview",
+      "formatted": "Interview",
+      "category": "content_mix",
+      "description": "Input type with highest uploaded count",
+      "unit": "",
+      "function": "compute_top_input_type",
+      "dataset_sources": [
+        "input_type"
+      ]
+    },
+    {
+      "id": "language_count",
+      "name": "Language Count",
+      "value": 0,
+      "formatted": "0",
+      "category": "content_mix",
+      "description": "Number of distinct languages across channels",
+      "unit": "languages",
+      "function": "compute_language_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "bottom_performing_channel",
+      "name": "Lowest Channel",
+      "value": "Jordan (1.94%)",
+      "formatted": "Jordan (1.94%)",
+      "category": "conversion",
+      "description": "Channel with lowest publish rate",
+      "unit": "",
+      "function": "compute_bottom_performing_channel",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "output_type_publish_rate",
+      "name": "Best Output Publish Rate",
+      "value": "Key Moments (2.66%)",
+      "formatted": "Key Moments (2.66%)",
+      "category": "conversion",
+      "description": "Output type with highest publish rate",
+      "unit": "",
+      "function": "compute_output_type_publish_rate",
+      "dataset_sources": [
+        "output_type"
+      ]
+    },
+    {
+      "id": "mom_upload_growth",
+      "name": "MoM Upload Growth",
+      "value": -29.09,
+      "formatted": "-29.09%",
+      "category": "growth",
+      "description": "Month-over-month upload growth percentage",
+      "unit": "percent",
+      "function": "compute_mom_upload_growth",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "peak_publish_month",
+      "name": "Peak Publish Month",
+      "value": "Jun, 2026",
+      "formatted": "Jun, 2026",
+      "category": "growth",
+      "description": "Month with highest publish volume",
+      "unit": "",
+      "function": "compute_peak_publish_month",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "top_platform",
+      "name": "Top Platform",
+      "value": "Instagram (38)",
+      "formatted": "Instagram (38)",
+      "category": "platform",
+      "description": "Platform with highest total published count",
+      "unit": "",
+      "function": "compute_top_platform",
+      "dataset_sources": [
+        "channel_platform"
+      ]
+    },
+    {
+      "id": "publish_dropoff",
+      "name": "Publish Drop-off",
+      "value": 4351,
+      "formatted": "4,351",
+      "category": "conversion",
+      "description": "Number of created clips that were not published",
+      "unit": "videos",
+      "function": "compute_publish_dropoff",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "zero_pub_channel_count",
+      "name": "Zero-Pub Channels",
+      "value": 0,
+      "formatted": "0",
+      "category": "conversion",
+      "description": "Number of channels with zero published clips",
+      "unit": "channels",
+      "function": "compute_zero_pub_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "active_channel_count",
+      "name": "Active Channels",
+      "value": 6,
+      "formatted": "6",
+      "category": "volume",
+      "description": "Number of channels with at least one upload",
+      "unit": "channels",
+      "function": "compute_active_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "publishing_channel_count",
+      "name": "Publishing Channels",
+      "value": 6,
+      "formatted": "6",
+      "category": "volume",
+      "description": "Number of channels that have published at least one clip",
+      "unit": "channels",
+      "function": "compute_publishing_channel_count",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "zero_pub_month_count",
+      "name": "Zero-Pub Months",
+      "value": 0,
+      "formatted": "0",
+      "category": "growth",
+      "description": "Number of months with zero published output",
+      "unit": "months",
+      "function": "compute_zero_pub_month_count",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "mom_created_growth",
+      "name": "MoM Created Growth",
+      "value": -30.51,
+      "formatted": "-30.51%",
+      "category": "growth",
+      "description": "Month-over-month growth in created clips",
+      "unit": "percent",
+      "function": "compute_mom_created_growth",
+      "dataset_sources": [
+        "monthly"
+      ]
+    },
+    {
+      "id": "channel_publish_concentration",
+      "name": "Channel Publish Concentration",
+      "value": 32.11,
+      "formatted": "32.11%",
+      "category": "conversion",
+      "description": "Percentage of total publishes from the top channel",
+      "unit": "percent",
+      "function": "compute_channel_publish_concentration",
+      "dataset_sources": [
+        "channel_summary"
+      ]
+    },
+    {
+      "id": "top_language",
+      "name": "Top Language",
+      "value": "English",
+      "formatted": "English",
+      "category": "content_mix",
+      "description": "Language with the most created clips",
+      "unit": "",
+      "function": "compute_top_language",
+      "dataset_sources": [
+        "language"
+      ]
+    },
+    {
+      "id": "english_publish_rate",
+      "name": "English Publish Rate",
+      "value": 2.46,
+      "formatted": "2.46%",
+      "category": "content_mix",
+      "description": "Publish rate for English content",
+      "unit": "percent",
+      "function": "compute_english_publish_rate",
+      "dataset_sources": [
+        "language"
+      ]
+    }
+  ],
+  "by_category": {
+    "volume": [
+      {
+        "id": "total_uploaded",
+        "name": "Total Uploaded",
+        "value": 1040,
+        "formatted": "1,040",
+        "category": "volume",
+        "description": "Total videos uploaded by users",
+        "unit": "videos",
+        "function": "compute_total_uploaded",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "total_processed",
+        "name": "Total Processed",
+        "value": 4460,
+        "formatted": "4,460",
+        "category": "volume",
+        "description": "Total clips created by AI",
+        "unit": "outputs",
+        "function": "compute_total_processed",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "total_published",
+        "name": "Total Published",
+        "value": 109,
+        "formatted": "109",
+        "category": "volume",
+        "description": "Total clips published to platforms",
+        "unit": "videos",
+        "function": "compute_total_published",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "distinct_channels",
+        "name": "Distinct Channels",
+        "value": 6,
+        "formatted": "6",
+        "category": "volume",
+        "description": "Number of unique channels",
+        "unit": "channels",
+        "function": "compute_distinct_channels",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "active_channel_count",
+        "name": "Active Channels",
+        "value": 6,
+        "formatted": "6",
+        "category": "volume",
+        "description": "Number of channels with at least one upload",
+        "unit": "channels",
+        "function": "compute_active_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "publishing_channel_count",
+        "name": "Publishing Channels",
+        "value": 6,
+        "formatted": "6",
+        "category": "volume",
+        "description": "Number of channels that have published at least one clip",
+        "unit": "channels",
+        "function": "compute_publishing_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      }
+    ],
+    "conversion": [
+      {
+        "id": "publish_rate",
+        "name": "Publish Rate",
+        "value": 2.44,
+        "formatted": "2.44%",
+        "category": "conversion",
+        "description": "Percentage of processed clips published",
+        "unit": "percent",
+        "function": "compute_publish_rate",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "top_performing_channel",
+        "name": "Top Channel",
+        "value": "Riley (2.8%)",
+        "formatted": "Riley (2.8%)",
+        "category": "conversion",
+        "description": "Channel with highest publish rate",
+        "unit": "",
+        "function": "compute_top_performing_channel",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "bottom_performing_channel",
+        "name": "Lowest Channel",
+        "value": "Jordan (1.94%)",
+        "formatted": "Jordan (1.94%)",
+        "category": "conversion",
+        "description": "Channel with lowest publish rate",
+        "unit": "",
+        "function": "compute_bottom_performing_channel",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "output_type_publish_rate",
+        "name": "Best Output Publish Rate",
+        "value": "Key Moments (2.66%)",
+        "formatted": "Key Moments (2.66%)",
+        "category": "conversion",
+        "description": "Output type with highest publish rate",
+        "unit": "",
+        "function": "compute_output_type_publish_rate",
+        "dataset_sources": [
+          "output_type"
+        ]
+      },
+      {
+        "id": "publish_dropoff",
+        "name": "Publish Drop-off",
+        "value": 4351,
+        "formatted": "4,351",
+        "category": "conversion",
+        "description": "Number of created clips that were not published",
+        "unit": "videos",
+        "function": "compute_publish_dropoff",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "zero_pub_channel_count",
+        "name": "Zero-Pub Channels",
+        "value": 0,
+        "formatted": "0",
+        "category": "conversion",
+        "description": "Number of channels with zero published clips",
+        "unit": "channels",
+        "function": "compute_zero_pub_channel_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "channel_publish_concentration",
+        "name": "Channel Publish Concentration",
+        "value": 32.11,
+        "formatted": "32.11%",
+        "category": "conversion",
+        "description": "Percentage of total publishes from the top channel",
+        "unit": "percent",
+        "function": "compute_channel_publish_concentration",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      }
+    ],
+    "efficiency": [
+      {
+        "id": "amplification_ratio",
+        "name": "Amplification Ratio",
+        "value": 4.29,
+        "formatted": "4.29x",
+        "category": "efficiency",
+        "description": "Output clips per uploaded video",
+        "unit": "ratio",
+        "function": "compute_amplification_ratio",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "process_rate",
+        "name": "Process Rate",
+        "value": 428.85,
+        "formatted": "428.85%",
+        "category": "efficiency",
+        "description": "Processing rate as percentage",
+        "unit": "percent",
+        "function": "compute_process_rate",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "peak_upload_month",
+        "name": "Peak Upload Month",
+        "value": "Jun, 2026",
+        "formatted": "Jun, 2026",
+        "category": "efficiency",
+        "description": "Month with highest upload volume",
+        "unit": "",
+        "function": "compute_peak_upload_month",
+        "dataset_sources": [
+          "monthly"
+        ]
+      }
+    ],
+    "duration": [
+      {
+        "id": "uploaded_hours",
+        "name": "Uploaded Hours",
+        "value": 233.12,
+        "formatted": "233.12h",
+        "category": "duration",
+        "description": "Total duration of uploaded videos in hours",
+        "unit": "hours",
+        "function": "compute_uploaded_hours",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "processed_hours",
+        "name": "Processed Hours",
+        "value": 425.71,
+        "formatted": "425.71h",
+        "category": "duration",
+        "description": "Total duration of processed clips in hours",
+        "unit": "hours",
+        "function": "compute_processed_hours",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "published_hours",
+        "name": "Published Hours",
+        "value": 16.37,
+        "formatted": "16.37h",
+        "category": "duration",
+        "description": "Total duration of published clips in hours",
+        "unit": "hours",
+        "function": "compute_published_hours",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "avg_upload_min",
+        "name": "Avg Upload Duration",
+        "value": 13.45,
+        "formatted": "13.45 min",
+        "category": "duration",
+        "description": "Average duration per uploaded video in minutes",
+        "unit": "minutes",
+        "function": "compute_avg_upload_duration",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      }
+    ],
+    "content_mix": [
+      {
+        "id": "top_output_type",
+        "name": "Top Output Type",
+        "value": "Key Moments",
+        "formatted": "Key Moments",
+        "category": "content_mix",
+        "description": "Output type with highest created count",
+        "unit": "",
+        "function": "compute_top_output_type",
+        "dataset_sources": [
+          "output_type"
+        ]
+      },
+      {
+        "id": "top_input_type",
+        "name": "Top Input Type",
+        "value": "Interview",
+        "formatted": "Interview",
+        "category": "content_mix",
+        "description": "Input type with highest uploaded count",
+        "unit": "",
+        "function": "compute_top_input_type",
+        "dataset_sources": [
+          "input_type"
+        ]
+      },
+      {
+        "id": "language_count",
+        "name": "Language Count",
+        "value": 0,
+        "formatted": "0",
+        "category": "content_mix",
+        "description": "Number of distinct languages across channels",
+        "unit": "languages",
+        "function": "compute_language_count",
+        "dataset_sources": [
+          "channel_summary"
+        ]
+      },
+      {
+        "id": "top_language",
+        "name": "Top Language",
+        "value": "English",
+        "formatted": "English",
+        "category": "content_mix",
+        "description": "Language with the most created clips",
+        "unit": "",
+        "function": "compute_top_language",
+        "dataset_sources": [
+          "language"
+        ]
+      },
+      {
+        "id": "english_publish_rate",
+        "name": "English Publish Rate",
+        "value": 2.46,
+        "formatted": "2.46%",
+        "category": "content_mix",
+        "description": "Publish rate for English content",
+        "unit": "percent",
+        "function": "compute_english_publish_rate",
+        "dataset_sources": [
+          "language"
+        ]
+      }
+    ],
+    "growth": [
+      {
+        "id": "mom_upload_growth",
+        "name": "MoM Upload Growth",
+        "value": -29.09,
+        "formatted": "-29.09%",
+        "category": "growth",
+        "description": "Month-over-month upload growth percentage",
+        "unit": "percent",
+        "function": "compute_mom_upload_growth",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "peak_publish_month",
+        "name": "Peak Publish Month",
+        "value": "Jun, 2026",
+        "formatted": "Jun, 2026",
+        "category": "growth",
+        "description": "Month with highest publish volume",
+        "unit": "",
+        "function": "compute_peak_publish_month",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "zero_pub_month_count",
+        "name": "Zero-Pub Months",
+        "value": 0,
+        "formatted": "0",
+        "category": "growth",
+        "description": "Number of months with zero published output",
+        "unit": "months",
+        "function": "compute_zero_pub_month_count",
+        "dataset_sources": [
+          "monthly"
+        ]
+      },
+      {
+        "id": "mom_created_growth",
+        "name": "MoM Created Growth",
+        "value": -30.51,
+        "formatted": "-30.51%",
+        "category": "growth",
+        "description": "Month-over-month growth in created clips",
+        "unit": "percent",
+        "function": "compute_mom_created_growth",
+        "dataset_sources": [
+          "monthly"
+        ]
+      }
+    ],
+    "platform": [
+      {
+        "id": "top_platform",
+        "name": "Top Platform",
+        "value": "Instagram (38)",
+        "formatted": "Instagram (38)",
+        "category": "platform",
+        "description": "Platform with highest total published count",
+        "unit": "",
+        "function": "compute_top_platform",
+        "dataset_sources": [
+          "channel_platform"
+        ]
+      }
+    ]
+  },
+  "count": 30,
+  "chart_data": {
+    "monthly_trends": [
+      {
+        "month": "Mar, 2026",
+        "uploaded": 210,
+        "created": 890,
+        "published": 18,
+        "publishRate": 2.02
+      },
+      {
+        "month": "Apr, 2026",
+        "uploaded": 245,
+        "created": 1020,
+        "published": 25,
+        "publishRate": 2.45
+      },
+      {
+        "month": "May, 2026",
+        "uploaded": 180,
+        "created": 760,
+        "published": 12,
+        "publishRate": 1.58
+      },
+      {
+        "month": "Jun, 2026",
+        "uploaded": 310,
+        "created": 1350,
+        "published": 38,
+        "publishRate": 2.81
+      },
+      {
+        "month": "Jul, 2026",
+        "uploaded": 275,
+        "created": 1180,
+        "published": 30,
+        "publishRate": 2.54
+      },
+      {
+        "month": "Aug, 2026",
+        "uploaded": 195,
+        "created": 820,
+        "published": 14,
+        "publishRate": 1.71
+      }
+    ],
+    "channel_performance": [
+      {
+        "name": "Channel Alex",
+        "uploaded": 210,
+        "created": 920,
+        "published": 22,
+        "rate": 2.39,
+        "amp": 4.38
+      },
+      {
+        "name": "Channel Maya",
+        "uploaded": 185,
+        "created": 780,
+        "published": 18,
+        "rate": 2.31,
+        "amp": 4.22
+      },
+      {
+        "name": "Channel Jordan",
+        "uploaded": 150,
+        "created": 620,
+        "published": 12,
+        "rate": 1.94,
+        "amp": 4.13
+      },
+      {
+        "name": "Channel Riley",
+        "uploaded": 280,
+        "created": 1250,
+        "published": 35,
+        "rate": 2.8,
+        "amp": 4.46
+      },
+      {
+        "name": "Channel Sam",
+        "uploaded": 95,
+        "created": 380,
+        "published": 8,
+        "rate": 2.11,
+        "amp": 4.0
+      },
+      {
+        "name": "Channel Taylor",
+        "uploaded": 120,
+        "created": 510,
+        "published": 14,
+        "rate": 2.75,
+        "amp": 4.25
+      }
+    ],
+    "funnel_data": [
+      {
+        "stage": "Uploaded",
+        "value": 1040
+      },
+      {
+        "stage": "Processed",
+        "value": 4460
+      },
+      {
+        "stage": "Published",
+        "value": 109
+      }
+    ],
+    "output_type_mix": [
+      {
+        "name": "Key Moments",
+        "value": 1580,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "Summary",
+        "value": 1120,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "Shorts",
+        "value": 850,
+        "color": "#10B981"
+      },
+      {
+        "name": "Reels",
+        "value": 620,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "Highlights",
+        "value": 380,
+        "color": "#EF4444"
+      }
+    ],
+    "input_type_mix": [
+      {
+        "name": "Interview",
+        "value": 410,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "Press Conference",
+        "value": 275,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "Meeting",
+        "value": 190,
+        "color": "#10B981"
+      },
+      {
+        "name": "Webinar",
+        "value": 120,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "Podcast",
+        "value": 88,
+        "color": "#EF4444"
+      },
+      {
+        "name": "Training",
+        "value": 55,
+        "color": "#8B5CF6"
+      }
+    ],
+    "input_type_performance": [
+      {
+        "type": "Interview",
+        "uploaded": 410,
+        "created": 2100,
+        "published": 55,
+        "publishRate": 13.41,
+        "amp": 5.12
+      },
+      {
+        "type": "Press Conference",
+        "uploaded": 275,
+        "created": 1120,
+        "published": 28,
+        "publishRate": 10.18,
+        "amp": 4.07
+      },
+      {
+        "type": "Meeting",
+        "uploaded": 190,
+        "created": 850,
+        "published": 15,
+        "publishRate": 7.89,
+        "amp": 4.47
+      },
+      {
+        "type": "Webinar",
+        "uploaded": 120,
+        "created": 510,
+        "published": 14,
+        "publishRate": 11.67,
+        "amp": 4.25
+      },
+      {
+        "type": "Podcast",
+        "uploaded": 88,
+        "created": 340,
+        "published": 6,
+        "publishRate": 6.82,
+        "amp": 3.86
+      },
+      {
+        "type": "Training",
+        "uploaded": 55,
+        "created": 220,
+        "published": 3,
+        "publishRate": 5.45,
+        "amp": 4.0
+      }
+    ],
+    "platform_distribution": [
+      {
+        "name": "Instagram",
+        "value": 38
+      },
+      {
+        "name": "Youtube",
+        "value": 35
+      },
+      {
+        "name": "Reels",
+        "value": 22
+      },
+      {
+        "name": "Facebook",
+        "value": 16
+      },
+      {
+        "name": "Shorts",
+        "value": 14
+      },
+      {
+        "name": "Linkedin",
+        "value": 11
+      },
+      {
+        "name": "X",
+        "value": 6
+      },
+      {
+        "name": "Threads",
+        "value": 3
+      }
+    ],
+    "language_breakdown": [
+      {
+        "lang": "English",
+        "uploaded": 580,
+        "created": 2800,
+        "published": 72,
+        "publishRate": 2.57
+      },
+      {
+        "lang": "Spanish",
+        "uploaded": 210,
+        "created": 920,
+        "published": 22,
+        "publishRate": 2.39
+      },
+      {
+        "lang": "French",
+        "uploaded": 150,
+        "created": 620,
+        "published": 12,
+        "publishRate": 1.94
+      },
+      {
+        "lang": "German",
+        "uploaded": 95,
+        "created": 380,
+        "published": 8,
+        "publishRate": 2.11
+      },
+      {
+        "lang": "Hindi",
+        "uploaded": 88,
+        "created": 340,
+        "published": 6,
+        "publishRate": 1.76
+      },
+      {
+        "lang": "Arabic",
+        "uploaded": 60,
+        "created": 240,
+        "published": 4,
+        "publishRate": 1.67
+      }
+    ],
+    "language_pie": [
+      {
+        "name": "English",
+        "value": 2800,
+        "color": "#4F46E5"
+      },
+      {
+        "name": "Spanish",
+        "value": 920,
+        "color": "#06B6D4"
+      },
+      {
+        "name": "French",
+        "value": 620,
+        "color": "#10B981"
+      },
+      {
+        "name": "German",
+        "value": 380,
+        "color": "#F59E0B"
+      },
+      {
+        "name": "Hindi",
+        "value": 340,
+        "color": "#EF4444"
+      },
+      {
+        "name": "Arabic",
+        "value": 240
+      }
+    ]
+  },
+  "charts": {},
+  "dataset_sources": {
+    "channel_summary": {
+      "filename": "test_user_summary.csv",
+      "display_name": "test_user_summary"
+    },
+    "channel_platform": {
+      "filename": "test_channel_platform.csv",
+      "display_name": "test_channel_platform"
+    },
+    "input_type": {
+      "filename": "test_input_type.csv",
+      "display_name": "test_input_type"
+    },
+    "language": {
+      "filename": "test_language.csv",
+      "display_name": "test_language"
+    },
+    "monthly": {
+      "filename": "test_monthly.csv",
+      "display_name": "test_monthly"
+    },
+    "output_type": {
+      "filename": "test_output_type.csv",
+      "display_name": "test_output_type"
+    }
+  },
+  "standalone_mode": true,
+  "standalone_filenames": [
+    "Q1_2026_team_performance.csv",
+    "test_channel_platform.csv",
+    "test_channel_summary.csv",
+    "test_input_type.csv",
+    "test_language.csv",
+    "test_monthly.csv",
+    "test_output_type.csv",
+    "test_user_summary.csv"
+  ],
+  "standalone_roles": [
+    "channel_summary",
+    "channel_platform",
+    "input_type",
+    "language",
+    "monthly",
+    "output_type"
+  ],
+  "skipped_kpis": [
+    {
+      "id": "distinct_users",
+      "name": "Distinct Users",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "top_user_by_created",
+      "name": "Top Creator",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "top_user_by_published",
+      "name": "Top Publisher",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "zero_pub_user_count",
+      "name": "Zero-Pub Users",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "unknown_team_rate",
+      "name": "Unknown Team Rate",
+      "reason": "Requires dataset(s): ['video_list']"
+    },
+    {
+      "id": "null_platform_rate",
+      "name": "Platform NULL Rate",
+      "reason": "Requires dataset(s): ['video_list']"
+    },
+    {
+      "id": "data_quality_score",
+      "name": "Data Quality Score",
+      "reason": "Requires dataset(s): ['video_list']"
+    },
+    {
+      "id": "publish_gap",
+      "name": "Publish Gap",
+      "reason": "Requires dataset(s): ['channel_summary']"
+    },
+    {
+      "id": "zero_upload_users",
+      "name": "Zero Upload Users",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "active_users",
+      "name": "Active Users",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "user_concentration_top5",
+      "name": "User Concentration Top 5",
+      "reason": "Requires dataset(s): ['user_summary']"
+    },
+    {
+      "id": "avg_clips_per_upload",
+      "name": "Avg Clips per Upload",
+      "reason": "Requires dataset(s): ['channel_summary']"
+    },
+    {
+      "id": "zero_pub_channel_rate",
+      "name": "Zero-Pub Channel Rate",
+      "reason": "Requires dataset(s): ['channel_summary']"
+    }
+  ]
+}

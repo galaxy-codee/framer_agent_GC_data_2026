@@ -54,6 +54,7 @@
     "funnel_data",
     "output_type_mix",
     "input_type_mix",
+    "input_type_performance",
     "platform_distribution",
     "language_breakdown",
     "user_performance",

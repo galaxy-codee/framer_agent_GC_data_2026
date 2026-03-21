@@ -1,0 +1,50 @@
+[
+  {
+    "type": "Interview",
+    "uploaded": 410,
+    "created": 2100,
+    "published": 55,
+    "publishRate": 13.41,
+    "amp": 5.12
+  },
+  {
+    "type": "Press Conference",
+    "uploaded": 275,
+    "created": 1120,
+    "published": 28,
+    "publishRate": 10.18,
+    "amp": 4.07
+  },
+  {
+    "type": "Meeting",
+    "uploaded": 190,
+    "created": 850,
+    "published": 15,
+    "publishRate": 7.89,
+    "amp": 4.47
+  },
+  {
+    "type": "Webinar",
+    "uploaded": 120,
+    "created": 510,
+    "published": 14,
+    "publishRate": 11.67,
+    "amp": 4.25
+  },
+  {
+    "type": "Podcast",
+    "uploaded": 88,
+    "created": 340,
+    "published": 6,
+    "publishRate": 6.82,
+    "amp": 3.86
+  },
+  {
+    "type": "Training",
+    "uploaded": 55,
+    "created": 220,
+    "published": 3,
+    "publishRate": 5.45,
+    "amp": 4.0
+  }
+]

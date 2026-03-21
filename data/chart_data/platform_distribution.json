@@ -1,34 +1,34 @@
 [
   {
-    "name": "Youtube",
-    "value": 640
+    "name": "Instagram",
+    "value": 38
   },
   {
-    "name": "Shorts",
-    "value": 350
+    "name": "Youtube",
+    "value": 35
   },
   {
     "name": "Reels",
-    "value": 231
+    "value": 22
   },
   {
     "name": "Facebook",
-    "value": 174
+    "value": 16
   },
   {
-    "name": "Instagram",
-    "value": 173
-  },
-  {
-    "name": "Threads",
-    "value": 110
+    "name": "Shorts",
+    "value": 14
   },
   {
     "name": "Linkedin",
-    "value": 89
+    "value": 11
   },
   {
     "name": "X",
-    "value": 80
+    "value": 6
+  },
+  {
+    "name": "Threads",
+    "value": 3
   }
 ]
